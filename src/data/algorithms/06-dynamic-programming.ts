@@ -52,6 +52,15 @@ Whenever you compute an answer to a subproblem for the first time, write it down
 
 This collapses the entire exponential tree down into a linear chain of $n$ unique states: $O(n)$ time!
 
+> [!TIP]
+> **Aditya Verma's DP Paradigm ("Enhanced Recursion")**:
+> In his widely acclaimed Dynamic Programming series, educator **Aditya Verma** emphasizes that DP should never be approached by memorizing tables. Instead, follow his proven 3-step transition:
+> 1. **Write the Recursive Solution** with the base condition and the choice diagram.
+> 2. **Memoize (Top-Down DP)** by allocating a matrix/array to cache repeated subproblems.
+> 3. **Tabulate (Bottom-Up DP)** to avoid stack overflow and optimize memory.
+>
+> Refer to [Section 8: Curated Video Playlist: Aditya Verma Dynamic Programming Series](#8-curated-video-playlist-aditya-verma-dynamic-programming-series) below for the complete roadmap and embedded lecture.
+
 ---
 
 ## 3. The Two Golden Rules of Dynamic Programming
@@ -259,8 +268,92 @@ def coin_change(coins: List[int], amount: int) -> int:
 
     return dp[amount] if dp[amount] != float('inf') else -1
 \`\`\`
+
+---
+
+## 8. Curated Video Playlist: Aditya Verma Dynamic Programming Series
+
+> [!TIP]
+> **Aditya Verma's Dynamic Programming Master Series** is widely celebrated for its intuitive, pattern-based approach to mastering DP. Rather than memorizing ad-hoc tricks, the playlist classifies problems into core parent archetypes (0/1 Knapsack, Unbounded Knapsack, LCS, MCM, and DP on Trees), helping you recognize common subproblem structures instantly.
+
+\`\`\`video
+{
+  "id": "nqowUJzG-iM",
+  "title": "Dynamic Programming | Introduction & Problem Identification",
+  "channel": "Aditya Verma",
+  "duration": "14:20",
+  "speed": "1.25x",
+  "relevance": "Most recommended DP series for understanding DP identification, 0/1 Knapsack, LCS, and MCM pattern formulations.",
+  "takeaway": "Learn how to spot overlapping subproblems, formulate recursive choice trees, and systematically optimize with memoization and tabulation."
+}
+\`\`\`
+
+### 8.1 Complete Playlist & Problem Pattern Roadmap
+
+- 🔗 **Full YouTube Playlist**: [Aditya Verma - Dynamic Programming Playlist](https://www.youtube.com/playlist?list=PL_z_8CaSLPWekqhdCPmFohncHwz8TY2Go)
+
+| Category / Parent Problem | Core Variations Covered in Playlist | Key Recurrence & Takeaway |
+|:---|:---|:---|
+| **1. 0/1 Knapsack** | • Subset Sum Problem<br>• Equal Sum Partition<br>• Count of Subsets with Given Sum<br>• Minimum Subset Sum Difference<br>• Count Number of Subsets with Given Difference<br>• Target Sum (LeetCode 494) | Items can be picked at most once ($0$ or $1$). Iterate backwards for 1D space optimization: $O(W)$. |
+| **2. Unbounded Knapsack** | • Rod Cutting Problem<br>• Coin Change I (Maximum Number of Ways)<br>• Coin Change II (Minimum Number of Coins) | Unlimited supply of each item. When including an item, subproblem index $i$ remains unchanged. |
+| **3. Fibonacci Variants** | • Fibonacci Numbers<br>• Climbing Stairs<br>• Min Cost Climbing Stairs<br>• House Robber | $dp[i] = dp[i-1] + dp[i-2]$. Linear chain of subproblems solvable in $O(1)$ auxiliary space. |
+| **4. Longest Common Subsequence (LCS)** | • Longest Common Substring<br>• Print LCS<br>• Shortest Common Supersequence (SCS)<br>• Min Insertions/Deletions to convert A to B<br>• Longest Palindromic Subsequence (LPS)<br>• Min Insertions to make Palindrome<br>• Longest Repeating Subsequence<br>• Sequence Pattern Matching | 2D string comparison. If $X[i-1] == Y[j-1]$, $1 + dp[i-1][j-1]$; else $\max(dp[i-1][j], dp[i][j-1])$. |
+| **5. Matrix Chain Multiplication (MCM)** | • Matrix Chain Multiplication<br>• Printing MCM<br>• Evaluate Expression to True (Boolean Parenthesization)<br>• Min/Max Value of an Expression<br>• Palindrome Partitioning<br>• Scramble String<br>• Egg Dropping Problem | Partition / interval DP. Loop partition index $k$ from $i$ to $j-1$ and combine results: $O(n^3)$ time. |
+| **6. DP on Trees** | • Diameter of a Binary Tree<br>• Maximum Path Sum from Any Node to Any Node<br>• Maximum Path Sum from Leaf to Leaf | Bottom-up post-order traversal passing subproblem answers up to the parent. |
 `,
   subModules: [],
+  videoLectures: [
+    {
+      id: "lec-dp-aditya-verma-intro",
+      title: "Dynamic Programming | Introduction & Problem Identification",
+      channel: "Aditya Verma",
+      youtubeId: "nqowUJzG-iM",
+      duration: "14:20",
+      recommendedSpeed: "1.25x",
+      description:
+        "How to identify Dynamic Programming problems, formulate recursion first, and systematically transition to memoization (top-down) and tabulation (bottom-up).",
+      examRelevance:
+        "Essential Foundation ⭐⭐⭐⭐⭐ | GATE CS, UGC NET & Coding Interviews",
+      keyTopics: [
+        "How to Identify DP Problems",
+        "Recursive Choice Diagram",
+        "Memoization (Top-Down)",
+        "Tabulation (Bottom-Up)",
+        "Knapsack & LCS Patterns",
+      ],
+      directUrl:
+        "https://www.youtube.com/playlist?list=PL_z_8CaSLPWekqhdCPmFohncHwz8TY2Go",
+    },
+    {
+      id: "lec-dp-01-knapsack-aditya-verma",
+      title:
+        "0/1 Knapsack Problem | Recursive, Memoization & Top-Down (Tabulation)",
+      channel: "Aditya Verma",
+      youtubeId: "kvyShbFVAu8",
+      duration: "18:45",
+      recommendedSpeed: "1.25x",
+      description:
+        "Detailed explanation of the 0/1 Knapsack decision tree, base condition derivation, memoization table creation, and iterative tabulation.",
+      examRelevance:
+        "Core DP Pattern ⭐⭐⭐⭐⭐ | 6 Standard Knapsack Variations",
+      keyTopics: [
+        "Knapsack Decision Tree",
+        "Recursive Code & Base Conditions",
+        "Memoization Matrix",
+        "Tabulation Table Initialization",
+      ],
+      directUrl:
+        "https://www.youtube.com/playlist?list=PL_z_8CaSLPWekqhdCPmFohncHwz8TY2Go",
+    },
+  ],
+  resources: [
+    {
+      title:
+        "Aditya Verma: Dynamic Programming Master Playlist (Complete Series)",
+      url: "https://www.youtube.com/playlist?list=PL_z_8CaSLPWekqhdCPmFohncHwz8TY2Go",
+      type: "video",
+    },
+  ],
   practiceQuiz: [
     {
       id: "dp-gate-q1",

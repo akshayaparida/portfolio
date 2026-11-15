@@ -479,6 +479,7 @@ def backtrack(path, options):
 ## Additional Resources
 
 **Video Courses:**
+- [Aditya Verma - Dynamic Programming Playlist](https://www.youtube.com/playlist?list=PL_z_8CaSLPWekqhdCPmFohncHwz8TY2Go) - Acclaimed pattern-based DP playlist covering Knapsack, LCS, MCM, and DP on Trees
 - [NeetCode - Dynamic Programming](https://youtu.be/Hdr64lKQ3e4) - Making DP easy to understand
 - [NeetCode - Greedy Algorithms](https://youtu.be/lJwbPZGo05A) - Excellent comparative theory
 
