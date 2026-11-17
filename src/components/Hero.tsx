@@ -62,9 +62,9 @@ export default function Hero() {
           </p>
 
           <p className="hero-description" style={{ marginTop: "0.75rem" }}>
-            Currently building{" "}
+            Currently building rip_social under{" "}
             <a
-              href="https://github.com/akshayaparida/rip_social"
+              href="https://github.com/RIP-Foundation"
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -73,7 +73,7 @@ export default function Hero() {
                 fontWeight: "600",
               }}
             >
-              rip_social
+              RIP Foundation
             </a>
             , an open-source web software for civic engagement where verified
             citizens discuss real issues, moderated by AI, with direct routes to
