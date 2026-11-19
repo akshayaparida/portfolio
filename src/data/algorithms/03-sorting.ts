@@ -97,6 +97,10 @@ Now sort by Class:
 | **Counting Sort** | $O(n + k)$ | $O(n + k)$ | $O(n + k)$ | $O(k)$ | **Yes** | No | No |
 | **Radix Sort** | $O(d(n + k))$| $O(d(n + k))$| $O(d(n + k))$| $O(n + k)$ | **Yes** | No | No |
 
+> [!TIP]
+> **Bubble Sort Optimization & Practical C Code**:
+> While standard Bubble Sort always executes $\frac{n(n-1)}{2}$ comparisons ($O(n^2)$), introducing a boolean \`swapped\` flag optimizes the best-case running time to $O(n)$ if the array is already sorted. For a complete deep dive with step-by-step memory traces and C source implementations, see the [Scaler Topics: Bubble Sort in C Guide](https://www.scaler.com/topics/c-bubble-sort/).
+
 ---
 
 ## 5. Theoretical Lower Bound of Comparison Sorting
@@ -286,5 +290,18 @@ def counting_sort(arr: List[int]) -> List[int]:
 
     return output
 \`\`\`
+
+---
+
+## 9. Recommended Resources & External Guides
+
+- 🔗 **[Scaler Topics: Bubble Sort in C](https://www.scaler.com/topics/c-bubble-sort/)**: In-depth tutorial covering algorithm flowcharts, pass-by-pass memory traces, pointer swapping in C, and best-case optimization with the \`swapped\` flag.
 `,
+  resources: [
+    {
+      title: "Scaler Topics: Bubble Sort in C (Complete Guide & Optimization)",
+      url: "https://www.scaler.com/topics/c-bubble-sort/",
+      type: "article",
+    },
+  ],
 };

@@ -87,8 +87,9 @@ Repeatedly compare adjacent elements. Largest bubbles to the end.
 
 - **Comparisons:** n(n - 1) / 2
 - **Worst Case:** O(n²)
-- **Best Case:** O(n) (already sorted)
+- **Best Case:** O(n) (already sorted with swapped flag)
 - **Stable:** Yes
+- **Deep Dive Guide:** [Scaler Topics - Bubble Sort in C](https://www.scaler.com/topics/c-bubble-sort/)
 
 ### Selection Sort
 
@@ -258,6 +259,9 @@ Each digit pass MUST use a **stable** sort (like counting sort under the hood).
 ---
 
 ## Additional Resources
+
+**Articles & Tutorials:**
+- [Scaler Topics - Bubble Sort in C](https://www.scaler.com/topics/c-bubble-sort/) - Complete C guide with memory diagrams, algorithm tracing, and swapped flag optimization
 
 **Video Courses:**
 - [Abdul Bari - Sorting Algorithms](https://youtu.be/pkkFqlG0Hds)
