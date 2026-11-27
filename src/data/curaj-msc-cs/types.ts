@@ -26,6 +26,7 @@ export interface AssessmentSolution {
   summary: string;
   explanation?: string[];
   code?: string;
+  codeLanguage?: string;
   keyPoints?: string[];
   output?: string;
   video?: QuestionVideo;

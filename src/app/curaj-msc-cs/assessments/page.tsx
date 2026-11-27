@@ -560,8 +560,20 @@ function AssessmentsContent() {
                           <div className="sol-code-block">
                             <div className="code-header">
                               <div className="code-lang">
-                                <i className="fa-brands fa-python"></i> Python 3
-                                Solution
+                                {q.solution.codeLanguage === "C" ||
+                                activeAssessment.courseSlug ===
+                                  "advanced-algorithms" ? (
+                                  <>
+                                    <i className="fa-solid fa-code"></i> C
+                                    Solution
+                                  </>
+                                ) : (
+                                  <>
+                                    <i className="fa-brands fa-python"></i>{" "}
+                                    {q.solution.codeLanguage || "Python 3"}{" "}
+                                    Solution
+                                  </>
+                                )}
                               </div>
                               <button
                                 onClick={() =>
