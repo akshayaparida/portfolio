@@ -41,7 +41,7 @@ print("Reversed string:", rev)`,
     qNumber: "String Q3",
     title: "Print Name Initials",
     question:
-      "Ask the user to input their name and print its initials (e.g., Rahul Kumar Sharma -> R. K. S.).",
+      "Write a program that asks the user to input his name and print its initials. For example, if the user enters Rahul Kumar Sharma the program should display R. K. S.",
     code: String.raw`name = input("Enter full name: ").strip()
 words = name.split()
 
@@ -77,8 +77,11 @@ print("Palindrome" if is_pal else "Not a Palindrome")`,
   {
     qNumber: "String Q5",
     title: "Password Validator",
-    question:
-      "Accept a password string that must be >= 8 characters long and contain at least one uppercase letter, one lowercase letter, and one numeric digit.",
+    question: String.raw`Write a program in python that accepts a string to setup a passwords. Your entered password must meet the following requirements:
+a. The password must be at least eight characters long.
+b. It must contain at least one uppercase letter.
+c. It must contain at least one lowercase letter.
+d. It must contain at least one numeric digit.`,
     code: String.raw`pwd = input("Enter password: ")
 
 has_len = len(pwd) >= 8
@@ -150,7 +153,7 @@ print("List:", nums)`,
     qNumber: "List Q2",
     title: "Largest Number Without max()",
     question:
-      "Find and display the largest number of a list without using built-in function max().",
+      "Find and display the largest number of a list without using built-in function max(). Your program should ask the user to input values in list from keyboard.",
     code: String.raw`n = int(input("Enter count: "))
 nums = [int(input(f"Element {i + 1}: ")) for i in range(n)]
 
@@ -339,8 +342,7 @@ print("Tuple without duplicates:", unique)`,
   {
     qNumber: "Tuples Q3",
     title: "Count Occurrences of Each Element in Tuple",
-    question:
-      "Write a program to count how many times each element appears in a tuple.",
+    question: "Write a program to count how many times each element appears.",
     code: String.raw`t = tuple(input("Enter elements: ").split())
 seen = []
 
@@ -379,7 +381,7 @@ else:
     qNumber: "Tuples Q5",
     title: "Stack-Like Operations Using Tuples",
     question:
-      "Implement stack-like operations (push, pop, display) using tuples (create a new tuple after each operation).",
+      "Write a Python program to implement stack-like operations (push, pop, display) using tuples. (Hint: Since tuples are immutable, create a new tuple after each operation).",
     code: String.raw`stack = ()
 
 while True:
@@ -497,7 +499,7 @@ print("S2 is subset of S1:", s2 <= s1)`,
     qNumber: "Sets Q3",
     title: "Symmetric Difference of Two Sets",
     question:
-      "Accept two sets from the user and create a new set containing elements present in exactly one of the sets (symmetric difference).",
+      "Write a Python program to accept two sets from the user and create a new set containing elements that are present in exactly one of the sets (symmetric difference).",
     code: String.raw`s1 = set(map(int, input("Enter Set 1: ").split()))
 s2 = set(map(int, input("Enter Set 2: ").split()))
 

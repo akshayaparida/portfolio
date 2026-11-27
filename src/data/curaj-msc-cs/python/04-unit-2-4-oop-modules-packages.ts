@@ -222,7 +222,7 @@ st.display()`,
     qNumber: "OOP Q9",
     title: "Library Management System (Menu-Driven OOP)",
     question:
-      "Develop a simple Library Management System using OOP with Book/Library classes to add books, display list, issue an available book, and return an issued book.",
+      "Write a Python program to develop a simple Library Management System using Object-Oriented Programming (OOP) concepts. Create suitable classes to represent books and the library. The system should provide options to add new books, display the list of books, issue an available book, and return an issued book. Use appropriate methods and attributes to manage the availability and status of books.",
     code: String.raw`class Book:
     def __init__(self, title, author):
         self.title = title
@@ -290,7 +290,7 @@ while True:
     qNumber: "OOP Q10",
     title: "ATM System (Menu-Driven OOP with Validation)",
     question:
-      "Develop a simple ATM System using OOP providing check balance, deposit, withdraw, and display account details with validations.",
+      "Write a Python program to develop a simple ATM System using OOP concepts. The system should provide options to check balance, deposit money, withdraw money, and display account details, with appropriate validations.",
     code: String.raw`class ATM:
     def __init__(self, acc_no, holder, pin, balance=0.0):
         self.acc_no = acc_no
@@ -347,7 +347,7 @@ const moduleQuestions: PythonLabQuestion[] = [
     qNumber: "Modules Q1",
     title: "User-Defined math_operations Module",
     question:
-      "Create a module named math_operations containing functions for add, subtract, multiply, and divide. Import and use all functions in another program.",
+      "Write a Python program to create a module named math_operations containing functions for addition, subtraction, multiplication, and division. Import this module into another program and use all its functions.",
     code: String.raw`# --- File 1: math_operations.py ---
 def add(a, b): return a + b
 def subtract(a, b): return a - b
@@ -385,7 +385,7 @@ print("sqrt(25):", math.sqrt(25))`,
     qNumber: "Modules Q3",
     title: "Custom area Module",
     question:
-      "Create a module named area with functions for area of circle, rectangle, and triangle. Import and use them in another Python file.",
+      "Create a module named area that contains functions to calculate the area of a circle, rectangle, and triangle. Import and use these functions in another Python file.",
     code: String.raw`# --- File 1: area.py ---
 import math
 def circle(r): return math.pi * r * r
@@ -433,8 +433,10 @@ print("Formatted:", now.strftime("%d-%b-%Y, %I:%M %p"))`,
   {
     qNumber: "Modules Q6",
     title: "utilities Package (string_utils & number_utils)",
-    question:
-      "Create a Python package named utilities with string_utils.py (count vowels) and number_utils.py (check prime). Import and use both in main program.",
+    question: String.raw`Write a Python package named utilities that contains two modules:
+- string_utils.py – with a function to count vowels in a string.
+- number_utils.py – with a function to check whether a number is prime.
+Import and use both modules in a main program.`,
     code: String.raw`# Folder layout:
 # utilities/
 #   __init__.py
@@ -494,7 +496,7 @@ print("floor(4.8):", m.floor(4.8))`,
     qNumber: "Modules Q9",
     title: "Custom temperature Module with Alias",
     question:
-      "Create temperature.py with Celsius-to-Fahrenheit and Fahrenheit-to-Celsius functions. Import using an alias and demonstrate both.",
+      "Create a module named temperature.py containing functions to convert Celsius to Fahrenheit and Fahrenheit to Celsius. Import the module using an alias and demonstrate both conversions.",
     code: String.raw`# --- temperature.py ---
 def c_to_f(c): return (c * 9 / 5) + 32
 def f_to_c(f): return (f - 32) * 5 / 9
@@ -618,7 +620,7 @@ print("Prime:", checks.is_prime(n), "| Palindrome:", checks.is_palindrome(n))`,
     qNumber: "Modules Q15",
     title: "student_package (marks.py & grade.py)",
     question:
-      "Create student_package containing marks.py (total & percentage) and grade.py (grade calculation). Import both and generate a student's result.",
+      "Create a Python package named student_package containing marks.py for calculating total and percentage and grade.py for determining the grade. Import both modules and generate a student's result.",
     code: String.raw`# --- student_package/__init__.py --- (empty)
 # --- student_package/marks.py ---
 def calc_total(scores): return sum(scores)

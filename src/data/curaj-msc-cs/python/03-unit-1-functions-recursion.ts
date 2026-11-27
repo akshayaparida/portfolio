@@ -77,7 +77,7 @@ print("Length:", string_length(text))`,
     qNumber: "Q5",
     title: "Maximum of Three Numbers via main()",
     question:
-      "Write a function find_max that accepts three numbers and returns the largest. Write another function main() that accepts three numbers from user and calls find_max.",
+      "Write a function find_max that accepts three numbers as arguments and returns the largest number among three. Write another function main, in main() function accept three numbers from user and call find_max.",
     code: String.raw`def find_max(a, b, c):
     if a >= b and a >= c:
         return a
@@ -118,7 +118,7 @@ print(f"Area: {area_of_circle(radius):.2f}")`,
     qNumber: "Q7",
     title: "Vowel Checker & Counter with main()",
     question:
-      "Write a function is_vowel that returns True if a character is a vowel, else False. Also write a main() function that accepts a string and counts vowels.",
+      "Write a function is_vowel that returns True if a given character is a vowel, and otherwise returns False. Also, write a main() function that accepts a string from the user and counts the number of vowels in that string.",
     code: String.raw`def is_vowel(ch):
     return len(ch) == 1 and ch.lower() in "aeiou"
 
@@ -182,7 +182,7 @@ print("Is palindrome?", palindrome_check(text))`,
     qNumber: "Q10",
     title: "Prime Checker & Primes 1..100 via main()",
     question:
-      "Write fun_prime(n) returning True if prime else False. Write main() to display all prime numbers between 1 and 100.",
+      "Write a function fun_prime that takes an integer as an argument and returns True if it is a prime number, or False otherwise. Also, write a main() function that displays all prime numbers between 1 and 100.",
     code: String.raw`def fun_prime(n):
     if n < 2:
         return False
@@ -206,7 +206,7 @@ if __name__ == "__main__":
     qNumber: "Q11",
     title: "Sum of Cubes of List Elements",
     question:
-      "Write a function to find the sum of cubes of elements in a list passed as an argument, and invoke it from main().",
+      "Write a function in Python to find the sum of the cubes of elements in a list. The list is passed as an argument to the function, and the function must return the sum. Also, write a main() function that invokes the above function.",
     code: String.raw`def sum_of_cubes(nums):
     return sum(x**3 for x in nums)
 
@@ -224,8 +224,10 @@ if __name__ == "__main__":
   {
     qNumber: "Q12",
     title: "Sum Scores Ending with Zero (zero_ending)",
-    question:
-      "Write a function zero_ending(scores) to add all values in the list of scores that end with zero and display the sum (e.g., [200, 456, 300, 100, 234, 678] -> 600).",
+    question: String.raw`Write a function zero_ending(scores) to add all values in the list of scores that end with zero and display the sum.
+Example:
+Input: [200, 456, 300, 100, 234, 678]
+Output: 600`,
     code: String.raw`def zero_ending(scores):
     total = sum(s for s in scores if s % 10 == 0)
     print("Sum of scores ending with 0:", total)
@@ -239,8 +241,12 @@ zero_ending(scores)`,
   {
     qNumber: "Q13",
     title: "Display Places Longer Than 5 Characters (count_now)",
-    question:
-      "Write a function count_now(places) to display place names from a list that have more than 5 characters (e.g., ['DELHI', 'LONDON', 'PARIS', 'NEW YORK', 'DUBAI'] -> LONDON, NEW YORK).",
+    question: String.raw`Write a function count_now(places) to display those place names from a list which have more than 5 characters.
+Example:
+Input: ["DELHI", "LONDON", "PARIS", "NEW YORK", "DUBAI"]
+Output:
+LONDON
+NEW YORK`,
     code: String.raw`def count_now(places):
     for place in places:
         if len(place) > 5:
@@ -257,7 +263,7 @@ count_now(places)`,
     qNumber: "Q14",
     title: "Binary Search on Descending List",
     question:
-      "For a given list of values in descending order, write a function to search for a value using Binary Search. Return position or -1 if not present.",
+      "For a given list of values in descending order, write a function to search for a value using the Binary Search method. The function should return the position of the value, or -1 if the value is not present.",
     code: String.raw`def binary_search_desc(arr, target):
     low, high = 0, len(arr) - 1
     while low <= high:

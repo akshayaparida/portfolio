@@ -115,7 +115,7 @@ conn.close()`,
     qNumber: "SQLite Q6",
     title: "Create Book Table with Primary Key & Insert 5 Records",
     question:
-      "Create a Book table (BookID, Title, Author, Price, Publisher) with BookID as primary key and insert at least five records.",
+      "Write a Python program to create a Book table with BookID, Title, Author, Price, and Publisher. Define BookID as the primary key and insert at least five records.",
     code: String.raw`import sqlite3
 
 conn = sqlite3.connect("school.db")
@@ -172,7 +172,7 @@ conn.close()`,
     qNumber: "SQLite Q8",
     title: "Department & Employee Foreign Key Relationship",
     question:
-      "Create Department (PRIMARY KEY) and Employee (FOREIGN KEY) tables, insert records, and retrieve employee details with department names.",
+      "Create two SQLite tables, Department and Employee, using a PRIMARY KEY in the Department table and a suitable FOREIGN KEY in the Employee table. Insert records and retrieve employee details along with their department names.",
     code: String.raw`import sqlite3
 
 conn = sqlite3.connect("company.db")
@@ -230,7 +230,7 @@ conn.close()`,
     qNumber: "SQLite Q10",
     title: "ALTER TABLE to Add Email Column",
     question:
-      "Create Student table (StudentID, StudentName, Course, Marks), use ALTER TABLE to add column Email, and display records.",
+      "Write a Python program to create a table named Student with fields StudentID, StudentName, Course, and Marks. Use the ALTER TABLE statement to add a new column Email to the table and display the table records.",
     code: String.raw`import sqlite3
 
 conn = sqlite3.connect(":memory:")
@@ -417,7 +417,7 @@ conn.close()`,
     qNumber: "MySQL Q3",
     title: "Student Table + Insert 5 Rows + Marks > 60 DESC",
     question:
-      "Create Student table (StudentID, StudentName, Course, Marks, Age), insert at least five records, and display students with marks > 60 in descending order.",
+      "Write a Python program to create a Student table with the fields StudentID, StudentName, Course, Marks, and Age. Insert at least five records and display students whose marks are greater than 60 in descending order of marks.",
     code: String.raw`import mysql.connector
 
 conn = mysql.connector.connect(host="localhost", user="root", password="your_password", database="school")
@@ -624,7 +624,7 @@ finally:
     qNumber: "MySQL Q11",
     title: "Menu-Driven MySQL CRUD Application",
     question:
-      "Implement a menu-driven MySQL app with functions for Insert Student, Display Students, Search Student, Update Marks, Delete Student, and Exit.",
+      "Write a Python program to implement a menu-driven MySQL application with the following options: Insert Student, Display Students, Search Student, Update Marks, Delete Student, and Exit. Use functions for each operation.",
     code: String.raw`import mysql.connector
 
 def get_conn():

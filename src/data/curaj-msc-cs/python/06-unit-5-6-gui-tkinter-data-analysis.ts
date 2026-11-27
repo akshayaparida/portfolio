@@ -6,7 +6,7 @@ const tkinterQuestions: PythonLabQuestion[] = [
     qNumber: "Tkinter Q1",
     title: "Student Registration Form Using grid()",
     question:
-      "Create a student registration form using Tkinter with Student Name, Registration Number, Course, and Age arranged using grid(), and display entered info on Submit.",
+      "Write a Python program to create a student registration form using Tkinter with fields for Student Name, Registration Number, Course, and Age. Arrange the widgets using the grid() geometry manager and display the entered information when the Submit button is clicked.",
     code: String.raw`import tkinter as tk
 
 root = tk.Tk()
@@ -39,7 +39,7 @@ root.mainloop()`,
     title:
       "Feedback Form (Label, Entry, Text, Checkbutton, Radiobutton, Listbox)",
     question:
-      "Demonstrate Label, Entry, Text, Checkbutton, Radiobutton, and Listbox in a student feedback form allowing multiple selections and displaying selections on submit.",
+      "Write a Python program to demonstrate the use of Tkinter widgets, including Label, Entry, Text, Checkbutton, Radiobutton, and Listbox. Create a student feedback form that accepts user input, allows multiple selections, and displays the selected information on submission.",
     code: String.raw`import tkinter as tk
 
 root = tk.Tk()
@@ -90,7 +90,7 @@ root.mainloop()`,
     qNumber: "Tkinter Q3",
     title: "Simple Calculator with Input & Zero-Division Guards",
     question:
-      "Create a simple calculator using Tkinter with two number inputs, +, -, *, / buttons, Label result, and invalid input / division-by-zero handling.",
+      "Create a simple calculator using Tkinter. Accept two numbers from the user and provide buttons for addition, subtraction, multiplication, and division. Display the result using a Label widget and handle invalid inputs and division by zero.",
     code: String.raw`import tkinter as tk
 
 root = tk.Tk()
@@ -203,7 +203,7 @@ root.mainloop()`,
     qNumber: "Tkinter Q7",
     title: "Menu Bar (File, Edit, Help) with tearoff=0",
     question:
-      "Create a menu bar with File, Edit, and Help menus (New, Open, Save, Clear, About, Exit) using add_command(), add_separator(), add_cascade(), and tearoff=0.",
+      "Write a Python program to create a menu bar in Tkinter with File, Edit, and Help menus. Include options such as New, Open, Save, Clear, About, and Exit. Use add_command(), add_separator(), and add_cascade() to create the menus, and use tearoff=0 to disable the tear-off feature.",
     code: String.raw`import tkinter as tk
 from tkinter import messagebox
 
@@ -540,7 +540,7 @@ print("\nConcatenated Rows:\n", concat_df)`,
     qNumber: "Data Q9",
     title: "Student Performance Analysis (Pandas + Matplotlib)",
     question:
-      "Load student records (StudentID, StudentName, Course, Marks), compute average, highest/lowest scorer, assign grades, and plot subject/course performance bar chart.",
+      "Write a Python program to analyse student performance using Pandas and Matplotlib. Load student records containing StudentID, StudentName, Course, and Marks. Calculate average marks, identify the highest and lowest scoring students, categorize students into grades, and display subject-wise performance using a bar chart.",
     code: String.raw`import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -572,7 +572,7 @@ plt.tight_layout(); plt.show()`,
     qNumber: "Data Q10",
     title: "Sales Data Analysis (Category, Monthly, Region)",
     question:
-      "Load sales data (ProductName, Category, Quantity, Price, Date, Region), calculate total sales, category revenue, monthly sales, and region sales, and plot results.",
+      "Write a Python program to perform sales data analysis using Pandas. Load a sales dataset containing ProductName, Category, Quantity, Price, Date, and Region. Calculate total sales, category-wise revenue, monthly sales, and region-wise sales. Display the results using suitable graph.",
     code: String.raw`import pandas as pd
 import matplotlib.pyplot as plt
 

@@ -56,7 +56,7 @@ else:
   {
     qNumber: "Q4",
     title: "Voting Eligibility",
-    question: "Write a program to check whether a person can vote (age >= 18).",
+    question: "Write a program to check whether a person can vote (age ≥ 18).",
     code: String.raw`age = int(input("Enter your age: "))
 
 if age < 0:
@@ -273,8 +273,9 @@ else:
   {
     qNumber: "Q15",
     title: "Nested Login Authentication",
-    question:
-      "Write a program that accepts a username and a password: (a) if username is correct, then check whether password is correct; (b) print 'Login Successful' if both match, else an error message.",
+    question: String.raw`Write a program that accepts a username and a password.
+a. If the username is correct, then check whether the password is correct.
+b. Print "Login Successful" if both match; otherwise, an error message will appear.`,
     code: String.raw`saved_user, saved_pass = "admin", "1234"
 username = input("Enter username: ")
 password = input("Enter password: ")
@@ -294,8 +295,11 @@ else:
   {
     qNumber: "Q16",
     title: "Electricity Bill Slab Calculator",
-    question:
-      "Write a program to accept electricity units consumed: if units <= 100 print 'No charge'; if > 100 and <= 200 charge Rs.5 per unit above 100; if > 200 charge Rs.10 per unit above 200.",
+    question: String.raw`Write a program to accept electricity units consumed.
+- If units ≤ 100 → print "No charge".
+- If units > 100:
+  - If ≤ 200 → charge ₹5 per unit above 100.
+  - If > 200 → charge ₹10 per unit above 200.`,
     code: String.raw`units = float(input("Enter electricity units consumed: "))
 
 if units < 0:
@@ -320,7 +324,7 @@ const file02Questions: PythonLabQuestion[] = [
     qNumber: "Q1",
     title: "Day Number (1-7) to Weekday Name",
     question:
-      "Write a program that prompts the user to input a number from 1 to 7 and displays the corresponding day (1 -> Sunday, 7 -> Saturday), or an error message if outside 1-7.",
+      "Write a program that prompts the user to input a number from 1 to 7. The program should display the corresponding day for the given number. For example, if the user types 1, the output should be Sunday. If the user types 7, the output should be Saturday. The user should get an error message if the number is not between 1 and 7.",
     code: String.raw`day = int(input("Enter a number (1-7): "))
 
 if day == 1:
@@ -347,8 +351,11 @@ else:
   {
     qNumber: "Q2",
     title: "BMI Calculator and Classification",
-    question:
-      "Calculate BMI = weight / (height * height) from weight (kg) and height (m), then classify: < 18.5 Underweight, 18.5-24.9 Normal weight, 25-29.9 Overweight, >= 30 Obesity.",
+    question: String.raw`Write a program that prompts the user to enter their weight (in kilograms) and height (in meters). The program should calculate the Body Mass Index (BMI) using the formula: BMI = weight / (height * height). The program should then classify the BMI into one of the following categories:
+a. Less than 18.5 - Underweight
+b. BMI between 18.5 and 24.9 - Normal weight
+c. BMI between 25 and 29.9 - Overweight
+d. BMI 30 or greater - Obesity`,
     code: String.raw`weight = float(input("Enter weight (kg): "))
 height = float(input("Enter height (m): "))
 
@@ -373,8 +380,9 @@ else:
   {
     qNumber: "Q3",
     title: "Roots of a Quadratic Equation",
-    question:
-      "Prompt user for a, b, c of ax^2 + bx + c = 0 (a != 0). Using discriminant d = b^2 - 4ac, output two equal roots (d=0), two real roots (d>0), or two complex roots (d<0).",
+    question: String.raw`The roots of the quadratic equation ax² + bx + c = 0, the following formula gives a ≠ 0: (-b ± √(b² - 4ac)) / (2a).
+In this formula, the term b² - 4ac is called the discriminant. If b² - 4ac = 0, the equation has two equal roots. If b² - 4ac > 0, the equation has two real roots. If b² - 4ac < 0, the equation has two complex roots.
+Write a program that prompts the user to input the value of a (the coefficient of x²), b (the coefficient of x), and c (the constant term), and outputs the roots of the quadratic equation.`,
     code: String.raw`import math
 
 a = float(input("Enter a (non-zero): "))
@@ -404,8 +412,11 @@ else:
   {
     qNumber: "Q4",
     title: "Monthly Telephone Bill Calculator",
-    question:
-      "Calculate monthly telephone bill: minimum Rs.200 for up to 100 calls, plus Rs.0.60/call for next 50 calls, plus Rs.0.50/call for next 50 calls, plus Rs.0.40/call beyond 200 calls.",
+    question: String.raw`Write a program that prompts the user to input the number of calls and calculates the monthly telephone bills as per the following rule:
+a. Minimum Rs. 200 for up to 100 calls.
+b. Plus Rs. 0.60 per call for the next 50 calls.
+c. Plus Rs. 0.50 per call for the next 50 calls.
+d. Plus Rs. 0.40 per call for any call beyond 200 calls.`,
     code: String.raw`calls = int(input("Enter number of calls: "))
 
 if calls < 0:
@@ -429,8 +440,10 @@ if calls >= 0:
   {
     qNumber: "Q5",
     title: "Bus Fare with Age-Based Discount",
-    question:
-      "Accept passenger age and distance (km). Base rate is Rs.5/km. Child (< 12 yrs) gets 50% discount; senior citizen (>= 60 yrs) gets 30% discount; otherwise full fare.",
+    question: String.raw`Write a Python program that accepts the age of a passenger and the distance to be travelled (in km). The bus fare is calculated at the rate of ₹5 per km. Apply the following conditions:
+a. If the passenger is a child (< 12 years), they get a 50% discount.
+b. If the passenger is a senior citizen (≥ 60 years), they get a 30% discount.
+c. Otherwise, charge the full fare.`,
     code: String.raw`age = int(input("Enter passenger age: "))
 distance = float(input("Enter distance (km): "))
 
@@ -451,8 +464,11 @@ else:
   {
     qNumber: "Q6",
     title: "Library Late Book Return Fine",
-    question:
-      "Accept late days and calculate fine: 1-5 days -> Rs.2/day; 6-10 days -> Rs.3/day; 11-30 days -> Rs.5/day; after 30 days -> membership is cancelled.",
+    question: String.raw`Write a Python program that accepts the number of days a library book is returned late and calculates the fine according to the following rules:
+i. If the book is returned within 1–5 days, → fine is ₹2 per day.
+ii. If returned within 6–10 days, → fine is ₹3 per day.
+iii. If returned within 11–30 days, → fine is ₹5 per day.
+iv. If returned after 30 days → the membership is cancelled.`,
     code: String.raw`days = int(input("Enter number of days late: "))
 
 if days < 0:

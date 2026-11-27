@@ -932,6 +932,43 @@ html.dark .callout-content-body {
   color: #10b981;
 }
 
+/* Highlighted Lab Question Callout */
+.callout-question {
+  border: 1px solid rgba(79, 70, 229, 0.24);
+  border-left: 4px solid #4f46e5;
+  background: rgba(79, 70, 229, 0.06);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.06);
+}
+.callout-question .callout-header-bar {
+  color: #4338ca;
+}
+html.dark .callout-question {
+  border-color: rgba(129, 140, 248, 0.28);
+  border-left-color: #818cf8;
+  background: rgba(99, 102, 241, 0.12);
+}
+html.dark .callout-question .callout-header-bar {
+  color: #a5b4fc;
+}
+
+/* Syntax & Logic Reason Callout */
+.callout-logic {
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  border-left: 4px solid #0284c7;
+  background: rgba(14, 165, 233, 0.05);
+}
+.callout-logic .callout-header-bar {
+  color: #0369a1;
+}
+html.dark .callout-logic {
+  border-color: rgba(56, 189, 248, 0.24);
+  border-left-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.1);
+}
+html.dark .callout-logic .callout-header-bar {
+  color: #7dd3fc;
+}
+
 .custom-standard-blockquote {
   border-left: 3px solid var(--border);
   padding: 0.65rem 1.1rem;

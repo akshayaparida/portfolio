@@ -21,19 +21,27 @@ export function buildPythonLabMarkdown(
     .map((sec) => {
       const introBlock = sec.intro ? `\n${sec.intro}\n` : "";
       const cards = sec.questions
-        .map(
-          (q) => `### ${q.qNumber}. ${q.title}
+        .map((q) => {
+          const quotedQuestion = q.question
+            .trim()
+            .split("\n")
+            .map((line) => `> ${line}`)
+            .join("\n");
 
-> **Lab Question**: *${q.question}*
+          return `### ${q.qNumber}. ${q.title}
+
+> [!QUESTION]
+${quotedQuestion}
 
 \`\`\`python
 ${q.code}
 \`\`\`
 
-- **Syntax**: ${q.syntaxReason}
-- **Logic & Exam Reason**: ${q.logicReason}
-`,
-        )
+> [!LOGIC]
+> - **Syntax:** ${q.syntaxReason}
+> - **Logic & Exam Reason:** ${q.logicReason}
+`;
+        })
         .join("\n---\n\n");
 
       return `## ${sec.heading}\n${introBlock}\n${cards}`;

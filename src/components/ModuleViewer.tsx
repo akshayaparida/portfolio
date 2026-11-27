@@ -319,7 +319,7 @@ const Heading5 = ({
 function cleanAlertChildren(node: React.ReactNode): React.ReactNode {
   if (typeof node === "string") {
     return node.replace(
-      /^\s*(\[!?(?:TIP|NOTE|WARNING|CAUTION|IMPORTANT|EXAM SHORTCUT|EXAM TIP)\]?:?)\s*/i,
+      /^\s*(\[!?(?:TIP|NOTE|WARNING|CAUTION|IMPORTANT|QUESTION|LOGIC|EXAM SHORTCUT|EXAM TIP|LAB QUESTION|SYNTAX & LOGIC)\]?:?)\s*/i,
       "",
     );
   }
@@ -379,6 +379,14 @@ const Blockquote = ({
     type = "important";
     icon = "fa-star";
     label = "Important";
+  } else if (/^(\[!QUESTION\]|QUESTION:|LAB QUESTION:)/i.test(trimmed)) {
+    type = "question";
+    icon = "fa-circle-question";
+    label = "Lab Question";
+  } else if (/^(\[!LOGIC\]|SYNTAX & LOGIC:)/i.test(trimmed)) {
+    type = "logic";
+    icon = "fa-brain";
+    label = "Syntax & Logic Reason";
   } else if (/^(Exam Shortcut|EXAM SHORTCUT|Exam Tip):/i.test(trimmed)) {
     type = "exam";
     icon = "fa-bolt";
