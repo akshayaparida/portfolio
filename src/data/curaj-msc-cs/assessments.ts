@@ -1,4 +1,19 @@
 import { Assessment } from "./types";
+import { cia2LabProgramSpecs } from "./advanced-algorithms/03-cia2-lab-practical";
+
+const cleanTex = (text: string): string =>
+  text
+    .replace(/\$/g, "")
+    .replace(/\\Theta/g, "Θ")
+    .replace(/\\Omega/g, "Ω")
+    .replace(/\\implies/g, "=>")
+    .replace(/\\le/g, "<=")
+    .replace(/\\ge/g, ">=")
+    .replace(/\\cdot/g, "*")
+    .replace(/\\max/g, "max")
+    .replace(/\\mathbb\{E\}/g, "E")
+    .replace(/\\log_2/g, "log2")
+    .replace(/\\log/g, "log");
 
 export const curajAssessments: Assessment[] = [
   // ==========================================
@@ -1109,6 +1124,40 @@ void nondeterministic_linear_search(const int A[], int n, int key) {
     notes:
       "Upcoming CIA-2 covering Amortized Analysis, Randomized Algorithms, and Approximation Algorithms.",
     questions: [],
+  },
+  {
+    id: "sem1-algo-cia2-lab",
+    courseCode: "6.0CSC02",
+    courseSlug: "advanced-algorithms",
+    courseTitle: "Advanced Algorithms",
+    semester: "Semester I",
+    assessmentType: "Lab",
+    title: "CIA-2 Lab Practical — Advanced Algorithms (Labs 01–12)",
+    status: "available",
+    totalMarks: 20,
+    instructions: [
+      "Complete lab programs extracted from Advanced Algorithms Lab Manual (lab.pdf).",
+      "Each program includes step-by-step algorithm, pure C implementation, and Time & Space complexity analysis.",
+    ],
+    paperImages: [],
+    notes:
+      "Complete CIA-2 Lab Practical reference covering Labs 01–12: Sorting Benchmarks, Binary Search, Quick/Merge/Counting Sort, Randomized Primality & QuickSort, Deterministic & Non-Deterministic Linear Search, Greedy Fractional Knapsack & Activity Selection, 0/1 Knapsack DP, Sum of Subsets Backtracking, Non-Deterministic 0/1 Knapsack Decision, and Naive String Matching.",
+    questions: cia2LabProgramSpecs.map((spec) => ({
+      id: spec.id,
+      qNumber: spec.qNumber,
+      marks: 5,
+      question: `${spec.title}: ${spec.question}`,
+      solution: {
+        summary: spec.summary,
+        keyPoints: [
+          `Time Complexity — Best: ${cleanTex(spec.timeBest)} | Average: ${cleanTex(spec.timeAverage)} | Worst: ${cleanTex(spec.timeWorst)}`,
+          `Space Complexity: ${cleanTex(spec.spaceComplexity)}`,
+          ...spec.complexityNotes.map(cleanTex),
+        ],
+        explanation: ["Algorithm (Pseudocode):", ...spec.algorithmSteps],
+        code: spec.cCode,
+      },
+    })),
   },
 
   // ==========================================

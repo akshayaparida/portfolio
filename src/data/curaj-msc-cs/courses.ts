@@ -47,7 +47,8 @@ export const curajCourses: Course[] = [
     nptelUrl: "https://nptel.ac.in/courses/106106131",
     notesUrl:
       "/curaj-msc-cs/advanced-algorithms/unit-1-analysis-divide-conquer",
-    notesTitle: "Unit 1 Notes & CIA-1 Sept 2026 (algocia126) Solutions",
+    notesTitle:
+      "Unit 1 Notes, CIA-1 Solutions & CIA-2 Lab Practical (Labs 01–12)",
     availableNotesUnits: [1],
   },
   {

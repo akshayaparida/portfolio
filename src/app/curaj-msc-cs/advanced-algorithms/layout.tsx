@@ -10,9 +10,9 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title:
-    "CURAJ M.Sc. CS — Advanced Algorithms (6.0CSC02 / CSC-404) Notes & CIA-1 Solutions | Akshaya Parida",
+    "CURAJ M.Sc. CS — Advanced Algorithms (6.0CSC02 / CSC-404) Notes, CIA-1 & CIA-2 Lab Practical | Akshaya Parida",
   description:
-    "Official syllabus-aligned study notes and examination solutions for CURAJ M.Sc. Computer Science Core 2 (6.0CSC02 / CSC-404): Unit 1 Asymptotic Analysis, Master Theorem, Divide-and-Conquer in C, CIA-1 September 2026 official paper (algocia126.jpeg) verified solutions, and practice quiz.",
+    "Official syllabus-aligned study notes, examination solutions, and CIA-2 Lab Practical C programs (Labs 01–12) for CURAJ M.Sc. Computer Science Core 2 (6.0CSC02 / CSC-404): Asymptotic Analysis, Sorting Benchmarks, Divide-and-Conquer, Randomized Algorithms, Greedy/DP/Backtracking, String Matching, and CIA-1 verified solutions.",
   keywords: [
     "CURAJ Advanced Algorithms Notes",
     "6.0CSC02",
