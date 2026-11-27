@@ -18,9 +18,11 @@ const functionQuestions: PythonLabQuestion[] = [
 num = int(input("Enter a non-negative integer: "))
 print("Factorial:", factorial(num))`,
     syntaxReason:
-      "`def factorial(n):` defines a reusable function returning `result` via `return`.",
+      "`def factorial(n):` binds a function object accepting parameter `n`. `return` passes the computed value back to the caller (printing inside the function would return `None`).",
     logicReason:
-      "Starting `result = 1` handles `0! = 1` and `1! = 1` automatically without special cases, and `n < 0` is guarded.",
+      "Initializing `result = 1` handles $0! = 1$ and $1! = 1$ naturally without special branches because `range(2, n + 1)` is empty for $n \\le 1$. Guarding `n < 0` prevents nonsense results for negative inputs.",
+    dryRun:
+      "`factorial(5)`: `result=1` -> `1*2=2` -> `2*3=6` -> `6*4=24` -> `24*5=120`.",
   },
   {
     qNumber: "Q2",
@@ -36,9 +38,10 @@ print("Factorial:", factorial(num))`,
 text = input("Enter string: ")
 print("Reversed:", reverse_string(text))`,
     syntaxReason:
-      "Returns the constructed reversed string so callers can print or reuse it.",
+      "Builds `rev` inside local scope and returns it via `return rev` so callers can print, compare, or slice it further.",
     logicReason:
-      "Prepending characters in a loop works even if slicing `[::-1]` is disallowed.",
+      "Prepending `ch + rev` reverses character order in $O(n)$ iterations without relying on `[::-1]` or `reverse()`.",
+    dryRun: "`reverse_string('dog')`: `'' -> 'd' -> 'od' -> 'god'`.",
   },
   {
     qNumber: "Q3",
@@ -51,9 +54,10 @@ print("Reversed:", reverse_string(text))`,
 f_temp = float(input("Enter temperature in Fahrenheit: "))
 print(f"Celsius: {convert_to_celsius(f_temp):.2f}")`,
     syntaxReason:
-      "Parentheses `(f - 32)` ensure subtraction runs before `* 5 / 9`.",
+      "Parentheses `(f - 32)` override operator precedence because `*` and `/` bind tighter than `-`.",
     logicReason:
-      "Uses the standard conversion formula $C = (F - 32) \\times \\frac{5}{9}$.",
+      "Implements $C = \\frac{5}{9}(F - 32)$ cleanly as a pure function (no side effects).",
+    dryRun: "`convert_to_celsius(98.6)` -> `(66.6) * 5 / 9 = 37.00`.",
   },
   {
     qNumber: "Q4",
@@ -69,9 +73,10 @@ print(f"Celsius: {convert_to_celsius(f_temp):.2f}")`,
 text = input("Enter a string: ")
 print("Length:", string_length(text))`,
     syntaxReason:
-      "Uses `_` as a throwaway loop variable when only counting iterations.",
+      "`for _ in s:` iterates directly over the string iterable; `_` is Python's convention for an unused loop variable.",
     logicReason:
-      "Traversing each character increments `count` in $O(n)$ time without calling built-in `len()`.",
+      "Counts characters in $O(n)$ time and $O(1)$ space without calling built-in `len()`.",
+    dryRun: "`string_length('hi!')` increments `count` 3 times -> returns `3`.",
   },
   {
     qNumber: "Q5",
@@ -94,9 +99,11 @@ def main():
 if __name__ == "__main__":
     main()`,
     syntaxReason:
-      'Separates input/output (`main()`) from pure computation (`find_max(a, b, c)`); `if __name__ == "__main__":` guards entry.',
+      '`if __name__ == "__main__":` ensures `main()` runs when executed directly, but stays silent if another script imports `find_max`.',
     logicReason:
-      "`>=` handles tied maximums cleanly, and returning early keeps the function concise.",
+      "Separating I/O (`main`) from logic (`find_max`) makes functions unit-testable, and `>=` handles ties safely.",
+    dryRun:
+      "`find_max(12, 25, 25)` -> `12 >= 25` (`False`) -> `25 >= 12 and 25 >= 25` (`True`) -> returns `25`.",
   },
   {
     qNumber: "Q6",
@@ -111,8 +118,10 @@ def area_of_circle(r):
 radius = float(input("Enter radius: "))
 print(f"Area: {area_of_circle(radius):.2f}")`,
     syntaxReason:
-      "Uses `math.pi` for accurate $\\pi \\approx 3.14159...$ instead of hardcoded `3.14`.",
-    logicReason: "Computes $\\pi r^2$ and lets caller format the output.",
+      "`math.pi` supplies full double-precision $\\pi$ (`3.141592653589793`) from Python's standard math library.",
+    logicReason:
+      "Computing $\\pi r^2$ inside a dedicated function lets callers control rounding (`:.2f`) without truncating intermediate precision.",
+    dryRun: "`area_of_circle(7)` -> `math.pi * 49 = 153.94`.",
   },
   {
     qNumber: "Q7",
@@ -130,9 +139,11 @@ def main():
 if __name__ == "__main__":
     main()`,
     syntaxReason:
-      "Boolean expression directly returned by `is_vowel`; generator inside `sum()` counts `True` matches.",
+      "Predicate function `is_vowel` returns the boolean expression directly without redundant `if ...: return True else: return False`. Generator `sum(1 for ...)` sums `1` per matching vowel.",
     logicReason:
-      '`len(ch) == 1` prevents accidental multi-character strings from matching `in "aeiou"`.',
+      "`len(ch) == 1` prevents multi-char substrings like `'ae'` from falsely matching `in \"aeiou\"` if `is_vowel` is tested standalone.",
+    dryRun:
+      "`main()` with `'Exam'` -> `is_vowel('E')` (`True`), `'x'` (`False`), `'a'` (`True`), `'m'` (`False`) -> `2`.",
   },
   {
     qNumber: "Q8",
@@ -152,9 +163,11 @@ if __name__ == "__main__":
 n = int(input("Enter number of terms: "))
 print("Fibonacci series:", fibonacci(n))`,
     syntaxReason:
-      "Simultaneous assignment `a, b = b, a + b` updates both values before overwriting `a`.",
+      "Tuple assignment `a, b = b, a + b` evaluates `b` and `a + b` before rebinding `a` and `b`, eliminating the need for a third temporary variable `temp`.",
     logicReason:
-      "Iterative generation runs in $O(n)$ time (much faster than naive recursion) and handles `n <= 0` safely.",
+      "Iterative generation runs in $O(n)$ time and avoids the exponential $O(2^n)$ blow-up of naive recursion when generating a whole list of terms.",
+    dryRun:
+      "`fibonacci(5)`: `(a,b)` goes `(0,1)->(1,1)->(1,2)->(2,3)->(3,5)` -> returns `[0, 1, 1, 2, 3]`.",
   },
   {
     qNumber: "Q9",
@@ -174,9 +187,11 @@ print("Fibonacci series:", fibonacci(n))`,
 text = input("Enter string: ")
 print("Is palindrome?", palindrome_check(text))`,
     syntaxReason:
-      "Returns boolean `True`/`False` directly instead of printing inside the function.",
+      "Early `return False` inside `while` immediately exits both loop and function on the first character mismatch.",
     logicReason:
-      "Case-insensitive two-pointer check stops at the first mismatch.",
+      "Normalizing `.strip().lower()` treats `'Level'` as a palindrome, and two pointers keep auxiliary memory at $O(1)$.",
+    dryRun:
+      "`palindrome_check('Level')` -> `'level'` -> `(0,4) 'l'=='l'`, `(1,3) 'e'=='e'` -> returns `True`.",
   },
   {
     qNumber: "Q10",
@@ -219,9 +234,10 @@ def main():
 if __name__ == "__main__":
     main()`,
     syntaxReason:
-      "Exponent operator `x**3` computes cubes inside a concise `sum(...)` generator expression.",
+      "Exponentiation `x**3` raises each item to power 3 inside a memory-efficient generator expression passed to `sum()`.",
     logicReason:
-      "Passes list as argument and keeps I/O strictly inside `main()`.",
+      "Passes `nums` by argument and returns the aggregate sum without mutating the caller's list.",
+    dryRun: "`sum_of_cubes([1, 2, 3])` -> `1 + 8 + 27 = 36`.",
   },
   {
     qNumber: "Q12",
@@ -236,9 +252,12 @@ Output: 600`,
 
 scores = [200, 456, 300, 100, 234, 678]
 zero_ending(scores)`,
-    syntaxReason: "`s % 10 == 0` checks whether the last decimal digit is `0`.",
+    syntaxReason:
+      "Modulo `10` (`s % 10 == 0`) tests the base-10 least significant digit in constant $O(1)$ arithmetic time.",
     logicReason:
-      "Modulo `10` extracts the units digit in $O(1)$ without converting integers to strings.",
+      "Avoids casting integers to strings (`str(s)[-1] == '0'`) and handles `0` cleanly (`0 % 10 == 0`).",
+    dryRun:
+      "Matches `200`, `300`, `100` (`456%10=6`, `234%10=4`, `678%10=8`) -> `200 + 300 + 100 = 600`.",
   },
   {
     qNumber: "Q13",
@@ -257,9 +276,11 @@ NEW YORK`,
 places = ["DELHI", "LONDON", "PARIS", "NEW YORK", "DUBAI"]
 count_now(places)`,
     syntaxReason:
-      "Uses strict `len(place) > 5` so 5-letter names like `'DELHI'`, `'PARIS'`, and `'DUBAI'` are excluded.",
+      "Strict inequality `len(place) > 5` checks character count including spaces.",
     logicReason:
-      "Spaces count toward `len()`, so `'NEW YORK'` has length `8 > 5` and is printed.",
+      "Notice the distinction: `'more than 5'` means `> 5` (so 5-letter `'DELHI'`, `'PARIS'`, `'DUBAI'` are excluded, while `'LONDON'` (`6`) and `'NEW YORK'` (`8`) match).",
+    dryRun:
+      "`DELHI(5)`, `LONDON(6 -> print)`, `PARIS(5)`, `NEW YORK(8 -> print)`, `DUBAI(5)`.",
   },
   {
     qNumber: "Q14",
@@ -299,9 +320,11 @@ print("Position:", binary_search_desc(data, key))`,
 text = input("Enter a sentence: ")
 print("Word count:", count_words(text))`,
     syntaxReason:
-      "`.split()` with no separator splits on arbitrary runs of whitespace and returns `[]` for blank strings.",
+      "`sentence.split()` with no separator splits on arbitrary consecutive whitespace (spaces, tabs, newlines) and strips leading/trailing blanks.",
     logicReason:
-      'Unlike `.split(" ")`, `.split()` handles leading/trailing spaces and multiple spaces accurately.',
+      "`sentence.split(\" \")` would return `['']` (length 1) on an empty string and extra empty tokens on double spaces; `.split()` returns `[]` (length 0) safely.",
+    dryRun:
+      "`count_words('  Python   lab exam ')` -> `['Python', 'lab', 'exam']` -> `3`.",
   },
   {
     qNumber: "Q16",
@@ -314,9 +337,10 @@ print("Word count:", count_words(text))`,
 nums = list(map(float, input("Enter numbers: ").split()))
 print("Sum of positive numbers:", sum_positive(nums))`,
     syntaxReason:
-      "Conditional generator expression `if x > 0` filters out zeros and negatives.",
+      "Generator expression filters `if x > 0` lazily inside `sum(...)` without building an intermediate list.",
     logicReason:
-      "Strictly `> 0` excludes negative values without altering the input list.",
+      "Strict `x > 0` excludes negative values and `0` while returning `0` cleanly when no positive numbers exist.",
+    dryRun: "`sum_positive([-5, 0, 3.5, 2.5, -1])` -> `3.5 + 2.5 = 6.0`.",
   },
   {
     qNumber: "Q17",
@@ -333,9 +357,11 @@ print("Sum of positive numbers:", sum_positive(nums))`,
 num = int(input("Enter integer: "))
 print("Factorial:", fact_recursive(num))`,
     syntaxReason:
-      "Base case `if n <= 1: return 1` stops recursion; recursive step returns `n * fact_recursive(n - 1)`.",
+      "Base case `if n <= 1: return 1` terminates call-stack growth; recursive step solves subproblem `n - 1` and multiplies by `n` on stack unwind.",
     logicReason:
-      "Always write the base case before the recursive call to prevent `RecursionError`.",
+      "Directly encodes $n! = n \\times (n-1)!$ with $O(n)$ time and $O(n)$ call-stack space (up to Python's default recursion limit ~1000).",
+    dryRun:
+      "`fact(4)` -> `4 * fact(3)` -> `4 * 3 * fact(2)` -> `4 * 3 * 2 * 1 = 24`.",
   },
   {
     qNumber: "Q18",
@@ -392,9 +418,11 @@ n = int(input("Enter number of terms: "))
 series = [fib(i) for i in range(n)]
 print("Fibonacci sequence:", series)`,
     syntaxReason:
-      "Base cases `k == 0 -> 0` and `k == 1 -> 1`; list comprehension collects the first `n` terms.",
+      "Two base cases combined in `if k <= 1: return k` (`fib(0)=0`, `fib(1)=1`), driven across `range(n)` via list comprehension.",
     logicReason:
-      "Directly expresses the mathematical recurrence $F(k) = F(k-1) + F(k-2)$.",
+      "Directly expresses the recurrence $F(k) = F(k-1) + F(k-2)$ with $O(k)$ call-stack depth (note: for large `n > 35`, memoization `@functools.lru_cache` or iteration avoids recomputing subtrees).",
+    dryRun:
+      "`fib(4) = fib(3) + fib(2) = (fib(2)+fib(1)) + (fib(1)+fib(0)) = (1+1) + (1+0) = 3`.",
   },
 ];
 

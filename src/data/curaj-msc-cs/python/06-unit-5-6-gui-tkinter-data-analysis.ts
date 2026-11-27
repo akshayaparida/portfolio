@@ -30,9 +30,11 @@ def submit():
 tk.Button(root, text="Submit", command=submit).grid(row=4, column=0, columnspan=2, pady=6)
 root.mainloop()`,
     syntaxReason:
-      "`.grid(row=r, column=c)` aligns labels and `Entry` widgets cleanly; `columnspan=2` centers buttons/output.",
+      "`tk.Tk()` initializes the root window and `root.mainloop()` starts Tkinter's GUI event loop. `.grid(row=r, column=c, sticky='w')` arranges widgets in a 2D table grid (left-aligning labels via `'w'` West), while `columnspan=2` spans the Submit button and output Label across both columns.",
     logicReason:
-      "Never mix `.pack()` and `.grid()` on widgets sharing the same parent container (Tkinter hangs if you do!).",
+      "Golden Tkinter geometry rule: **never mix `.pack()` and `.grid()` inside the same master container (`root`)**, or the GUI freezes indefinitely resolving competing layouts. Storing `Entry` widgets in `entries[label]` keeps form collection concise via a single dict comprehension.",
+    dryRun:
+      "Renders rows 0–3 (`Student Name`, `Reg Number`, `Course`, `Age`) -> user enters details and clicks Submit -> `submit()` reads each `v.get()`, formats `key: value` lines, and updates `output` Label text dynamically.",
   },
   {
     qNumber: "Tkinter Q2",
@@ -82,9 +84,11 @@ def show():
 tk.Button(root, text="Submit Feedback", command=show).pack(pady=5)
 root.mainloop()`,
     syntaxReason:
-      '`Text.get("1.0", "end-1c")` skips trailing newline; `Listbox(selectmode=tk.MULTIPLE)` reads indices via `lb.curselection()`.',
+      'Demonstrates all 6 core input widgets: `Entry.get()` reads single-line text; `Text.get("1.0", "end-1c")` reads multi-line input excluding Tkinter\'s hidden trailing newline; `Radiobutton` binds a shared `StringVar`; `Checkbutton` binds separate `IntVar`s (`0`/`1`); and `Listbox(selectmode=tk.MULTIPLE)` reads selected index tuples via `lb.curselection()`.',
     logicReason:
-      "`Radiobutton`s share one `StringVar` for single-choice, whereas each `Checkbutton` needs its own `IntVar`.",
+      "Single-selection (`Radiobutton`) uses ONE `StringVar` shared across mutually exclusive buttons (`value=val`), whereas multi-selection (`Checkbutton`) requires an independent `IntVar` per box so toggling one doesn't toggle others.",
+    dryRun:
+      "Name=`'Aarav'`, Rating=`'Excellent'`, both Checkboxes checked, Listbox rows `0, 2` selected -> clicking Submit updates green label: `Aarav | Excellent | ['Labs', 'Notes'] | ['Python', 'AI'] | ...`.",
   },
   {
     qNumber: "Tkinter Q3",
@@ -146,9 +150,11 @@ tk.Button(root, text="Close", command=root.destroy).pack(pady=3)
 
 root.mainloop()`,
     syntaxReason:
-      "`command=` takes a callable (function name without `()` or a `lambda`), NOT `func()` which would execute immediately at startup.",
+      "`Button(..., command=callback)` registers a zero-argument callable invoked on button release (`command=root.destroy` passes the function reference itself; using `lambda:` wraps methods that take arguments like `lbl.config(...)`).",
     logicReason:
-      "`root.destroy` cleanly terminates the Tkinter window and exits `mainloop()`.",
+      "Common exam pitfall: writing `command=root.destroy()` with parentheses executes immediately while building the UI instead of on click! Also note `root.destroy` cleanly tears down widgets and terminates `mainloop()`.",
+    dryRun:
+      "Startup displays `'Initial Message'` -> click Change Text updates label to `'Welcome to Tkinter!'` -> click Clear empties label -> click Close calls `root.destroy()` ending `mainloop()`.",
   },
   {
     qNumber: "Tkinter Q5",
@@ -174,9 +180,11 @@ box.bind("<Leave>", lambda e: box.config(bg="lightblue"))
 
 root.mainloop()`,
     syntaxReason:
-      "Tkinter passes an `Event` object automatically to `bind()` callbacks exposing `e.x` and `e.y`.",
+      "`widget.bind(sequence, callback)` attaches low-level X11/Tk event listeners passing an `Event` argument (`e`) automatically. `e.x` and `e.y` report cursor coordinates relative to the bound `box` widget's top-left corner.",
     logicReason:
-      "`<Button-1>` = left click, `<Button-3>` = right click, `<Double-1>` = double left click.",
+      "Standard Tk mouse sequences: `<Button-1>` (left click), `<Button-2>` (middle), `<Button-3>` (right click), `<Double-1>` (double left click), `<Enter>` / `<Leave>` (pointer hovers in/out for visual hover styling).",
+    dryRun:
+      "Moving cursor onto `box` fires `<Enter>` turning background `lightgreen` -> left click at `(45, 30)` sets status to `Left Click at (45, 30)` -> leaving box restores `lightblue`.",
   },
   {
     qNumber: "Tkinter Q6",
@@ -197,9 +205,11 @@ root.bind("<Escape>", lambda e: root.destroy())
 
 root.mainloop()`,
     syntaxReason:
-      "`event.keysym` holds human-readable key names (`'a'`, `'Return'`, `'Shift_L'`, `'space'`).",
+      "Unlike Button `command=`, keyboard bindings on `root` capture global window keypresses and pass an `Event` object whose `.keysym` holds readable symbolic key names (`'a'`, `'Return'`, `'Escape'`, `'Shift_L'`).",
     logicReason:
-      "More specific bindings like `<Return>` and `<Escape>` trigger alongside or independently of generic `<Key>`.",
+      "Specific key bindings (`<Return>`, `<Escape>`) are evaluated cleanly alongside generic `<Key>` catch-alls (`root.bind` requires the window or a child widget to have focus; pressing `Escape` immediately invokes `root.destroy()`).",
+    dryRun:
+      "Press `'k'` -> prints `Key pressed: k` -> press Enter -> displays `Enter pressed! Action confirmed.` -> press Esc -> closes window cleanly.",
   },
   {
     qNumber: "Tkinter Q7",
@@ -235,9 +245,11 @@ menubar.add_cascade(label="Help", menu=help_menu)
 root.config(menu=menubar)
 root.mainloop()`,
     syntaxReason:
-      "`tearoff=0` removes the dashed floating-menu line; `add_cascade` attaches submenus to `menubar`.",
+      "`tk.Menu(root)` creates the top bar, `tk.Menu(menubar, tearoff=0)` creates dropdown submenus (suppressing legacy dashed floating tear-off bars), `add_command()` adds clickable actions, `add_separator()` adds a divider line, and `add_cascade()` attaches each dropdown under `'File'`, `'Edit'`, `'Help'`.",
     logicReason:
-      "Always attach the top `menubar` to the window using `root.config(menu=menubar)` (not `.pack()`).",
+      "Essential setup step: top-level menus are NOT geometry-managed with `.pack()` or `.grid()` — you MUST install the bar on the window frame using `root.config(menu=menubar)` so the OS/window manager places it natively at the top.",
+    dryRun:
+      "Clicking `File -> New` updates label to `'New File'`; `Help -> About` pops up modal `messagebox.showinfo`; `File -> Exit` triggers `root.destroy()`.",
   },
   {
     qNumber: "Tkinter Q8",
@@ -265,9 +277,11 @@ p_ent.bind("<FocusOut>", lambda e: msg.config(text="Left Password field"))
 
 root.mainloop()`,
     syntaxReason:
-      '`<FocusIn>` fires when a widget gains keyboard focus; `<FocusOut>` fires when leaving it; `show="*"` masks password characters.',
+      '`<FocusIn>` fires when a widget receives keyboard input focus (mouse click or Tab key), `<FocusOut>` fires when focus moves away, and `tk.Entry(root, show="*")` masks typed characters visually without altering `.get()` output.',
     logicReason:
-      "Useful in real forms to show field hints on focus and trigger per-field validation on blur.",
+      "In production GUI forms, `<FocusIn>` highlights active fields or displays inline format hints while `<FocusOut>` triggers on-blur validation (e.g., checking password strength the instant a user tabs away).",
+    dryRun:
+      "Click Username box -> `<FocusIn>` shows `Typing Username...` -> press Tab to move to Password -> Username `<FocusOut>` fires then Password `<FocusIn>` shows `Typing Password...` while typed characters display as `***`.",
   },
   {
     qNumber: "Tkinter Q9",
@@ -349,9 +363,11 @@ def validate():
 tk.Button(root, text="Validate & Submit", command=validate).grid(row=3, column=0, columnspan=2, pady=6)
 root.mainloop()`,
     syntaxReason:
-      "Regular expression `re.match(...)` validates basic `user@domain.ext` email format.",
+      "Raw regex string `r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'` with `re.match(...)` verifies a non-empty local part, `@`, domain, dot, and TLD without spaces. `.replace(' ', '').isalpha()` permits multi-word alphabetic names like `'Aarav Sharma'`.",
     logicReason:
-      "Validates fields in sequence with `.strip()` so whitespace-only inputs are caught as empty.",
+      "Chained `if / elif / else` runs short-circuit validation from first field to last after `.strip()`, catching blank/whitespace-only entries, out-of-range ages (`1..120`), and malformed emails while coloring status messages red vs green.",
+    dryRun:
+      "Input `Name='Aarav'`, `Age='abc'`, `Email='x@y.com'` -> fails `age_s.isdigit()` -> displays red `Error: Age must be 1-120`.",
   },
 ];
 
@@ -370,9 +386,11 @@ a3 = np.array([[[1, 2], [3, 4]], [[5, 6], [7, 8]]])
 for name, arr in [("1D", a1), ("2D", a2), ("3D", a3)]:
     print(f"{name}: ndim={arr.ndim}, shape={arr.shape}, size={arr.size}, dtype={arr.dtype}")`,
     syntaxReason:
-      "`.ndim` (axes count), `.shape` (tuple of lengths), `.size` (total elements), `.dtype` (element type).",
+      "Every `numpy.ndarray` exposes structural metadata attributes: `.ndim` (number of axes), `.shape` (tuple of sizes along each axis), `.size` (product of `shape`, i.e., total elements), and `.dtype` (uniform C-level storage type such as `int64`).",
     logicReason:
-      "Every axis of a NumPy ndarray must have uniform length so vectorized C-level operations stay contiguous.",
+      "Unlike ragged Python lists-of-lists, NumPy arrays store homogeneous values in one contiguous memory block, enabling fast C/SIMD vectorization across any number of dimensions.",
+    dryRun:
+      "`1D`: `ndim=1, shape=(3,), size=3` | `2D`: `ndim=2, shape=(2, 3), size=6` | `3D`: `ndim=3, shape=(2, 2, 2), size=8`, all `dtype=int64`.",
   },
   {
     qNumber: "Data Q2",
@@ -392,9 +410,11 @@ mat = a.reshape(2, 3)
 print("Reshaped (2x3):\n", mat)
 print("Element mat[1, 2]:", mat[1, 2])`,
     syntaxReason:
-      "Operators `+ - * /` run element-wise; `.reshape(rows, cols)` changes view dimensions without copying data.",
+      "Arithmetic operators (`+`, `-`, `*`, `/`) operate **element-wise** (unlike Python lists where `+` concatenates!). `.reshape(rows, cols)` returns a new view over the same memory, and 2D indexing uses comma notation `mat[row, col]`.",
     logicReason:
-      "Product of reshape dimensions (`2 * 3 = 6`) must equal `arr.size` (`6`).",
+      "Constraint for `.reshape(r, c)`: the product `r * c` MUST equal `arr.size` (`2 * 3 == 6`). True division `/` converts integers cleanly to `float64` (e.g. `10 / 2 = 5.0`), whereas slicing `a[1:4]` returns a **view** (no copy).",
+    dryRun:
+      "`a + b` -> `[12 24 35 48 60 72]`, `a / b` -> `[5. 5. 6. 5. 5. 5.]`, `a[1:4]` -> `[20 30 40]`, `mat = [[10,20,30],[40,50,60]]`, `mat[1, 2]` -> `60`.",
   },
   {
     qNumber: "Data Q3",
@@ -440,9 +460,11 @@ print("Tail(5):\n", df.tail(5))
 print("Shape:", df.shape, "| Columns:", list(df.columns))
 print("Dtypes:\n", df.dtypes)`,
     syntaxReason:
-      "`.head()`, `.tail()`, `.shape`, `.columns`, and `.dtypes` are core DataFrame inspection attributes/methods.",
+      "`pd.Series(data, index=...)` builds a labeled 1D array, whereas `pd.DataFrame(dict_of_lists)` constructs a 2D table whose dictionary keys become column headers. `.head(5)`/`.tail(5)` preview ends while `.shape`, `.columns`, and `.dtypes` inspect dimensions and per-column types.",
     logicReason:
-      "Dictionary-of-lists maps keys to column names and lists to column values.",
+      "Unlike a NumPy array (single global `dtype`), a Pandas `DataFrame` is heterogeneously typed per column (`ID` and `Marks` are `int64`, while `Name` is `object`/`str`).",
+    dryRun:
+      "`df.head(5)` shows IDs `1..5`; `df.tail(5)` shows IDs `2..6`; `df.shape` prints `(6, 3)`; `df.columns` lists `['ID', 'Name', 'Marks']`.",
   },
   {
     qNumber: "Data Q5",
@@ -458,9 +480,11 @@ filtered = df.loc[df["Marks"] > 75, ["StudentName", "Course", "Marks"]]
 sorted_df = filtered.sort_values(by="Marks", ascending=False)
 print(sorted_df)`,
     syntaxReason:
-      "`df.loc[row_condition, [col_list]]` selects by boolean mask and column labels simultaneously.",
+      "`pd.read_csv()` parses headered CSV files into a DataFrame. `df.loc[row_selector, col_selector]` takes a boolean mask `df['Marks'] > 75` for rows and `['StudentName', 'Course', 'Marks']` for columns, then `.sort_values(by='Marks', ascending=False)` orders highest first.",
     logicReason:
-      "Using `.loc[]` avoids chained-indexing warnings when selecting rows and columns together.",
+      "Label-based `.loc[mask, cols]` performs row filtering and column projection cleanly in ONE indexing step, avoiding Pandas `SettingWithCopyWarning` caused by chained `df[mask][cols]` indexing (`iloc` uses integer positions instead).",
+    dryRun:
+      "Filters out students with `Marks <= 75`, projects 3 columns, and prints top scorers descending from highest Marks downward.",
   },
   {
     qNumber: "Data Q6",
@@ -480,9 +504,11 @@ print("Min:", df["Marks"].min(), "| Max:", df["Marks"].max(), "| Std:", df["Mark
 print("\nDescribe:\n", df.describe())
 print("\nGroupby Course Mean:\n", df.groupby("Course")["Marks"].agg(["count", "mean", "max"]))`,
     syntaxReason:
-      "`df['Marks'].mode()` returns a `Series` (since ties can have multiple modes), so `[0]` grabs the first mode.",
+      "Series aggregations (`.mean()`, `.median()`, `.min()`, `.max()`, `.std()`, `.describe()`) skip `NaN` automatically by default. Note `df['Marks'].mode()` returns a `Series` (in case of multimodal ties), so `[0]` extracts the scalar mode, and `.std()` uses `ddof=1` sample std dev.",
     logicReason:
-      "`.groupby(...).agg([...])` summarizes multiple metrics per category in one pass.",
+      "`df.groupby('Course')['Marks'].agg(['count', 'mean', 'max'])` implements **Split-Apply-Combine**, computing multiple summary metrics per course group in a single pass instead of looping over unique categories.",
+    dryRun:
+      "`Marks=[85,90,72,72,95]`: `mean=82.8`, `median=85.0`, `mode[0]=72`, `min=72`, `max=95`; `groupby` yields `MCA (count=2, mean=72.0, max=72)` and `MSc CS (count=3, mean=90.0, max=95)`.",
   },
   {
     qNumber: "Data Q7",
@@ -517,9 +543,11 @@ axs[1, 2].axis("off")
 plt.tight_layout()
 plt.show()`,
     syntaxReason:
-      '`plt.subplots(2, 3)` puts all 5 charts cleanly in one figure window; `autopct="%1.1f%%"` labels pie percentages.',
+      "`fig, axs = plt.subplots(2, 3, figsize=(12, 7))` uses Matplotlib's object-oriented `Axes` API (`axs[row, col]`) to draw 5 distinct plot types in one grid: `.plot()` (trend), `.bar()` (categories), `.scatter()` (correlation), `.hist(..., bins=4)` (distribution), and `.pie(..., autopct='%1.1f%%')` (proportions). `axs[1, 2].axis('off')` hides the empty 6th slot.",
     logicReason:
-      "Always include title, axis labels, and legend — examiners deduct marks for unlabeled plots.",
+      "Always pair `title`, `xlabel`, `ylabel`, and `.legend()` (passing `label=...` to plot calls) plus `plt.tight_layout()` so subplot titles and axis labels never overlap cleanly before `plt.show()`.",
+    dryRun:
+      "Renders a 2x3 figure window showing Line, Bar, Scatter in Row 0 and Histogram, Pie (`45.0%, 30.0%, 15.0%, 10.0%`), blank cell in Row 1.",
   },
   {
     qNumber: "Data Q8",
@@ -538,9 +566,11 @@ extra = pd.DataFrame({"StudentID": [104], "Name": ["Neha"], "City": ["Udaipur"]}
 concat_df = pd.concat([personal, extra], ignore_index=True)
 print("\nConcatenated Rows:\n", concat_df)`,
     syntaxReason:
-      "`pd.merge(df1, df2, on='StudentID')` joins horizontally by key; `pd.concat(..., ignore_index=True)` stacks vertically.",
+      "`pd.merge(left, right, on='StudentID', how='inner')` performs a relational SQL-style horizontal join combining columns by shared key `StudentID`. `pd.concat([personal, extra], ignore_index=True)` stacks rows vertically (`axis=0` default) and re-numbers row index `0..3`.",
     logicReason:
-      "`ignore_index=True` resets row indices `0..n-1` cleanly after concatenating.",
+      "Key viva distinction: **merge** aligns *columns* side-by-side on matching keys (`how='inner'|'left'|'right'|'outer'`), whereas **concat** appends *rows* (or columns with `axis=1`) by index. Omitting `ignore_index=True` would keep duplicate index `0` from `extra` (`0, 1, 2, 0`).",
+    dryRun:
+      "`merged` has shape `(3, 5)` (`StudentID, Name, City, Course, CGPA`); `concat_df` has shape `(4, 3)` with sequential indices `0, 1, 2, 3`.",
   },
   {
     qNumber: "Data Q9",
@@ -570,9 +600,11 @@ plt.title("Course-Wise Average Performance")
 plt.xlabel("Course"); plt.ylabel("Average Marks"); plt.legend()
 plt.tight_layout(); plt.show()`,
     syntaxReason:
-      "`idxmax()` / `idxmin()` return the row index of max/min Marks; `pd.cut()` bins marks into grades cleanly.",
+      "`df['Marks'].idxmax()` / `.idxmin()` return the exact row index of the maximum/minimum value so `df.loc[idx, 'StudentName']` pulls the student's name cleanly. `pd.cut(series, bins=[0, 59, 74, 89, 100], labels=['D','C','B','A'])` discretizes numeric marks into categorical right-closed intervals `(0,59], (59,74], (74,89], (89,100]`.",
     logicReason:
-      'Grouping by `Course` before `.plot(kind="bar")` aggregates multiple students per subject automatically.',
+      "Grouping by `Course` before `.plot(kind='bar')` averages multiple enrollments per course cleanly (`Algorithms: (95+84)/2 = 89.5`, `Python: (88+72)/2 = 80.0`, `AI: 61.0`), turning raw student rows into course insights.",
+    dryRun:
+      "`Average Marks: 80.00`, `Top Scorer: Diya` (95, `'A'`), `Lowest Scorer: Neha` (61, `'C'`), bar chart plots AI (`61.0`), Algorithms (`89.5`), Python (`80.0`).",
   },
   {
     qNumber: "Data Q10",

@@ -16,9 +16,11 @@ s1 = Student("Akshaya", 101)
 print("Name:", s1.name)
 print("Roll No:", s1.roll_no)`,
     syntaxReason:
-      "`__init__(self, ...)` initializes instance attributes stored on `self`.",
+      "`class Student:` defines a blueprint and `__init__(self, name, roll_no)` is the constructor automatically called upon instantiation `Student(...)`. Inside `__init__`, `self` refers to the newly allocated instance object in memory, binding `self.name` and `self.roll_no` into that instance's `__dict__` namespace.",
     logicReason:
-      "Every object gets its own independent `name` and `roll_no` attributes accessed via dot notation.",
+      "Why `self` is explicit in Python OOP: unlike C++/Java where `this` is implicit, Python passes the instance reference explicitly as the first argument (`Student.__init__(s1, 'Akshaya', 101)`). Storing data on `self` ensures each object (`s1`, `s2`) keeps completely separate attribute copies.",
+    dryRun:
+      "`s1 = Student('Akshaya', 101)` allocates object -> runs `__init__` -> `s1.name='Akshaya'`, `s1.roll_no=101` -> prints both via dot access. **Viva note:** Class attributes defined outside `__init__` are shared across all instances, whereas `self.x` inside `__init__` is per-instance.",
   },
   {
     qNumber: "OOP Q2",
@@ -39,9 +41,11 @@ print("Roll No:", s1.roll_no)`,
 r = Rectangle(10, 5)
 print("Area:", r.area(), "| Perimeter:", r.perimeter())`,
     syntaxReason:
-      "Instance methods accept `self` as first parameter to read `self.length` and `self.breadth`.",
+      "Constructor `__init__(self, length, breadth)` binds rectangle state once at creation, and instance methods `area(self)` and `perimeter(self)` read `self.length` and `self.breadth` without needing parameters repeated on every method call.",
     logicReason:
-      "Encapsulating dimensions inside the object avoids passing length/breadth repeatedly to separate functions.",
+      "Encapsulation couples data (dimensions) and behavior (calculations) inside a single cohesive entity (`Rectangle`). Whenever `r.area()` executes, Python automatically binds `self` to `r` (`Rectangle.area(r)`).",
+    dryRun:
+      "`r = Rectangle(10, 5)` -> `r.area()` computes `10 * 5 = 50`; `r.perimeter()` computes `2 * (10 + 5) = 30` -> prints `Area: 50 | Perimeter: 30`.",
   },
   {
     qNumber: "OOP Q3",
@@ -77,9 +81,11 @@ acc.deposit(500)
 acc.withdraw(300)
 acc.display_balance()`,
     syntaxReason:
-      "Default parameter `balance=0.0` allows creating empty or funded accounts.",
+      "Default argument `balance=0.0` lets callers omit starting balance (`BankAccount('Riya')`) or supply one (`BankAccount('Riya', 1000)`). Format specifier `:.2f` formats currency cleanly to two decimal places.",
     logicReason:
-      "Validating `amount > self.balance` and `amount <= 0` prevents negative balance corruption.",
+      "Methods act as state-transition guards: `deposit` blocks zero/negative deposits and `withdraw` rejects both non-positive amounts and overdrafts (`amount > self.balance`), preserving account invariant `balance >= 0`.",
+    dryRun:
+      "`balance=1000` -> `deposit(500)` makes `1500` -> `withdraw(300)` makes `1200` -> prints `Riya Balance: Rs.1200.00`.",
   },
   {
     qNumber: "OOP Q4",
@@ -103,9 +109,11 @@ class Employee(Person):
 emp = Employee("Ananya", 26, 65000, "Engineering")
 emp.show()`,
     syntaxReason:
-      "`class Employee(Person):` inherits from `Person`; `super().__init__(name, age)` initializes base attributes.",
+      "`class Employee(Person):` establishes an *is-a* single inheritance relationship. Because `Employee` defines its own `__init__`, it overrides `Person.__init__`, so `super().__init__(name, age)` explicitly delegates base attribute setup to `Person`.",
     logicReason:
-      "Reuses `Person`'s initialization without duplicating `self.name` and `self.age` assignments.",
+      "Code reuse without duplication: `Employee` inherits `Person` structure while extending it with `salary` and `department`. If `Employee` did not call `super().__init__`, accessing `self.name` in `show()` would raise `AttributeError`.",
+    dryRun:
+      "`Employee('Ananya', 26, 65000, 'Engineering')` calls `super().__init__('Ananya', 26)` -> sets `name, age`, then `salary, department` -> prints `Ananya (26) - Engineering, Rs.65000`.",
   },
   {
     qNumber: "OOP Q5",
@@ -135,9 +143,11 @@ class Square(Shape):
 for s in [Circle(5), Square(4)]:
     print(f"{type(s).__name__} Area: {s.area():.2f}")`,
     syntaxReason:
-      "Subclasses define a method with the exact same name `area(self)` as `Shape`.",
+      "`Circle` and `Square` both subclass `Shape` and redefine `area(self)` with the exact same method signature. `type(s).__name__` inspects the runtime class name string (`'Circle'` or `'Square'`).",
     logicReason:
-      "Python dispatches `s.area()` dynamically at runtime to the subclass's overridden implementation.",
+      "Runtime dynamic dispatch (method overriding): when Python evaluates `s.area()`, it searches the object's class first (`Circle` or `Square`) before looking up the inheritance chain (`Shape`), running the specialized formula automatically.",
+    dryRun:
+      "`Circle(5).area()` -> `math.pi * 25 = 78.54`; `Square(4).area()` -> `16.00`. **Exam distinction:** Overriding changes parent behavior in a subclass; Python does not do C++/Java-style compile-time parameter overloading.",
   },
   {
     qNumber: "OOP Q6",
@@ -162,9 +172,11 @@ def make_sound(animal):
 for pet in [Cat(), Dog(), Cow()]:
     make_sound(pet)`,
     syntaxReason:
-      "`make_sound(animal)` uses Python duck typing — any object implementing `.sound()` works without sharing a base class.",
+      "`Cat`, `Dog`, and `Cow` share no parent class (other than `object`) yet implement a `.sound(self)` method. `make_sound(animal)` accepts any object and invokes `animal.sound()` directly.",
     logicReason:
-      "The same interface call `animal.sound()` produces different behaviors depending on the object passed.",
+      "Demonstrates Python **duck typing** (*'if it walks like a duck and quacks like a duck, it is a duck'*). Unlike statically typed languages requiring an abstract base class or interface keyword, Python resolves method compatibility dynamically at call time.",
+    dryRun:
+      "Loop passes `Cat()`, `Dog()`, `Cow()` sequentially to `make_sound` -> prints `Meow`, `Bark`, `Moo`. Passing an object lacking `.sound()` raises `AttributeError`.",
   },
   {
     qNumber: "OOP Q7",
@@ -188,9 +200,11 @@ class Professor(Teacher, Researcher):
 prof = Professor()
 prof.role()`,
     syntaxReason:
-      "`class Professor(Teacher, Researcher):` lists multiple parent classes separated by commas.",
+      "`class Professor(Teacher, Researcher):` specifies multiple comma-separated parent classes. `Professor` inherits every non-overridden method from both parents and invokes them via `self.teach()` and `self.research()`.",
     logicReason:
-      "Python resolves inherited methods following Method Resolution Order (MRO) left-to-right (`Teacher` then `Researcher`).",
+      "When two parents define the same method name, Python resolves conflicts deterministically using **C3 Linearization / Method Resolution Order (MRO)** (`Professor -> Teacher -> Researcher -> object`), which you can inspect via `Professor.mro()`.",
+    dryRun:
+      "`prof.role()` prints `Professor duties:`, resolves `teach` in `Teacher`, resolves `research` in `Researcher`. **Viva tip:** `Professor.__mro__` solves diamond inheritance problems cleanly.",
   },
   {
     qNumber: "OOP Q8",
@@ -214,9 +228,11 @@ class Student(Person):
 st = Student("Karan", "Ajmer", 12, "M.Sc. CS")
 st.display()`,
     syntaxReason:
-      "`super().__init__(name, city)` automatically passes `self` to the parent constructor.",
+      "`super().__init__(name, city)` returns a proxy object pointing to the next class in `Student`'s MRO (`Person`) and automatically passes `self`, so you must NOT write `self` again inside `super().__init__(...)`.",
     logicReason:
-      "Using `super()` is preferred over `Person.__init__(self, ...)` because it respects cooperative multiple inheritance (MRO).",
+      "Prefer `super().__init__(...)` over hardcoding `Person.__init__(self, ...)`: `super()` avoids repeating parent names if the base changes and ensures each `__init__` runs exactly once in diamond multiple inheritance.",
+    dryRun:
+      "`Student('Karan', 'Ajmer', 12, 'M.Sc. CS')` -> `Person.__init__` sets `name='Karan', city='Ajmer'` -> `Student.__init__` sets `roll_no=12, course='M.Sc. CS'` -> prints `[12] Karan (Ajmer) - M.Sc. CS`.",
   },
   {
     qNumber: "OOP Q9",
@@ -282,9 +298,11 @@ while True:
     elif ch == "5":
         break`,
     syntaxReason:
-      "Composition (`Library` holds a list of `Book` objects) combined with a `while True:` menu loop.",
+      "Demonstrates **object composition** (*has-a* relationship): `Library` manages `self.books` as a list of `Book` instances, while each `Book` tracks `is_issued = False` and exposes state via `issue_book` / `return_book`.",
     logicReason:
-      "Storing `is_issued` boolean on each `Book` cleanly prevents double-issuing an already borrowed book.",
+      "Case-insensitive search (`b.title.lower() == title.lower()`) plus state guards prevent issuing an already-issued book or returning an unissued book. Early `return` stops scanning immediately on match instead of hitting `print('Book not found')`.",
+    dryRun:
+      "Add `'CLRS'` (`is_issued=False`) -> Issue `'clrs'` matches case-insensitively, flips `is_issued=True` -> Display shows `[Issued]` -> Return flips `is_issued=False` -> `'5'` exits loop.",
   },
   {
     qNumber: "OOP Q10",
@@ -336,9 +354,11 @@ if atm.verify_pin(input("Enter PIN: ")):
 else:
     print("Invalid PIN")`,
     syntaxReason:
-      "Double-underscore `self.__pin` demonstrates data hiding (name mangling) in Python OOP.",
+      "Double-underscore prefix `self.__pin` triggers Python **name mangling** (internally stored as `self._ATM__pin`), hiding sensitive fields from accidental direct access like `atm.__pin` (`AttributeError`).",
     logicReason:
-      "Authenticates PIN before entering the menu loop and guards invalid/overdraft amounts inside methods.",
+      "Authentication happens once up front via `verify_pin()` before launching the menu loop. Inside the loop, `deposit` and `withdraw` enforce positive inputs and prevent overdrafts.",
+    dryRun:
+      "PIN `'4321'` passes `verify_pin` -> Deposit `1000` -> `balance=6000.0` -> Withdraw `7000` prints `Insufficient funds` -> Withdraw `2000` -> `balance=4000.0` -> `'5'` breaks loop.",
   },
 ];
 
@@ -362,9 +382,11 @@ print(math_operations.subtract(10, 5))
 print(math_operations.multiply(10, 5))
 print(math_operations.divide(10, 5))`,
     syntaxReason:
-      "Any `.py` file is a module; `import math_operations` imports its namespace.",
+      "Any `.py` file is a **module**. `import math_operations` executes `math_operations.py` once, caches it in `sys.modules`, and binds its top-level functions (`add`, `subtract`, etc.) under the `math_operations` namespace.",
     logicReason:
-      "Both files must sit in the same directory (or on `sys.path`) so Python locates `math_operations.py`.",
+      "Python searches for modules in `sys.path` (starting with the current script's directory, then standard library, then `site-packages`). Placing `main.py` and `math_operations.py` in the same folder ensures `import math_operations` resolves cleanly.",
+    dryRun:
+      "`math_operations.add(10, 5) -> 15`, `subtract -> 5`, `multiply -> 50`, `divide -> 2.0`. Notice the guard `b != 0` inside `divide` prevents `ZeroDivisionError`.",
   },
   {
     qNumber: "Modules Q2",
@@ -377,9 +399,11 @@ print("pi:", math.pi)
 print("e:", math.e)
 print("sqrt(25):", math.sqrt(25))`,
     syntaxReason:
-      "`math.pi` and `math.e` are module constants; `math.sqrt(25)` returns `5.0` (float).",
+      "`math` is a C-backed standard library module compiled into Python. `math.pi` (~3.14159) and `math.e` (~2.71828) are float module attributes, whereas `math.sqrt(x)` always returns a `float` (even for perfect squares).",
     logicReason:
-      "Using `math` avoids hardcoded approximations and keeps standard precision.",
+      "Using built-in `math` constants guarantees full IEEE-754 double precision and avoids magic-number typos like `3.14`. `math.sqrt` is also faster than `x ** 0.5` for real numbers and raises `ValueError` on negative inputs (complex numbers require `cmath`).",
+    dryRun:
+      "Prints `pi: 3.141592653589793`, `e: 2.718281828459045`, `sqrt(25): 5.0`.",
   },
   {
     qNumber: "Modules Q3",
@@ -398,9 +422,11 @@ print("Circle:", round(area.circle(7), 2))
 print("Rectangle:", area.rectangle(10, 4))
 print("Triangle:", area.triangle(6, 8))`,
     syntaxReason:
-      "Namespace prefix `area.` avoids name collisions with variables in `main.py`.",
+      "A custom module (`area.py`) can itself import standard modules (`import math`) cleanly. In `main.py`, qualifying calls with `area.circle(...)` keeps your global namespace uncluttered.",
     logicReason:
-      "Separating geometry formulas into `area.py` makes them reusable across multiple scripts.",
+      "Modularization obeys DRY (Don't Repeat Yourself): formulas live in one tested file (`area.py`) while any driver script (`main.py`) imports them. Using `area.` prevents collisions if `main.py` happens to have its own variable named `circle` or `rectangle`.",
+    dryRun:
+      "`area.circle(7)` -> `153.938...` rounded to `153.94`; `area.rectangle(10, 4)` -> `40`; `area.triangle(6, 8)` -> `24.0`.",
   },
   {
     qNumber: "Modules Q4",
@@ -412,9 +438,11 @@ print("Triangle:", area.triangle(6, 8))`,
 print("sqrt(49):", sqrt(49))
 print("factorial(5):", factorial(5))`,
     syntaxReason:
-      "`from module import name1, name2` binds only those symbols directly into the current namespace.",
+      "`from math import sqrt, factorial` loads the `math` module internally and binds direct references to only `sqrt` and `factorial` into the caller's global symbol table.",
     logicReason:
-      "No `math.` prefix is needed when calling `sqrt()` and `factorial()` directly.",
+      "Advantage: concise direct calls (`sqrt(49)` instead of `math.sqrt(49)`). Trade-off: if you define your own `def sqrt(x):` later in the same file, it silently shadows the imported function.",
+    dryRun:
+      "`sqrt(49)` -> `7.0` (float); `factorial(5)` -> `5 * 4 * 3 * 2 * 1 = 120` (int). **Viva note:** `factorial` raises `ValueError` on negative or non-integer values.",
   },
   {
     qNumber: "Modules Q5",
@@ -426,9 +454,11 @@ print("factorial(5):", factorial(5))`,
 now = datetime.now()
 print("Formatted:", now.strftime("%d-%b-%Y, %I:%M %p"))`,
     syntaxReason:
-      "`strftime` format codes: `%d` day, `%b` short month, `%Y` 4-digit year, `%I` 12-hour clock, `%M` minutes, `%p` AM/PM.",
+      "`from datetime import datetime` imports the `datetime` *class* from the `datetime` *module*. `.strftime(fmt)` converts a `datetime` object into a formatted string: `%d` zero-padded day, `%b` abbreviated month (`Nov`), `%Y` 4-digit year, `%I` 12-hour clock, `%M` minute, `%p` AM/PM.",
     logicReason:
-      "Exam favorite: remember `%I` (12-hr) pairs with `%p` (AM/PM), whereas `%H` is 24-hour.",
+      "Exam classic trap: `%H` is 24-hour (`00–23`), while `%I` is 12-hour (`01–12`) paired with `%p`. Also avoid `import datetime` followed by `datetime.now()` — the module itself lacks `.now()`, you'd need `datetime.datetime.now()`.",
+    dryRun:
+      "For `datetime(2025, 11, 12, 10, 30)`, `now.strftime('%d-%b-%Y, %I:%M %p')` outputs `12-Nov-2025, 10:30 AM`.",
   },
   {
     qNumber: "Modules Q6",
@@ -458,9 +488,11 @@ from utilities import string_utils, number_utils
 print("Vowels:", string_utils.count_vowels("Hello World"))
 print("Is 29 prime?", number_utils.is_prime(29))`,
     syntaxReason:
-      "A Python package is a folder containing `__init__.py` (can be empty) alongside submodule files.",
+      "A **package** is a directory grouping related modules plus an `__init__.py` file (often empty, or containing package-level exports). `from utilities import string_utils, number_utils` accesses submodules via package hierarchy.",
     logicReason:
-      "CRITICAL EXAM RULE: `main.py` MUST run from the parent directory outside `utilities/`, not inside `utilities/`.",
+      "CRITICAL EXAM RULE: `main.py` MUST be placed and run from the **parent directory outside `utilities/`**. Running from inside `utilities/` causes `ModuleNotFoundError: No module named 'utilities'`. Using `all(...)` up to $\\sqrt{n}$ checks primality in $O(\\sqrt{n})$.",
+    dryRun:
+      "`count_vowels('Hello World')`: matches `'e','o','o'` -> returns `3`. `is_prime(29)`: tests `d` in `range(2, 6)` (`2,3,4,5`), none divide `29` -> returns `True`.",
   },
   {
     qNumber: "Modules Q7",
@@ -472,9 +504,11 @@ print("Is 29 prime?", number_utils.is_prime(29))`,
 num = random.randint(1, 100)
 print("Random integer (1-100):", num)`,
     syntaxReason:
-      "`random.randint(a, b)` includes BOTH endpoints `a` and `b` (`1 <= num <= 100`).",
+      "`random.randint(a, b)` returns a pseudo-random integer $N$ such that $a \\le N \\le b$ (**inclusive on both ends**). Underneath it uses the Mersenne Twister PRNG (`random.randrange(a, b + 1)`).",
     logicReason:
-      "Unlike `randrange(1, 100)` which stops at `99`, `randint(1, 100)` can produce `100`.",
+      "Viva comparison: `random.randint(1, 100)` includes `100`, whereas `random.randrange(1, 100)` excludes `100` (half-open like `range()`). For cryptographic security (OTPs/tokens), Python prefers the `secrets` module instead of `random`.",
+    dryRun:
+      "`random.randint(1, 100)` generates any integer from `1` through `100` inclusive (e.g., `42`) and prints it.",
   },
   {
     qNumber: "Modules Q8",
@@ -488,9 +522,11 @@ print("pow(2, 5):", m.pow(2, 5))
 print("ceil(4.2):", m.ceil(4.2))
 print("floor(4.8):", m.floor(4.8))`,
     syntaxReason:
-      "`import math as m` binds the `math` module to short identifier `m`.",
+      "`import math as m` binds the imported `math` module object to the short local identifier `m` instead of `math` (so calling `math.sqrt` afterwards raises `NameError` unless `math` is also imported).",
     logicReason:
-      "`m.ceil(4.2)` rounds up to `5`; `m.floor(4.8)` rounds down to `4`.",
+      "Aliases shorten repeated module prefixes (standard practice in data science: `import numpy as np`, `import pandas as pd`) without polluting global scope via wildcard `*`. Note `m.pow(2, 5)` always returns float `32.0`, while `2 ** 5` returns int `32`.",
+    dryRun:
+      "`m.sqrt(16) -> 4.0`, `m.pow(2, 5) -> 32.0`, `m.ceil(4.2) -> 5` (smallest integer $\\ge 4.2$), `m.floor(4.8) -> 4` (largest integer $\\le 4.8$).",
   },
   {
     qNumber: "Modules Q9",
@@ -506,9 +542,11 @@ import temperature as temp
 print("25 C in F:", temp.c_to_f(25))
 print("98.6 F in C:", round(temp.f_to_c(98.6), 2))`,
     syntaxReason:
-      "`import temperature as temp` creates a clean alias for custom modules just like built-ins.",
+      "`import temperature as temp` binds a long custom filename (`temperature.py`) to an ergonomic alias `temp`. `round(..., 2)` trims binary floating-point artifacts cleanly to two decimal digits.",
     logicReason:
-      "Verifies inverse consistency: $0^\\circ C = 32^\\circ F$ and $100^\\circ C = 212^\\circ F$.",
+      "Exact inverse relationship: $F = \\frac{9}{5}C + 32$ and $C = \\frac{5}{9}(F - 32)$. Wrapping `round(..., 2)` avoids float representation noise (like `37.00000000000001`).",
+    dryRun:
+      "`temp.c_to_f(25)` -> `25 * 9/5 + 32 = 77.0`; `temp.f_to_c(98.6)` -> `(98.6 - 32) * 5/9 = 37.0` -> `round(37.0, 2) = 37.0`.",
   },
   {
     qNumber: "Modules Q10",
@@ -521,9 +559,11 @@ from math_operations import *
 print("Add:", add(8, 2))
 print("Multiply:", multiply(8, 2))`,
     syntaxReason:
-      "`from module import *` imports all public symbols (those not starting with `_`) into current scope.",
+      "`from math_operations import *` copies every symbol in `math_operations` that does NOT begin with an underscore `_` (or every name listed in `__all__` if defined) straight into the current namespace.",
     logicReason:
-      "Convenient for quick demos, though explicit imports are preferred in larger projects to avoid name clashes.",
+      "Useful for quick interactive demos, **discouraged in production** (PEP 8) because it hides where functions originated (`add` could come from anywhere) and can silently overwrite existing names with the same identifier.",
+    dryRun:
+      "`add(8, 2) -> 10` and `multiply(8, 2) -> 16` execute directly with zero prefix.",
   },
   {
     qNumber: "Modules Q11",
@@ -542,9 +582,11 @@ if not os.path.exists(folder):
 
 print("Exists?", os.path.exists(folder))`,
     syntaxReason:
-      "`os.getcwd()`, `os.listdir()`, `os.mkdir()`, and `os.path.exists()` cover core filesystem tasks.",
+      "`os.getcwd()` returns the active directory string, `os.listdir('.')` returns entry names in the current folder, `os.mkdir(name)` creates one directory level, and `os.path.exists(path)` returns `True`/`False`.",
     logicReason:
-      "Always guard `os.mkdir()` with `if not os.path.exists(...)` so re-running the script doesn't raise `FileExistsError`.",
+      "Guarding `os.mkdir(folder)` with `if not os.path.exists(folder):` makes the script **idempotent** — running it twice will not crash with `FileExistsError`. (`os.makedirs(path, exist_ok=True)` also creates nested directories safely.)",
+    dryRun:
+      "First run: `os.path.exists('test_dir')` is `False` -> creates `test_dir` -> final check prints `Exists? True`. Second run skips creation cleanly -> still prints `Exists? True`.",
   },
   {
     qNumber: "Modules Q12",
@@ -559,9 +601,11 @@ print("Median:", stats.median(data))
 print("Mode:", stats.mode(data))
 print("Std Dev:", round(stats.stdev(data), 2))`,
     syntaxReason:
-      "Standard library `statistics` provides `mean`, `median`, `mode`, and sample `stdev` directly.",
+      "Standard library `statistics` offers pure-Python numeric summaries without third-party installs: `mean()` arithmetic average, `median()` middle (or average of two middle values when length is even), `mode()` most frequent element, and `stdev()` sample standard deviation.",
     logicReason:
-      "`stdev()` requires at least 2 elements and computes sample standard deviation ($N-1$ denominator).",
+      "Viva distinction: `stats.stdev()` divides squared deviations by $N - 1$ (Bessel-corrected **sample** std dev, requiring $\\ge 2$ points), whereas `stats.pstdev()` divides by $N$ (**population** std dev).",
+    dryRun:
+      "`data = [10, 20, 20, 30, 40, 50]` (6 items): `mean = 170/6 = 28.333...`, `median = (20+30)/2 = 25.0`, `mode = 20`, `stdev = 14.72`.",
   },
   {
     qNumber: "Modules Q13",
@@ -583,9 +627,11 @@ txt = "Hello Python Package"
 print(case_utils.to_upper(txt))
 print("Words:", text_utils.word_count(txt), "| Chars:", text_utils.char_count(txt))`,
     syntaxReason:
-      "Each submodule groups cohesive string helpers under the `stringutils` package.",
+      "`stringutils/` organizes two focused submodules (`case_utils.py` and `text_utils.py`). `from stringutils import case_utils, text_utils` binds both submodules while keeping function prefixes readable.",
     logicReason:
-      "Using `s.split()` for word count cleanly handles multiple spaces.",
+      "Using `s.split()` (no arguments) handles consecutive spaces, tabs, and newlines as a single separator and drops leading/trailing whitespace — far more accurate for word counting than `s.split(' ')`.",
+    dryRun:
+      "`txt = 'Hello Python Package'` -> `to_upper(txt)` prints `'HELLO PYTHON PACKAGE'`; `split()` gives `3` words; `len(txt)` gives `20` chars (including 2 spaces).",
   },
   {
     qNumber: "Modules Q14",
@@ -612,9 +658,11 @@ n = 131
 print("Even:", parity.is_even(n), "| Odd:", parity.is_odd(n))
 print("Prime:", checks.is_prime(n), "| Palindrome:", checks.is_palindrome(n))`,
     syntaxReason:
-      "`str(n) == str(n)[::-1]` checks numeric palindrome cleanly without modifying `n`.",
+      "Separation of concerns inside a package: `parity.py` holds modulo parity predicates (`n % 2`) while `checks.py` holds prime trial division and slice-reversal palindrome logic (`s == s[::-1]`).",
     logicReason:
-      "Splits parity and number-theory checks into separate submodules inside `number_utils/`.",
+      "`is_prime` short-circuits immediately via `all(...)` on the first divisor found up to $\\lfloor\\sqrt{n}\\rfloor$. Converting `n` to `str(n)` for `is_palindrome` preserves `n` unchanged and avoids arithmetic reversal boilerplate.",
+    dryRun:
+      "`n = 131`: `is_even -> False`, `is_odd -> True`, `is_prime -> True` (tested `d` in `2..11`), `is_palindrome -> True` (`'131' == '131'`).",
   },
   {
     qNumber: "Modules Q15",
@@ -644,9 +692,11 @@ total = calc_total(scores)
 pct = calc_percentage(scores)
 print(f"Total: {total} | Percentage: {pct:.2f}% | Grade: {get_grade(pct)}")`,
     syntaxReason:
-      "Deep import `from student_package.marks import calc_total, calc_percentage` pulls specific functions from a package submodule.",
+      "Dotted **deep import** `from student_package.marks import calc_total, calc_percentage` drills directly into a package submodule to bind specific functions. Default parameter `max_per_sub=100` keeps standard 100-mark grading concise yet customizable.",
     logicReason:
-      "Combines modular package architecture with result calculation in a realistic mini-project.",
+      "Combines multi-module package structure with ordered threshold branching (`pct >= 90`, `>= 75`, `>= 60`, `>= 40`): checking highest thresholds first with early `return` eliminates redundant range bounds.",
+    dryRun:
+      "`scores = [85, 92, 78, 88, 90]` -> `total = 433` -> `pct = (433 / 500) * 100 = 86.60%` -> `86.6 >= 75` -> `Grade: A` -> prints `Total: 433 | Percentage: 86.60% | Grade: A`.",
   },
 ];
 

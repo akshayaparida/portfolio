@@ -16,9 +16,11 @@ else:
 
 print("Swapped string:", result)`,
     syntaxReason:
-      "Strings are immutable, so slicing `s[-1] + s[1:-1] + s[0]` builds a new string; `len(s) <= 1` guards empty/1-char inputs.",
+      "Python strings are **immutable** (`s[0] = s[-1]` raises `TypeError: 'str' object does not support item assignment`), so we construct a **new string** using positive/negative indexing (`s[0]` = first char, `s[-1]` = last char) and slicing `s[start:stop]` (`s[1:-1]` takes index `1` up to, excluding, index `-1`).",
     logicReason:
-      'Without the `len(s) <= 1` check, a 1-character string like `"a"` would become `"aa"`, and `""` would raise `IndexError`.',
+      'Guarding `if len(s) <= 1:` handles two edge cases: an empty string `""` (where `s[0]` would crash with `IndexError`) and a 1-character string like `"A"` (where `s[-1] + s[1:-1] + s[0]` would wrongly become `"AA"`).',
+    dryRun:
+      "For `\"HELLO\"`: `s[-1]='O'`, `s[1:-1]='ELL'`, `s[0]='H'` -> `\"OELLH\"`. For `\"ab\"`: `'b' + '' + 'a'` -> `\"ba\"`.",
   },
   {
     qNumber: "String Q2",
@@ -50,9 +52,11 @@ words = name.split()
 initials = " ".join(w[0].upper() + "." for w in words)
 print("Initials:", initials)`,
     syntaxReason:
-      '`.split()` splits on any whitespace into a list of words; `.join()` combines formatted `w[0].upper() + "."` tokens.',
+      '`name.split()` with no arguments splits on any run of whitespace into a list of non-empty words; `" ".join(...)` concatenates formatted `w[0].upper() + "."` tokens with single spaces.',
     logicReason:
-      "Using `.split()` with no arguments automatically ignores extra spaces between words instead of breaking on double spaces.",
+      'Avoid `.split(" ")` because accidental double spaces produce an empty string `""`, where `w[0]` would crash with `IndexError`. No-arg `.split()` eliminates empty tokens automatically.',
+    dryRun:
+      "Input `'  rahul   kumar sharma '` -> `words = ['rahul', 'kumar', 'sharma']` -> `'R. K. S.'`.",
   },
   {
     qNumber: "String Q4",
@@ -98,9 +102,11 @@ if has_len and has_upper and has_lower and has_digit:
 else:
     print("Invalid Password")`,
     syntaxReason:
-      "`any(cond for c in pwd)` short-circuits to `True` as soon as one character satisfies `.isupper()`, `.islower()`, or `.isdigit()`.",
+      "`any(generator)` evaluates lazily and short-circuits to `True` as soon as one character satisfies `.isupper()`, `.islower()`, or `.isdigit()`. `len(pwd) >= 8` checks total character count.",
     logicReason:
-      "Separating all four boolean flags makes it trivial to print specific missing rules if an examiner asks why a password failed.",
+      "Storing four separate boolean flags cleanly decomposes all four requirements (and lets you print exact reasons if asked why a password failed) instead of writing complex nested loops.",
+    dryRun:
+      "Input `'Pass123'` (`len=7`) -> `has_len=False` -> `Invalid Password`. Input `'Pass1234'` -> all 4 flags `True` -> `Valid Password`.",
   },
   {
     qNumber: "String Q6",
@@ -116,9 +122,11 @@ for ch in s.lower():
 
 print("Number of vowels:", count)`,
     syntaxReason:
-      '`.lower()` normalizes uppercase vowels (`A, E, I, O, U`) before checking `ch in "aeiou"`.',
+      '`s.lower()` converts uppercase letters (`A, E, I, O, U`) into lowercase before checking membership `ch in "aeiou"`.',
     logicReason:
-      "Accumulating `count += 1` inside a single pass runs in $O(n)$ time and $O(1)$ extra space.",
+      "Normalizing case once before iterating cuts the vowel lookup set in half and runs in a single $O(n)$ pass with $O(1)$ extra space.",
+    dryRun:
+      "Input `'Apple'` -> `.lower()` `'apple'` -> matches `'a'` (`1`), `'e'` (`2`) -> outputs `2`.",
   },
   {
     qNumber: "String Q7",
@@ -128,9 +136,10 @@ print("Number of vowels:", count)`,
     code: String.raw`s = input("Enter a string: ")
 print("Modified string:", s.replace(" ", "-"))`,
     syntaxReason:
-      '`str.replace(" ", "-")` returns a new string with every space replaced by `-`.',
+      '`str.replace(old, new)` scans the string and returns a new string where every exact match of `" "` is substituted with `"-"`.',
     logicReason:
-      "Because Python strings are immutable, `s.replace(...)` does not modify `s` in-place; print or assign its return value.",
+      'Viva trap: because strings are immutable, calling `s.replace(" ", "-")` alone without printing or reassigning (`s = s.replace(...)`) discards the result!',
+    dryRun: "Input `'Python Lab Exam'` -> outputs `'Python-Lab-Exam'`.",
   },
 ];
 
@@ -149,9 +158,11 @@ for i in range(n):
 
 print("List:", nums)`,
     syntaxReason:
-      "Initializes an empty list `[]` and grows it dynamically via `.append(val)` inside `range(n)`.",
+      "`nums = []` allocates an empty mutable list; `.append(val)` adds one element to the end in $O(1)$ amortized time inside `range(n)` (`0` to `n-1`).",
     logicReason:
-      "Looping `n` times guarantees exactly `n` inputs regardless of how the user enters them.",
+      "Using `i + 1` in the prompt shows human-friendly 1-based numbering (`Enter number 1:`) while keeping 0-based Python loop indexing.",
+    dryRun:
+      "Input `n=3` with `10, 20, 30` -> `nums` grows `[] -> [10] -> [10, 20] -> [10, 20, 30]`.",
   },
   {
     qNumber: "List Q2",
@@ -170,9 +181,11 @@ else:
             largest = x
     print("Largest element:", largest)`,
     syntaxReason:
-      "List comprehension reads inputs cleanly; `nums[1:]` skips comparing `nums[0]` against itself.",
+      "List comprehension `[... for i in range(n)]` builds the list compactly; `nums[1:]` slices from index `1` onward to skip comparing `nums[0]` with itself.",
     logicReason:
-      "Always initialize `largest = nums[0]` instead of `0`! Initializing to `0` fails if all list elements are negative.",
+      "Classic exam trap: NEVER initialize `largest = 0`! If all inputs are negative (`[-10, -4, -9]`), `largest` would wrongly stay `0`. Always seed `largest = nums[0]` after guarding `if not nums:`.",
+    dryRun:
+      "Input `[-10, -4, -9]`: `largest=-10` -> `-4 > -10` updates `largest=-4` -> `-9 > -4` (`False`) -> outputs `-4`.",
   },
   {
     qNumber: "List Q3",
@@ -190,9 +203,11 @@ else:
     avg = total / len(nums)
     print(f"Sum: {total}, Average: {avg:.2f}")`,
     syntaxReason:
-      "`map(float, ...split())` converts space-separated inputs into a list of floats; `len(nums)` gets element count.",
+      "`map(float, ...split())` lazily applies `float()` to every whitespace-split token, and `list(...)` materializes the iterator into a list.",
     logicReason:
-      "Guarding `if not nums:` avoids `ZeroDivisionError` when computing `total / len(nums)`.",
+      "Guarding `if not nums:` prevents `ZeroDivisionError` when dividing `total / len(nums)` on empty input.",
+    dryRun:
+      "Input `'10 20 30'` -> `total=60.0`, `len=3` -> `Sum: 60.0, Average: 20.00`.",
   },
   {
     qNumber: "List Q4",
@@ -208,9 +223,11 @@ for x in nums:
 
 print("Without duplicates:", unique)`,
     syntaxReason:
-      "`x not in unique` checks whether `x` was already seen before appending.",
+      "`x not in unique` performs linear membership lookup in `unique` before `.append(x)`.",
     logicReason:
-      "Unlike `list(set(nums))`, appending into `unique` preserves the original insertion order.",
+      "Unlike `list(set(nums))` which scrambles element order, building `unique` sequentially preserves the **original first-seen order** in $O(n^2)$ time (or $O(n)$ if paired with a `seen` set).",
+    dryRun:
+      "Input `[4, 2, 4, 1, 2]` -> `unique` becomes `[4] -> [4, 2] -> skip 4 -> [4, 2, 1] -> skip 2` -> `[4, 2, 1]`.",
   },
   {
     qNumber: "List Q5",
@@ -227,9 +244,11 @@ for x in list1:
 
 print("Common elements:", common)`,
     syntaxReason:
-      "Combines membership checks `x in list2` and `x not in common`.",
+      "Joins two membership conditions (`x in list2` and `x not in common`) using short-circuit `and`.",
     logicReason:
-      "The `x not in common` guard prevents duplicate occurrences in `list1` from appearing twice in `common`.",
+      "Checking `x not in common` prevents repeated elements in `list1` (e.g., `['a', 'a']`) from appearing twice in `common`.",
+    dryRun:
+      "`list1=['1','2','2','3']`, `list2=['2','3','4']` -> appends `'2'`, skips second `'2'`, appends `'3'` -> `['2', '3']`.",
   },
   {
     qNumber: "List Q6",
@@ -282,9 +301,11 @@ while True:
     else:
         print("Invalid choice")`,
     syntaxReason:
-      "`list.append()` pushes to the top (end) and `list.pop()` pops from the top in $O(1)$ amortized time.",
+      "`stack.append(val)` appends to the tail (top of stack) and `stack.pop()` removes and returns the tail element, both in $O(1)$ amortized time. `while True:` with `break` drives the interactive menu.",
     logicReason:
-      "Always check `if not stack:` before `.pop()` to prevent `IndexError: pop from empty list` (Stack Underflow).",
+      "Stacks obey **LIFO (Last-In, First-Out)**. Guarding `if not stack:` before `stack.pop()` prevents `IndexError: pop from empty list` (Stack Underflow).",
+    dryRun:
+      "Push `10`, Push `20` -> `stack=[10, 20]` -> Pop removes and prints `20`, leaving `[10]`.",
   },
   {
     qNumber: "List Q8",
@@ -303,9 +324,11 @@ print("Sum Matrix:")
 for row in C:
     print(row)`,
     syntaxReason:
-      "Nested list comprehension creates a 2D `n x m` list `C` indexed as `C[i][j]`.",
+      "Nested list comprehension `[[expr for j in range(m)] for i in range(n)]` allocates `n` independent row lists of length `m` indexed via `C[i][j]`.",
     logicReason:
-      "Matrix addition adds corresponding positions `(i, j)` cleanly without mutating `A` or `B`.",
+      "Matrix addition is defined element-wise ($C_{ij} = A_{ij} + B_{ij}$) for identical dimensions $n \\times m$ in $O(nm)$ time and space.",
+    dryRun:
+      "`A=[[1,2],[3,4]]`, `B=[[5,6],[7,8]]` -> `C[0]=[6,8]`, `C[1]=[10,12]`.",
   },
 ];
 
@@ -323,9 +346,11 @@ else:
     total = sum(t)
     print(f"Sum: {total}, Average: {total / len(t):.2f}")`,
     syntaxReason:
-      "`tuple(map(float, ...))` creates a tuple directly; `sum(t)` and `len(t)` work on tuples just like lists.",
+      "`tuple(map(float, ...))` builds an immutable tuple directly from user tokens; built-in `sum(t)` and `len(t)` work on any sized iterable.",
     logicReason:
-      "Checking `if not t:` prevents division by zero on an empty tuple.",
+      "Guarding `if not t:` prevents `ZeroDivisionError` when calculating `total / len(t)` on an empty tuple `()`.",
+    dryRun:
+      "Input `'4 6 8'` -> `t=(4.0, 6.0, 8.0)` -> `Sum: 18.0, Average: 6.00`.",
   },
   {
     qNumber: "Tuples Q2",
@@ -341,9 +366,11 @@ for item in t:
 
 print("Tuple without duplicates:", unique)`,
     syntaxReason:
-      "Single-element tuple requires a trailing comma `(item,)` — without the comma, `(item)` is just parentheses!",
+      "Empty tuple is `()`; concatenating one element requires a trailing comma `(item,)` because `(item)` without a comma is evaluated as a plain value/string, raising `TypeError`!",
     logicReason:
-      "Concatenating `unique += (item,)` preserves order while respecting tuple immutability.",
+      "Rebinding `unique += (item,)` constructs a new tuple on each unique element while preserving original order.",
+    dryRun:
+      "Input `('a', 'b', 'a')` -> `()` -> `('a',)` -> `('a', 'b')` -> skips `'a'` -> `('a', 'b')`.",
   },
   {
     qNumber: "Tuples Q3",
@@ -357,9 +384,11 @@ for item in t:
         seen.append(item)
         print(f"{item}: {t.count(item)} time(s)")`,
     syntaxReason:
-      "`t.count(item)` counts all occurrences of `item` inside tuple `t`.",
+      "Tuples support only two non-dunder methods: `.count(val)` (counts exact matches) and `.index(val)` (first index).",
     logicReason:
-      "Tracking `seen` prevents printing the frequency of repeated elements multiple times.",
+      "Recording `seen` prevents printing the same frequency line multiple times for repeated items.",
+    dryRun:
+      "Input `('x', 'y', 'x')` -> prints `x: 2 time(s)` and `y: 1 time(s)` (skips second `'x'`).",
   },
   {
     qNumber: "Tuples Q4",
@@ -379,9 +408,11 @@ else:
             min_word = w
     print("Longest:", longest, "| Shortest:", min_word)`,
     syntaxReason:
-      "Compares `len(w)` across tuple elements (`max(words, key=len)` is the built-in alternative).",
+      "Chained initialization `longest = min_word = words[0]` binds both references to the first word; `len(w)` measures character count.",
     logicReason:
-      "Initializing both `longest` and `min_word` to `words[0]` guarantees valid baselines for single-word tuples.",
+      "Seeding both trackers from `words[0]` avoids arbitrary initial length constants and guarantees correct results even for single-word tuples.",
+    dryRun:
+      "Input `('ai', 'python', 'c')`: starts `longest='ai', min_word='ai'` -> `'python'` updates `longest` -> `'c'` updates `min_word`.",
   },
   {
     qNumber: "Tuples Q5",
@@ -430,9 +461,10 @@ nums = tuple(map(int, input("Enter integers: ").split()))
 hi, lo = tuple_min_max(nums)
 print(f"Max: {hi}, Min: {lo}")`,
     syntaxReason:
-      "`return max(t), min(t)` packs two values into a tuple and `hi, lo = ...` unpacks them.",
+      "Returning `max(t), min(t)` automatically packs two values into a 2-tuple; `hi, lo = tuple_min_max(nums)` unpacks them into separate variables.",
     logicReason:
-      "Returning `(None, None)` when `t` is empty prevents `ValueError: max() iterable argument is empty`.",
+      "Returning `(None, None)` when `t` is empty avoids `ValueError: max() iterable argument is empty` while preserving the 2-value unpacking contract.",
+    dryRun: "Input `(7, 2, 9)` -> returns `(9, 2)` -> `hi=9, lo=2`.",
   },
   {
     qNumber: "Tuples Q7",
@@ -450,9 +482,11 @@ a = tuple(input("Tuple 1: ").split())
 b = tuple(input("Tuple 2: ").split())
 print("Merged:", merge_unique(a, b))`,
     syntaxReason:
-      "`t1 + t2` concatenates both tuples before deduplicating into `merged`.",
+      "`t1 + t2` creates a combined tuple sequence, which the loop iterates once to build `merged` via `merged += (item,)`.",
     logicReason:
-      "Iterative check preserves exact element order across both tuples rather than scrambling via `set`.",
+      "Iterative filtering keeps exact order across both tuples, unlike `tuple(set(t1 + t2))` which loses insertion order.",
+    dryRun:
+      "`a=('1','2')`, `b=('2','3')` -> `t1+t2=('1','2','2','3')` -> returns `('1','2','3')`.",
   },
   {
     qNumber: "Tuples Q8",
@@ -465,9 +499,11 @@ print("Merged:", merge_unique(a, b))`,
 nums = tuple(map(int, input("Enter integers: ").split()))
 print("Even numbers tuple:", even_tuple(nums))`,
     syntaxReason:
-      "Generator expression inside `tuple(...)` filters elements satisfying `x % 2 == 0`.",
+      "Note: Python has NO 'tuple comprehension'—`(x for x in t ...)` produces a lazy **generator object**; wrapping it in `tuple(...)` materializes the resulting tuple.",
     logicReason:
-      "Writing `(x for x in t ...)` inside `tuple(...)` creates a tuple directly (note: `(x for ...)` alone is a generator, not a tuple!).",
+      "`x % 2 == 0` selects multiples of 2 (including `0` and negative evens) into a new immutable tuple without mutating `t`.",
+    dryRun:
+      "Input `(1, 2, 3, 4, 6)` -> generator yields `2, 4, 6` -> returns `(2, 4, 6)`.",
   },
 ];
 
@@ -484,9 +520,11 @@ print("Union:", s1 | s2)
 print("Intersection:", s1 & s2)
 print("Difference (S1 - S2):", s1 - s2)`,
     syntaxReason:
-      "`|`, `&`, and `-` perform union, intersection, and set difference (equivalent to `.union()`, `.intersection()`, `.difference()`).",
+      "Binary operators `|` (union), `&` (intersection), and `-` (difference) correspond directly to `.union()`, `.intersection()`, and `.difference()` when both operands are `set`s.",
     logicReason:
-      "Using `set(map(int, ...))` automatically deduplicates any repeated numbers entered by the user.",
+      "Sets store unique hashable elements; notice `s1 - s2` is non-commutative (`s1 - s2 != s2 - s1`). Note that empty braces `{}` create a `dict`, so empty sets require `set()`.",
+    dryRun:
+      "`s1={1,2,3}, s2={2,3,4}` -> Union `{1,2,3,4}`, Intersection `{2,3}`, Difference `{1}`.",
   },
   {
     qNumber: "Sets Q2",
@@ -499,9 +537,11 @@ s2 = set(map(int, input("Enter Set 2: ").split()))
 print("S1 is subset of S2:", s1.issubset(s2))
 print("S2 is subset of S1:", s2 <= s1)`,
     syntaxReason:
-      "`s1.issubset(s2)` and operator `s1 <= s2` both return `True` if every element of `s1` is in `s2`.",
+      "`s1.issubset(s2)` and relational operator `s1 <= s2` both return `True` iff $\\forall x \\in s1, x \\in s2$ (`<` checks *proper* subset).",
     logicReason:
-      "Checking both directions makes it clear that subset relation is non-symmetric unless sets are equal.",
+      "Testing both directions highlights that $S_1 \\subseteq S_2$ does not imply $S_2 \\subseteq S_1$ unless $S_1 = S_2$.",
+    dryRun:
+      "`s1={1,2}, s2={1,2,3}` -> `s1.issubset(s2)` is `True`; `s2 <= s1` is `False`.",
   },
   {
     qNumber: "Sets Q3",
@@ -514,8 +554,11 @@ s2 = set(map(int, input("Enter Set 2: ").split()))
 sym_diff = s1 ^ s2
 print("Symmetric Difference:", sym_diff)`,
     syntaxReason:
-      "`s1 ^ s2` (or `s1.symmetric_difference(s2)`) returns elements in `s1` or `s2` but NOT both.",
-    logicReason: "Mathematically equivalent to `(s1 | s2) - (s1 & s2)`.",
+      "`^` (XOR / symmetric difference operator, equivalent to `s1.symmetric_difference(s2)`) keeps elements appearing in **exactly one** set.",
+    logicReason:
+      "Mathematically $A \\triangle B = (A \\cup B) \\setminus (A \\cap B) = (A - B) \\cup (B - A)$.",
+    dryRun:
+      "`s1={1,2,3}, s2={3,4,5}` -> `3` is excluded because it's in both -> `{1, 2, 4, 5}`.",
   },
   {
     qNumber: "Sets Q4",
@@ -531,9 +574,9 @@ s = set(map(int, input("Enter integers: ").split()))
 hi, lo = set_min_max(s)
 print(f"Max: {hi}, Min: {lo}")`,
     syntaxReason:
-      "Built-in `max()` and `min()` accept any non-empty iterable including `set`.",
-    logicReason:
-      "Empty-set guard `if not s:` prevents `ValueError` at runtime.",
+      "`max(s)` and `min(s)` scan the set in $O(n)$ time (sets are hash-unordered, so indexing `s[0]` is illegal and raises `TypeError`).",
+    logicReason: "Guarding `if not s:` prevents `ValueError` on empty sets.",
+    dryRun: "`s = {15, 3, 27}` -> `max=27, min=3`.",
   },
   {
     qNumber: "Sets Q5",
@@ -549,9 +592,11 @@ if target in s:
 else:
     print("Element not found. Set unchanged:", s)`,
     syntaxReason:
-      "`.discard(x)` removes `x` without raising `KeyError` if `x` is absent (unlike `.remove(x)`).",
+      "`s.discard(x)` deletes `x` in $O(1)$ average time and does nothing if missing; `s.remove(x)` raises `KeyError` if missing.",
     logicReason:
-      "In exams, `.discard()` is safer than `.remove()` when membership isn't guaranteed.",
+      "Know both for viva: `.discard()` is safe when absence shouldn't crash; `.remove()` is used when missing keys must be caught as errors.",
+    dryRun:
+      "`s={'a','b'}`, `target='c'` -> `target in s` is `False` -> prints unchanged `{'a','b'}` with zero crash.",
   },
   {
     qNumber: "Sets Q6",
@@ -563,9 +608,11 @@ lst = list(s)
 lst.sort()
 print("Sorted elements:", lst)`,
     syntaxReason:
-      "Sets are unordered, so `list(s)` converts it to a list before calling `.sort()`.",
+      "`list(s)` copies set elements into an ordered list; `.sort()` sorts the list **in-place** in $O(n \\log n)$ using Timsort and returns `None`.",
     logicReason:
-      "`sorted(s)` also returns a sorted list directly, while `list(s)` + `.sort()` satisfies the explicit conversion hint.",
+      "Sets have no `.sort()` method because hash-table buckets have no sequential order. Viva trap: `print(lst.sort())` prints `None`—always call `lst.sort()` on its own line!",
+    dryRun:
+      "`s={30, 10, 20}` -> `lst=[...]` -> `lst.sort()` -> `[10, 20, 30]`.",
   },
   {
     qNumber: "Sets Q7",
@@ -576,9 +623,11 @@ print("Sorted elements:", lst)`,
 vowels = {ch for ch in words if ch in "aeiou"}
 print("Vowels used:", vowels)`,
     syntaxReason:
-      "Set comprehension `{ch for ch in words if ...}` automatically keeps only distinct vowels.",
+      'Set comprehension `{ch for ch in words if ch in "aeiou"}` uses `{}` without `key: value` colons to build a `set`.',
     logicReason:
-      "Converting to `.lower()` once merges `'A'` and `'a'` into a single `'a'` entry.",
+      "Lowercasing once merges `'A'` and `'a'` into one distinct entry, and the set automatically ignores repeated vowels.",
+    dryRun:
+      "Input `'Data Science'` -> `'data science'` -> distinct vowels `{'a', 'i', 'e'}`.",
   },
   {
     qNumber: "Sets Q8",
@@ -589,9 +638,10 @@ print("Vowels used:", vowels)`,
 squares = {x**2 for x in nums}
 print("Squares set:", squares)`,
     syntaxReason:
-      "Curly braces `{expr for var in iterable}` construct a `set` via set comprehension.",
+      "`{x**2 for x in nums}` evaluates `x**2` for each element and inserts results into a new `set` in one expression.",
     logicReason:
-      "Note that negative and positive pairs like `-3` and `3` collapse into one `9` inside a set.",
+      "Because squaring is many-to-one ($x^2 = (-x)^2$), inputs containing both `-3` and `3` collapse into a single `9` in `squares`.",
+    dryRun: "Input `{-3, 2, 3}` -> `squares = {4, 9}`.",
   },
 ];
 

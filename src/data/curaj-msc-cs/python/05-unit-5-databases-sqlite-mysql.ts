@@ -25,9 +25,11 @@ conn.commit()
 conn.close()
 print("Student table created in school.db")`,
     syntaxReason:
-      '`sqlite3.connect("school.db")` creates/opens the database file; `cur.execute(...)` runs SQL DDL.',
+      '`sqlite3.connect("school.db")` returns a `Connection` object (creating `school.db` on disk if absent, or opening it if present). `conn.cursor()` allocates a `Cursor` handle used to submit SQL statements via `cur.execute(...)`. SQLite uses dynamic/manifest typing (`INTEGER PRIMARY KEY`, `TEXT`, `REAL`).',
     logicReason:
-      "`IF NOT EXISTS` makes the script safe to re-run without raising `OperationalError: table Student already exists`.",
+      "`CREATE TABLE IF NOT EXISTS` guarantees **idempotency** — re-running the setup script will not fail with `OperationalError: table Student already exists`. Calling `conn.commit()` persists schema changes and `conn.close()` releases the `.db` file lock cleanly.",
+    dryRun:
+      "Opens/creates `school.db` -> executes DDL creating 5-column `Student` table with `StudentID` primary key -> commits -> closes connection -> prints confirmation message.",
   },
   {
     qNumber: "SQLite Q2",
@@ -46,9 +48,11 @@ for row in rows:
 
 conn.close()`,
     syntaxReason:
-      "`cur.fetchall()` returns a list of tuples containing every row matched by `SELECT`.",
+      '`cur.execute("SELECT * FROM Student")` prepares and runs the query without committing (read-only). `cur.fetchall()` drains all matched result rows into a Python `list` of `tuple`s (or `[]` if the table has zero rows).',
     logicReason:
-      "Always close `conn.close()` after fetching to release file locks on `school.db`.",
+      "Each returned tuple preserves exact column definition order `(StudentID, StudentName, Age, Course, Marks)`. For massive tables with millions of rows, iterating `for row in cur:` streams lazily without loading everything into RAM at once, whereas `fetchall()` is ideal for normal lab datasets.",
+    dryRun:
+      "If `Student` holds 2 rows -> `fetchall()` returns `[(1, 'Aarav', 21, 'MSc CS', 85.0), (2, 'Diya', 22, 'MCA', 78.0)]` -> loop prints each tuple on its own line -> `conn.close()`.",
   },
   {
     qNumber: "SQLite Q3",
@@ -65,9 +69,11 @@ print("First student:", row if row else "No records found")
 
 conn.close()`,
     syntaxReason:
-      "`cur.fetchone()` returns the next single row as a tuple, or `None` if the table is empty.",
+      "`cur.fetchone()` retrieves the next single unread row as a `tuple` and advances the cursor pointer by one position; if no unread rows remain (or the query matched nothing), it returns `None`.",
     logicReason:
-      "Checking `if row` avoids errors when trying to index `row[0]` on an empty table.",
+      "Checking `if row` (or conditional expression `row if row else ...`) prevents `TypeError: 'NoneType' object is not subscriptable` when code later reads `row[0]` on an empty table.",
+    dryRun:
+      "Non-empty table -> returns `(1, 'Aarav', ...)` and prints it. Empty table -> `fetchone()` returns `None` -> prints `First student: No records found`.",
   },
   {
     qNumber: "SQLite Q4",
@@ -85,9 +91,11 @@ for row in cur.fetchall():
 
 conn.close()`,
     syntaxReason:
-      "`WHERE Marks > 60` filters rows; `ORDER BY Marks DESC` sorts highest-to-lowest.",
+      "SQL clause evaluation order: `FROM Student` -> `WHERE Marks > 60` filters rows strictly above 60 -> `ORDER BY Marks DESC` sorts remaining rows highest-to-lowest (default without `DESC` is ascending `ASC`).",
     logicReason:
-      "Letting SQLite filter and sort in SQL is faster and cleaner than loading all rows into Python first.",
+      "Pushing filtering and sorting down into SQLite's C query engine minimizes memory transfer to Python and leverages any SQL indexes defined on `Marks`.",
+    dryRun:
+      "Rows with marks `[85, 58, 92, 60]` -> `58` and `60` fail `> 60` (strict inequality) -> sorted DESC -> prints `(92)` then `(85)`.",
   },
   {
     qNumber: "SQLite Q5",
@@ -107,9 +115,11 @@ cur.execute("SELECT * FROM Student")
 print("Remaining records:", cur.fetchall())
 conn.close()`,
     syntaxReason:
-      "SQLite uses **`?`** placeholders; single parameter MUST be passed as a 1-tuple `(sid,)` with a trailing comma.",
+      "SQLite uses **`?`** DB-API (`qmark`) parameter placeholders. Passing a single bind parameter MUST be a 1-element tuple **`(sid,)`** with a trailing comma — writing `(sid)` without a comma evaluates to a bare `int` and raises `ValueError` / `ProgrammingError`!",
     logicReason:
-      "`conn.commit()` is mandatory after `DELETE` — without it, changes roll back when `conn.close()` runs!",
+      "`conn.commit()` is mandatory after every write (`INSERT`, `UPDATE`, `DELETE`) — SQLite auto-opens a transaction, so forgetting `commit()` causes all deletions to silently roll back when `conn.close()` runs!",
+    dryRun:
+      "Input `sid = 2` -> `DELETE FROM Student WHERE StudentID = 2` -> `conn.commit()` persists removal -> `SELECT *` prints remaining tuples.",
   },
   {
     qNumber: "SQLite Q6",
@@ -143,9 +153,11 @@ conn.commit()
 conn.close()
 print("5 books inserted.")`,
     syntaxReason:
-      "`cur.executemany(sql, list_of_tuples)` inserts multiple rows in one batch.",
+      "`cur.executemany(sql, seq_of_tuples)` compiles the SQL statement once and executes it for every tuple in `books`, providing one `?` placeholder per table column (`5` columns -> `5` placeholders).",
     logicReason:
-      "`INSERT OR IGNORE` prevents `IntegrityError` if you re-run the script with the same primary keys.",
+      "`INSERT OR IGNORE` (SQLite conflict clause) silently skips rows whose `BookID` primary key already exists instead of crashing with `sqlite3.IntegrityError: UNIQUE constraint failed: Book.BookID` when the script is executed multiple times.",
+    dryRun:
+      "Creates `Book` table -> batch-inserts 5 tuples (`BookID` 1..5) in one transaction -> `conn.commit()` -> prints `5 books inserted.`.",
   },
   {
     qNumber: "SQLite Q7",
@@ -164,9 +176,11 @@ for row in cur.fetchall():
 
 conn.close()`,
     syntaxReason:
-      'Wrap wildcard `%` in the Python parameter string `(f"%{part}%",)`, NOT inside the SQL quotes.',
+      "SQL `LIKE` wildcards (`%` = zero or more characters, `_` = single character) MUST be concatenated inside the Python bound string `(f\"%{part}%\",)`, **never** written inside quotes as `LIKE '%?%'` (where `?` would be treated as a literal question mark!).",
     logicReason:
-      "Parameterized `LIKE ?` prevents SQL injection and safely matches substrings anywhere in `StudentName`.",
+      "Parameterized binding protects against SQL injection even if `part` contains single quotes `'`, while SQLite's default `LIKE` on ASCII text matches case-insensitively (`'neha'` matches `'Neha'`).",
+    dryRun:
+      "Input `part = 'eh'` -> bound parameter `'%eh%'` -> query runs `LIKE '%eh%'` -> matches and prints `'Neha'`, `'Sneha'`, etc.",
   },
   {
     qNumber: "SQLite Q8",
@@ -200,9 +214,11 @@ FROM Employee e JOIN Department d ON e.DeptID = d.DeptID
 print(cur.fetchall())
 conn.close()`,
     syntaxReason:
-      "`PRAGMA foreign_keys = ON` enables foreign-key constraint enforcement in SQLite (off by default).",
+      "CRITICAL SQLITE VIVA FACT: SQLite disables foreign-key checking by default for backward compatibility! Running `conn.execute('PRAGMA foreign_keys = ON')` per connection is required so `FOREIGN KEY (DeptID) REFERENCES Department(DeptID)` actually rejects invalid `DeptID`s.",
     logicReason:
-      "Joining on `e.DeptID = d.DeptID` resolves department IDs to readable department names.",
+      "Referential integrity order: parent `Department` rows (`1, 2`) must be inserted before child `Employee` rows (`101, 102`). Afterward, `JOIN ... ON e.DeptID = d.DeptID` recombines normalized tables into readable `(EmpID, EmpName, DeptName)` tuples.",
+    dryRun:
+      "Inserts `(1, 'CS'), (2, 'AI')` -> inserts `(101, 'Aarav', 1), (102, 'Meera', 2)` -> JOIN outputs `[(101, 'Aarav', 'CS'), (102, 'Meera', 'AI')]`.",
   },
   {
     qNumber: "SQLite Q9",
@@ -222,9 +238,11 @@ conn.commit()
 print("Rows updated:", cur.rowcount)
 conn.close()`,
     syntaxReason:
-      "Order of values in tuple `(new_marks, sid)` must match the order of `?` placeholders in the SQL string.",
+      "Positional `?` placeholders bind strictly left-to-right: first `?` receives `new_marks`, second `?` receives `sid`, matching `(new_marks, sid)`. Swapping tuple order silently updates the wrong student or sets marks to the ID!",
     logicReason:
-      "`cur.rowcount` confirms whether a matching `StudentID` was actually updated (`1` vs `0`).",
+      "`WHERE StudentID = ?` restricts the update to one targeted student (omitting `WHERE` would overwrite every student's marks!). Checking `cur.rowcount` tells you whether the record existed (`1`) or not (`0`).",
+    dryRun:
+      "Input `sid = 1, new_marks = 95.5` -> `SET Marks = 95.5 WHERE StudentID = 1` -> `conn.commit()` -> prints `Rows updated: 1`.",
   },
   {
     qNumber: "SQLite Q10",
@@ -246,9 +264,11 @@ cur.execute("SELECT * FROM Student")
 print(cur.fetchall())
 conn.close()`,
     syntaxReason:
-      "`ALTER TABLE Student ADD COLUMN Email TEXT` adds a new column (initially `NULL` for existing rows).",
+      "`ALTER TABLE Student ADD COLUMN Email TEXT` appends column `Email` to existing schema. `sqlite3.connect(':memory:')` creates a volatile in-RAM SQLite database discarded automatically when `conn.close()` runs.",
     logicReason:
-      "Using `:memory:` creates a clean temporary DB ideal for testing schema alterations without leftover files.",
+      "Any existing rows receive `NULL` in the newly added column until backfilled by an explicit `UPDATE`. Note SQLite rule: you cannot `ADD COLUMN ... NOT NULL` without providing a `DEFAULT` value if the table already has rows.",
+    dryRun:
+      "Creates row `(1, 'Neha', 'MSc CS', 88.0)` -> `ALTER TABLE` adds `Email` (`None`) -> `UPDATE` sets `'neha@curaj.ac.in'` -> prints `[(1, 'Neha', 'MSc CS', 88.0, 'neha@curaj.ac.in')]`.",
   },
   {
     qNumber: "SQLite Q11",
@@ -269,9 +289,11 @@ cur.execute("SELECT * FROM Staff")
 print("Staff records:", cur.fetchall())
 conn.close()`,
     syntaxReason:
-      "`ALTER TABLE old_name RENAME TO new_name` renames an existing SQLite table.",
+      "`ALTER TABLE old_name RENAME TO new_name` atomically renames the table definition (and preserves any rows/indexes attached to it) inside SQLite's `sqlite_schema` catalog.",
     logicReason:
-      "Subsequent queries must target `Staff` because `Employee` no longer exists after the rename.",
+      "Once renamed, any reference to `Employee` fails with `OperationalError: no such table: Employee`; all inserts and queries must immediately address `Staff`.",
+    dryRun:
+      "Creates `Employee` -> renames to `Staff` -> inserts `(1, 'Rohan')` into `Staff` -> prints `Staff records: [(1, 'Rohan')]`.",
   },
   {
     qNumber: "SQLite Q12",
@@ -304,9 +326,11 @@ cur.execute("SELECT * FROM UserAcc")
 print("Valid rows:", cur.fetchall())
 conn.close()`,
     syntaxReason:
-      "Column-level constraints (`UNIQUE`, `NOT NULL`, `DEFAULT`, `CHECK`) trigger `sqlite3.IntegrityError` on violation.",
+      "DDL constraints enforce data rules inside the database engine: `UNIQUE` forbids duplicate emails, `NOT NULL` rejects missing emails, `DEFAULT 'Student'` auto-populates omitted `Role`, and `CHECK (Age >= 18)` validates numeric range. Violations raise `sqlite3.IntegrityError`.",
     logicReason:
-      "Omitting `Role` uses `'Student'` via `DEFAULT`, while `Age = 15` violates `CHECK (Age >= 18)`.",
+      "Database-level constraints guarantee bad records can never sneak in even if multiple scripts write to the DB. Wrapping invalid test inserts in `try ... except sqlite3.IntegrityError` keeps valid rows committed cleanly.",
+    dryRun:
+      "Row 1 (`Age=21`, `Role` omitted) succeeds with `Role='Student'`. Row 2 (`Age=15`) fails `CHECK` -> caught -> prints `Constraint caught: CHECK constraint failed: Age >= 18` -> `Valid rows: [(1, 'a@curaj.ac.in', 'Student', 21)]`.",
   },
   {
     qNumber: "SQLite Q13",
@@ -341,9 +365,11 @@ JOIN Course c ON s.CourseID = c.CourseID
 print(cur.fetchall())
 conn.close()`,
     syntaxReason:
-      "`JOIN Course c ON s.CourseID = c.CourseID` links matching rows across both tables.",
+      "Table aliases `Student s` and `Course c` qualify shared column names cleanly (`s.CourseID = c.CourseID`). `JOIN` defaults to `INNER JOIN` in SQL.",
     logicReason:
-      "Normalized two-table design prevents repeating full course names in every student record.",
+      "Database **normalization**: storing `CourseID` in `Student` instead of duplicating `'Algorithms'` for hundreds of students prevents update anomalies (changing course name once in `Course` updates every student's output).",
+    dryRun:
+      "`Course` has `(10, 'Algorithms'), (20, 'Python')`; `Student` has `(1, 'Kabir', 10), (2, 'Sara', 20)` -> JOIN produces `[(1, 'Kabir', 'Algorithms'), (2, 'Sara', 'Python')]`.",
   },
   {
     qNumber: "SQLite Q14",
@@ -369,9 +395,11 @@ INNER JOIN Department d ON e.DeptID = d.DeptID
 print("INNER JOIN result:", cur.fetchall())
 conn.close()`,
     syntaxReason:
-      "`INNER JOIN` explicitly returns only rows where `e.DeptID` matches an existing `d.DeptID`.",
+      "`INNER JOIN Department d ON e.DeptID = d.DeptID` explicitly selects only the intersection where both tables share a non-NULL matching `DeptID`.",
     logicReason:
-      "Employee `103` (`DeptID = None`) is excluded by `INNER JOIN`, demonstrating how inner joins drop unmatched rows.",
+      "Exam distinction (`INNER JOIN` vs `LEFT JOIN`): because `NULL = d.DeptID` evaluates to UNKNOWN (falsy) in SQL 3-valued logic, employee `103` (`'Temp', DeptID=None`) is excluded by `INNER JOIN`. Using `LEFT JOIN` would keep `'Temp'` with `DeptName=None`.",
+    dryRun:
+      "Matches `101 ('Dev', 1)` -> `'Data Science'` and `102 ('Isha', 2)` -> `'Systems'`; skips `103` -> prints `[('Dev', 'Data Science'), ('Isha', 'Systems')]`.",
   },
 ];
 
@@ -391,9 +419,11 @@ conn = mysql.connector.connect(
 print("Connected:", conn.is_connected())
 conn.close()`,
     syntaxReason:
-      "`mysql.connector.connect(...)` opens a TCP/socket connection to the local MySQL daemon.",
+      "`mysql.connector.connect(host=..., user=..., password=...)` opens a client-server TCP/Unix-socket session to the external MySQL server daemon (`mysqld`). Unlike embedded `sqlite3`, MySQL runs as a separate background service listening on port `3306`.",
     logicReason:
-      "Calling `conn.is_connected()` confirms the handshake succeeded before running queries.",
+      "Calling `conn.is_connected()` verifies the authentication handshake succeeded before executing queries; closing via `conn.close()` frees server-side connection slots (MySQL enforces `max_connections`).",
+    dryRun:
+      "Connects to local `mysqld` on `localhost:3306` as `root` -> `conn.is_connected()` returns `True` -> prints `Connected: True` -> closes session.",
   },
   {
     qNumber: "MySQL Q2",
@@ -409,9 +439,11 @@ cur.execute("CREATE DATABASE IF NOT EXISTS school")
 print("Database 'school' ready.")
 conn.close()`,
     syntaxReason:
-      "`CREATE DATABASE IF NOT EXISTS school` prevents `DatabaseExists` errors on repeat runs.",
+      "`CREATE DATABASE IF NOT EXISTS school` executes DDL to provision a new schema namespace on the MySQL server only if `school` is absent.",
     logicReason:
-      "Initial database creation connects without specifying `database=...` yet.",
+      "Important order: omit `database='school'` in `.connect(...)` when creating the database itself! Passing `database='school'` before `school` exists triggers `ER_BAD_DB_ERROR (1049): Unknown database 'school'`.",
+    dryRun:
+      "Connects to MySQL server without selecting a DB -> runs `CREATE DATABASE IF NOT EXISTS school` -> prints `Database 'school' ready.` -> closes connection.",
   },
   {
     qNumber: "MySQL Q3",
@@ -474,9 +506,11 @@ conn.commit()
 print("Record inserted.")
 conn.close()`,
     syntaxReason:
-      "Passing values as a tuple `(sid, name, course, marks)` separates SQL structure from user data.",
+      "Note the 2-argument call `cur.execute(sql, (sid, name, course, marks))`: do **NOT** write `sql % (...)` yourself! `mysql.connector` parses `%s` markers internally and escapes each bound tuple element securely.",
     logicReason:
-      "Parameterized `%s` binding automatically escapes quotes and blocks SQL injection.",
+      "Using `%s` parameter binding blocks SQL injection (`O'Reilly` or `'; DROP TABLE ...`) completely, and explicit column listing `(StudentID, StudentName, Course, Marks)` works even if the table has extra nullable columns like `Age`.",
+    dryRun:
+      "Reads user inputs `(6, 'Meera', 'MSc CS', 91)` -> executes parameterized `INSERT` -> `conn.commit()` persists row to InnoDB -> prints `Record inserted.`.",
   },
   {
     qNumber: "MySQL Q5",
@@ -502,9 +536,11 @@ cur.executemany("INSERT IGNORE INTO Employee VALUES (%s, %s, %s)", [(101, "Anany
 conn.commit()
 conn.close()`,
     syntaxReason:
-      "InnoDB enforces `FOREIGN KEY (DeptID) REFERENCES Department(DeptID)` automatically in MySQL.",
+      "MySQL's default `InnoDB` engine enforces `FOREIGN KEY (DeptID) REFERENCES Department(DeptID)` automatically without needing any `PRAGMA` (unlike SQLite). `DeptID` types must match identically (`INT`) in both parent and child tables.",
     logicReason:
-      "Parent `Department` rows must always be inserted before child `Employee` rows referencing them.",
+      "Referential integrity constraint dictates parent rows (`Department`) MUST exist before child rows (`Employee`) referencing them can be inserted — reversing insertion order raises `ER_NO_REFERENCED_ROW_2` (`1452`).",
+    dryRun:
+      "Creates `Department` & `Employee` -> inserts `(1, 'AI'), (2, 'Systems')` -> inserts `(101, 'Ananya', 1), (102, 'Vikram', 2)` -> `conn.commit()`.",
   },
   {
     qNumber: "MySQL Q6",
@@ -525,9 +561,11 @@ for row in cur.fetchall():
     print(row)
 conn.close()`,
     syntaxReason:
-      "Table aliases `e` and `d` shorten column references in the `INNER JOIN ... ON` clause.",
+      "Aliases `Employee e` and `Department d` disambiguate matching column names cleanly in `ON e.DeptID = d.DeptID`, projecting only the 3 requested fields instead of `SELECT *` (which would repeat `DeptID` twice).",
     logicReason:
-      "Returns only employees with a valid matching department record.",
+      "Relational join reassembles normalized data across parent-child tables inside MySQL before sending lightweight tuples over the wire to Python.",
+    dryRun:
+      "Joins `101 ('Ananya', DeptID=1)` with `(1, 'AI')` -> prints `(101, 'Ananya', 'AI')` and `(102, 'Vikram', 'Systems')`.",
   },
   {
     qNumber: "MySQL Q7",
@@ -546,9 +584,9 @@ print("fetchall():", cur.fetchall())      # Remaining rows
 
 conn.close()`,
     syntaxReason:
-      'Cursor acts as a forward-only stream pointer across the result set returned by `cur.execute("SELECT ...")`.',
+      'Cursor acts as a forward-only stream pointer across the result set returned by `cur.execute("SELECT ...")`. Calling `cur.fetchall()` before `cur.close()` also prevents `InternalError: Unread result found` in `mysql.connector`.',
     logicReason:
-      "`fetchone()` reads 1 row (tuple or `None`), `fetchmany(n)` reads the next `n` rows as a list of tuples, and `fetchall()` reads all remaining unread rows—never resetting back to row 1 unless `execute()` is re-run.",
+      "`fetchone()` reads 1 row (tuple or `None`), `fetchmany(n)` reads the next `n` rows as a list of tuples, and `fetchall()` reads all remaining unread rows — never resetting back to row 1 unless `execute()` is re-run.",
     dryRun:
       "On 5 rows: `fetchone()` consumes Row 1 -> `fetchmany(2)` consumes Rows 2–3 -> `fetchall()` consumes Rows 4–5.",
   },
@@ -570,9 +608,11 @@ for name, dob, age in cur.fetchall():
     print(f"{name} | DOB: {dob} | Age: {age}")
 conn.close()`,
     syntaxReason:
-      "MySQL `TIMESTAMPDIFF(YEAR, dob, CURDATE())` computes exact completed years between `DOB` and today.",
+      "MySQL `TIMESTAMPDIFF(unit, datetime_expr1, datetime_expr2)` computes completed integer intervals (`YEAR`) between `DOB` and `CURDATE()`, aliased cleanly as `Age`. Python tuple unpacking `for name, dob, age in ...` binds each column directly.",
     logicReason:
-      "Unlike `YEAR(CURDATE()) - YEAR(DOB)`, `TIMESTAMPDIFF` accounts accurately for whether this year's birthday has passed.",
+      "Why prefer `TIMESTAMPDIFF(YEAR, DOB, CURDATE())` over `YEAR(CURDATE()) - YEAR(DOB)`: naive year subtraction overcounts by 1 if the student's birthday has not yet occurred this calendar year (`2004-12-20` in Nov 2026).",
+    dryRun:
+      "If `DOB = 2004-05-10` and today is `2026-11-27` -> `TIMESTAMPDIFF` returns `22` -> prints `Name | DOB: 2004-05-10 | Age: 22`.",
   },
   {
     qNumber: "MySQL Q9",
@@ -589,9 +629,11 @@ for course, total in cur.fetchall():
     print(f"{course}: {total} student(s)")
 conn.close()`,
     syntaxReason:
-      "`GROUP BY Course` collapses rows per course and `COUNT(*)` counts rows in each group.",
+      "`GROUP BY Course` partitions rows into distinct course buckets, and aggregate function `COUNT(*)` returns row count per bucket (one summary row per unique `Course`).",
     logicReason:
-      "Every non-aggregated column in `SELECT` (`Course`) must appear in `GROUP BY`.",
+      "SQL `ONLY_FULL_GROUP_BY` rule (enabled by default in MySQL 8): every non-aggregated expression in `SELECT` (`Course`) MUST appear in `GROUP BY` (adding `WHERE` filters rows *before* grouping; `HAVING` filters groups *after* aggregation).",
+    dryRun:
+      "With 3 `'MSc CS'` and 2 `'MCA'` students -> `GROUP BY Course` returns `[('MSc CS', 3), ('MCA', 2)]` -> prints counts per course.",
   },
   {
     qNumber: "MySQL Q10",
@@ -620,9 +662,11 @@ finally:
     if conn and conn.is_connected():
         conn.close()`,
     syntaxReason:
-      "`mysql.connector.Error` exposes `err.errno` matched against `errorcode` constants.",
+      "`mysql.connector.Error` captures all DB-API exceptions raised during connection or query execution, exposing MySQL's numeric `err.errno` compared symbolically via `mysql.connector.errorcode` (`ER_DUP_ENTRY=1062`, `ER_PARSE_ERROR=1064`, `ER_ACCESS_DENIED_ERROR=1045`).",
     logicReason:
-      "`finally:` guarantees the connection closes cleanly even when an exception occurs.",
+      "Initializing `conn = None` *before* `try:` avoids `NameError` inside `finally:` if `.connect()` fails before assigning `conn` (e.g. bad password or server down), ensuring graceful cleanup.",
+    dryRun:
+      "`StudentID=1` already exists -> `INSERT` raises `Error (1062)` -> matches `ER_DUP_ENTRY` -> prints `Error: Duplicate primary key!` -> `finally` closes `conn`.",
   },
   {
     qNumber: "MySQL Q11",
@@ -676,9 +720,11 @@ while True:
     elif ch == "6": break
 conn.close()`,
     syntaxReason:
-      "Modularizes each CRUD operation into a function sharing one `conn` object.",
+      "Decomposes full **CRUD** (Create=`INSERT`, Read=`SELECT`/`LIKE`, Update=`UPDATE`, Delete=`DELETE`) into single-purpose functions sharing one open `conn` handle across the `while True:` menu loop.",
     logicReason:
-      "Calls `conn.commit()` on all write operations (`INSERT`, `UPDATE`, `DELETE`) and uses parameterized `%s` everywhere.",
+      "Every mutating helper (`insert_student`, `update_marks`, `delete_student`) explicitly calls `conn.commit()`, every dynamic value uses `%s` binding (even `LIKE %s` with `f'%{name}%'`), and `'6'` exits the loop so `conn.close()` runs cleanly.",
+    dryRun:
+      "Opens single DB connection -> `'1'` inserts student + commits -> `'3'` searches via `LIKE %s` -> `'4'` updates marks + commits -> `'5'` deletes row + commits -> `'6'` breaks & closes `conn`.",
   },
 ];
 
