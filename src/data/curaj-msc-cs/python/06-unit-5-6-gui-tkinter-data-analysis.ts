@@ -121,9 +121,11 @@ for idx, symbol in enumerate(["+", "-", "*", "/"]):
 
 root.mainloop()`,
     syntaxReason:
-      "`lambda s=symbol: calc(s)` binds the current loop value `symbol` immediately instead of capturing the final loop variable.",
+      "Default argument `lambda s=symbol: calc(s)` captures each button's operator symbol **by value** at loop creation time instead of late-binding to the final loop value `'/'`.",
     logicReason:
-      "`try/except ValueError` catches empty/non-numeric boxes, and `b == 0` stops `ZeroDivisionError` cleanly in the GUI.",
+      "Without `s=symbol`, every button (`+`, `-`, `*`, `/`) would call `calc('/')`! Wrapping input parsing in `try / except ValueError` handles non-numeric boxes cleanly while explicit `b == 0` stops `ZeroDivisionError`.",
+    dryRun:
+      "User enters `12` and `0`, clicks `/` -> `b == 0` triggers red `Error: Cannot divide by zero` label without crashing the Tkinter loop.",
   },
   {
     qNumber: "Tkinter Q4",
@@ -303,9 +305,11 @@ tk.Button(btn_frame, text="Clear", command=clear_text).pack(side="left", padx=4)
 
 root.mainloop()`,
     syntaxReason:
-      '`"1.0"` means line 1, character 0; `"end-1c"` removes Tkinter\'s automatic trailing newline so character count is exact.',
+      "Tkinter `Text` indexes use `'line.char'` strings (`'1.0'` = line 1, char 0). `'end-1c'` means 1 character before `tk.END`.",
     logicReason:
-      'To transform text inside a `Text` widget, read all text, `delete("1.0", tk.END)`, then `insert("1.0", ...)`.',
+      "Tkinter automatically appends an invisible trailing `'\\n'` at the end of every `Text` buffer. Reading up to `tk.END` would overcount characters by 1, so `'end-1c'` gives the exact character count.",
+    dryRun:
+      "Typing `'Hi there'` (8 chars, 2 words) -> `text_area.get('1.0', 'end-1c')` returns `'Hi there'` -> `Chars: 8 | Words: 2`.",
   },
   {
     qNumber: "Tkinter Q10",
@@ -409,9 +413,11 @@ print("Variance:", round(np.var(arr), 2))
 print("Std Dev:", round(np.std(arr), 2))
 print("Min:", np.min(arr), "| Max:", np.max(arr))`,
     syntaxReason:
-      "`np.random.randint(low, high, size)` generates random integers in `[low, high)`.",
+      "`np.random.randint(low, high, size)` samples uniformly from `[low, high)` (50 integers in `1..50`). `np.var` and `np.std` compute population variance ($\\sigma^2$) and standard deviation ($\\sigma$) by default (`ddof=0`).",
     logicReason:
-      "EXAM TRAP: NumPy has NO `np.mode()` function! Use `statistics.mode(arr.tolist())` or `scipy.stats.mode(arr)`.",
+      "EXAM TRAP: NumPy does NOT provide `np.mode()` because finding mode on continuous floats is ill-defined. Convert via `arr.tolist()` and pass to `statistics.mode(...)` (or use `scipy.stats.mode(arr)`).",
+    dryRun:
+      "`arr.shape == (50,)` -> `np.mean`, `np.median`, `np.var`, `np.std`, `np.min`, `np.max` run in vectorized C loops while `statistics.mode` returns the most frequent integer.",
   },
   {
     qNumber: "Data Q4",
@@ -602,9 +608,11 @@ plt.title("Category-Wise Sales Revenue")
 plt.xlabel("Category"); plt.ylabel("Revenue (Rs.)"); plt.legend()
 plt.tight_layout(); plt.show()`,
     syntaxReason:
-      "`pd.to_datetime(df['Date']).dt.to_period('M')` extracts year-month buckets cleanly for monthly aggregation.",
+      "`pd.to_datetime(df['Date'])` parses ISO strings into `datetime64[ns]`, enabling `.dt.to_period('M')` to extract `YYYY-MM` periods cleanly for time-series grouping.",
     logicReason:
-      "Computing `Revenue = Quantity * Price` once lets `groupby` aggregate totals across category, month, and region uniformly.",
+      "Follows Pandas' **Split-Apply-Combine** pattern: compute `Revenue = Quantity * Price` once, then `.groupby(dim)['Revenue'].sum()` summarizes total revenue across Category, Month, and Region uniformly.",
+    dryRun:
+      "Jan (`Laptop 100k + Mouse 5k = 105k`), Feb (`Desk 24k + Chair 16k = 40k`), Mar (`Monitor 60k`) -> Total Sales = `205000`.",
   },
 ];
 
@@ -631,10 +639,18 @@ export const pythonUnit5And6GuiDataModule: LearningModule = {
       {
         heading:
           "File 09 — GUI Programming and Event Handling Using Tkinter (Q1–Q10)",
+        intro: `**Core Theory Primer — Event-Driven GUI Architecture & Tkinter Geometry:**
+1. **Event Loop (\`root.mainloop()\`):** Unlike linear CLI scripts, GUI apps register widgets and callbacks, then enter an infinite event loop waiting for button clicks, keystrokes, or mouse motion.
+2. **Geometry Managers (\`pack\` vs \`grid\`):** Never mix \`.pack()\` and \`.grid()\` inside the same container widget! Use \`grid(row, column)\` for aligned forms and \`pack()\` for simple vertical/horizontal stacks.
+3. **Callbacks & Late-Binding Trap:** Pass \`command=fn\` (no parentheses). Inside loops creating buttons, bind loop values via default arguments (\`lambda s=symbol: calc(s)\`). For \`.bind(event, handler)\`, Tkinter automatically passes an \`Event\` object (\`e.x\`, \`e.y\`, \`e.keysym\`).`,
         questions: tkinterQuestions,
       },
       {
         heading: "File 10 — Data Analysis and Visualization (Q1–Q10)",
+        intro: `**Core Theory Primer — Vectorization, DataFrames & Visual Grammar:**
+1. **NumPy \`ndarray\`:** Homogeneous contiguous C-memory buffers enable **vectorized operations** (\`a + b\`, \`a * 2\`) orders of magnitude faster than Python loops. \`.reshape()\` returns a view with zero data copy when compatible.
+2. **Pandas \`Series\` & \`DataFrame\`:** Label-indexed 1D and 2D tabular structures. Always use \`.loc[row_mask, cols]\` for label-based filtering and \`.groupby()\` for **Split-Apply-Combine** aggregations.
+3. **Matplotlib Complete Figures:** Every practical plot must label axes (\`xlabel\`, \`ylabel\`), add a descriptive \`title\`, show a \`legend()\` when labeled, and call \`plt.show()\` cleanly.`,
         questions: dataAnalysisQuestions,
       },
     ],

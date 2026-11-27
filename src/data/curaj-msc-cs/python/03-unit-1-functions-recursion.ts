@@ -198,9 +198,11 @@ def main():
 if __name__ == "__main__":
     main()`,
     syntaxReason:
-      "Divisor loop runs only up to `int(n**0.5) + 1` ($\\sqrt{n}$).",
+      "Divisor loop `range(2, int(n**0.5) + 1)` tests trial divisors only up to $\\lfloor \\sqrt{n} \\rfloor$.",
     logicReason:
-      "Any composite factor greater than $\\sqrt{n}$ pairs with one less than $\\sqrt{n}$, reducing complexity from $O(n)$ to $O(\\sqrt{n})$ per check; `1` is correctly excluded (`n < 2`).",
+      "Number theory proof: if $n = a \\times b$ is composite, at least one factor must satisfy $\\le \\sqrt{n}$. Checking only up to $\\sqrt{n}$ improves time complexity per check from $O(n)$ to $O(\\sqrt{n})$. Guarding `n < 2` excludes `0`, `1`, and negatives.",
+    dryRun:
+      "`fun_prime(29)` checks `d = 2, 3, 4, 5` (`int(5.38)+1 = 6`): none divide `29` -> returns `True`.",
   },
   {
     qNumber: "Q11",
@@ -280,9 +282,11 @@ data = [90, 75, 60, 45, 30, 15, 5]
 key = int(input("Enter value to search: "))
 print("Position:", binary_search_desc(data, key))`,
     syntaxReason:
-      "Integer floor division `// 2` computes `mid`; returns index on match or `-1` on miss.",
+      "Integer floor division `// 2` computes `mid`; returns the matching index immediately or `-1` once `low > high`.",
     logicReason:
-      "CRITICAL EXAM TRAP: because the list is sorted **descending**, larger elements are on the left! Flip `<` and `>` compared to standard ascending Binary Search.",
+      "CRITICAL EXAM TRAP: standard Binary Search assumes ascending order. Here the list is **descending**, so elements strictly larger than `arr[mid]` lie to the **LEFT** (`high = mid - 1`) and smaller elements lie to the **RIGHT** (`low = mid + 1`). Runs in $O(\\log n)$ time and $O(1)$ space.",
+    dryRun:
+      "Search `75` in `[90, 75, 60, 45, 30, 15, 5]`: `low=0, high=6 -> mid=3 (45 < 75)` -> move LEFT `high = 2` -> `mid=1 (75 == 75)` -> returns `1`.",
   },
   {
     qNumber: "Q15",
@@ -346,9 +350,11 @@ print("Factorial:", fact_recursive(num))`,
 num = int(input("Enter a positive integer: "))
 print("Sum of digits:", sum_of_digits(abs(num)))`,
     syntaxReason:
-      "`n % 10` extracts the last digit; `n // 10` drops the last digit via integer division.",
+      "Base case `if n == 0: return 0` stops recursion; `% 10` extracts the units digit and `// 10` truncates the remaining digits.",
     logicReason:
-      "Each recursive frame reduces the digit count by 1 until `n == 0`.",
+      "Models the digit-sum recurrence $S(n) = (n \\bmod 10) + S(\\lfloor n/10 \\rfloor)$ with depth equal to the number of digits $O(\\log_{10} n)$.",
+    dryRun:
+      "`sum_of_digits(472)` -> `2 + sum_of_digits(47)` -> `2 + 7 + sum_of_digits(4)` -> `2 + 7 + 4 + 0 = 13`.",
   },
   {
     qNumber: "Q19",
@@ -366,9 +372,11 @@ increment()
 increment()
 print("After:", counter)`,
     syntaxReason:
-      "`global counter` tells Python to bind `counter` to module scope instead of creating a local variable.",
+      "`global counter` instructs the bytecode compiler that `counter` inside `increment()` refers to the module-level binding rather than creating a new local variable.",
     logicReason:
-      "Without `global counter`, `counter += 1` raises `UnboundLocalError: cannot access local variable 'counter'`.",
+      "Under Python's LEGB scope rules, any assignment (`counter += 1`) marks `counter` as local to the function; reading it before local initialization without `global` triggers `UnboundLocalError`.",
+    dryRun:
+      "Starts `0` -> 1st `increment()` updates global `counter` to `1` -> 2nd `increment()` updates global `counter` to `2`.",
   },
   {
     qNumber: "Q20",
@@ -412,6 +420,11 @@ export const pythonUnit1FunctionsModule: LearningModule = {
     [
       {
         heading: "File 04 — Functions, Scope & Recursion (Q1–Q20)",
+        intro: `**Core Theory Primer — Functions, LEGB Scope, Recursion & Binary Search:**
+1. **Parameters & \`return\`:** Functions encapsulate reusable logic. Returning values (instead of just \`print()\`) keeps computation decoupled from I/O (tested via \`main()\` in Q5, Q7, Q10, Q11). Without \`return\`, a function returns \`None\`.
+2. **LEGB Scope Rule:** Python resolves names in order: **Local -> Enclosing -> Global -> Built-in**. Assigning \`x = ...\` inside a function creates a local variable unless \`global x\` is declared first (otherwise \`x += 1\` raises \`UnboundLocalError\`).
+3. **Recursion & Call Stack:** Every recursive function needs a **Base Case** (stopping condition checked first) and a **Recursive Step** moving strictly toward that base case. Each call pushes an activation frame onto the call stack ($O(\\text{depth})$ space).
+4. **Binary Search Direction:** Standard Binary Search assumes ascending order; for **descending order (Q14)**, larger items sit to the LEFT, so \`arr[mid] < target\` moves \`high = mid - 1\`.`,
         questions: functionQuestions,
       },
     ],

@@ -671,10 +671,19 @@ export const pythonUnit2And4OopModulesModule: LearningModule = {
     [
       {
         heading: "File 05 — Object-Oriented Programming (Q1–Q10)",
+        intro: `**Core Theory Primer — OOP Pillars, \`self\`, \`super()\` & Name Mangling:**
+1. **\`self\` & \`__init__\`:** When \`obj.method()\` is called, Python passes \`obj\` automatically as the first argument \`self\`. \`__init__\` is the constructor hook called right after object creation to bind instance attributes.
+2. **Encapsulation (Data Hiding):** Prefixing an attribute with double underscore (\`self.__pin\`) triggers **name mangling** (\`_ATM__pin\`), preventing accidental external tampering.
+3. **Inheritance, \`super()\` & MRO:** \`class Child(Parent):\` reuses and extends parent behavior. \`super().__init__(...)\` resolves parent constructors cleanly following Python's **C3 Method Resolution Order (MRO)**—crucial in multiple inheritance (\`Professor(Teacher, Researcher)\`).
+4. **Polymorphism & Overriding:** Redefining a parent method (\`area()\`) in subclasses or passing unrelated objects sharing a method name (\`sound()\`) leverages **dynamic dispatch** and **duck typing**.`,
         questions: oopQuestions,
       },
       {
         heading: "File 06 — Modules and Packages (Q1–Q15)",
+        intro: `**Core Theory Primer — Namespaces, \`sys.path\` & Package Structure:**
+1. **Modules vs. Packages:** Any \`.py\` file is a **module**; any folder containing \`__init__.py\` and module files is a **package**.
+2. **Import Forms:** \`import mod\` (keeps \`mod.\` prefix), \`import mod as m\` (alias), \`from mod import f1, f2\` (selective binding), \`from pkg import submod\`.
+3. **Execution Directory Rule:** Python looks for packages starting in the directory of the entry script (\`sys.path[0]\`). Always place \`main.py\` **outside** the package directory (\`utilities/\`, \`student_package/\`), never inside it.`,
         questions: moduleQuestions,
       },
     ],

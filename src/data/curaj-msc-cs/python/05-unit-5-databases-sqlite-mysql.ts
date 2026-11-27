@@ -447,9 +447,11 @@ for row in cur.fetchall():
     print(row)
 conn.close()`,
     syntaxReason:
-      "CRITICAL DIFFERENCE: `mysql.connector` uses **`%s`** placeholders (never `?`!).",
+      "CRITICAL DIFFERENCE: `mysql.connector` uses **`%s`** placeholders (never `?`!), regardless of whether the column type is `INT` or `VARCHAR`.",
     logicReason:
-      "`INSERT IGNORE` skips duplicate primary keys safely while `ORDER BY Marks DESC` ranks top scorers first.",
+      "`INSERT IGNORE` safely skips duplicate primary-key rows on repeat runs while `WHERE Marks > 60 ORDER BY Marks DESC` delegates filtering and sorting to MySQL's query engine.",
+    dryRun:
+      "Inserts 5 rows -> `SELECT` returns Kabir (`92`), Aarav (`85`), Neha (`74`), Rohan (`61`) in descending order, excluding Diya (`58`).",
   },
   {
     qNumber: "MySQL Q4",
@@ -544,9 +546,11 @@ print("fetchall():", cur.fetchall())      # Remaining rows
 
 conn.close()`,
     syntaxReason:
-      "Cursor tracks current read position sequentially across `fetchone()`, `fetchmany(n)`, and `fetchall()`.",
+      'Cursor acts as a forward-only stream pointer across the result set returned by `cur.execute("SELECT ...")`.',
     logicReason:
-      "`fetchone()` returns 1 tuple, `fetchmany(2)` returns up to 2 tuples, and `fetchall()` drains all remaining rows without re-reading earlier ones.",
+      "`fetchone()` reads 1 row (tuple or `None`), `fetchmany(n)` reads the next `n` rows as a list of tuples, and `fetchall()` reads all remaining unread rows—never resetting back to row 1 unless `execute()` is re-run.",
+    dryRun:
+      "On 5 rows: `fetchone()` consumes Row 1 -> `fetchmany(2)` consumes Rows 2–3 -> `fetchall()` consumes Rows 4–5.",
   },
   {
     qNumber: "MySQL Q8",
@@ -700,10 +704,18 @@ export const pythonUnit5DatabasesModule: LearningModule = {
     [
       {
         heading: "File 07 — Database using SQLite (Q1–Q14)",
+        intro: `**Core Theory Primer — Python DB-API 2.0, SQLite & Relational Integrity:**
+1. **DB-API Lifecycle:** Connect (\`sqlite3.connect()\`) -> Create Cursor (\`conn.cursor()\`) -> Execute SQL (\`cur.execute()\`) -> Persist writes (\`conn.commit()\`) or Read results (\`fetchone()\` / \`fetchmany()\` / \`fetchall()\`) -> Close (\`conn.close()\`).
+2. **Parameterized Queries (\`?\`):** Always pass user data as a tuple in \`cur.execute(sql, (val,))\` rather than f-strings! SQLite parses the SQL query separately from parameter values, neutralizing **SQL Injection**.
+3. **Constraints & Foreign Keys:** SQLite leaves foreign key enforcement OFF by default—execute \`PRAGMA foreign_keys = ON\` per connection so \`FOREIGN KEY ... REFERENCES\` rejects orphan child rows.`,
         questions: sqliteQuestions,
       },
       {
         heading: "File 08 — Database using MySQL (Q1–Q11)",
+        intro: `**Core Theory Primer — Client-Server MySQL, Placeholders & Transactions:**
+1. **Embedded vs. Client-Server:** SQLite reads/writes a local file (\`school.db\`) directly; MySQL connects over TCP to a running \`mysqld\` server (\`host\`, \`user\`, \`password\`, \`database\`).
+2. **Placeholder Trap (\`?\` vs \`%s\`):** \`sqlite3\` uses \`?\`, whereas \`mysql.connector\` uses **\`%s\`** (even for integers and floats—never put quotes around \`%s\`).
+3. **Transactions & Error Handling:** DML changes (\`INSERT\`, \`UPDATE\`, \`DELETE\`) stay uncommitted until \`conn.commit()\`. Wrapping queries in \`try / except mysql.connector.Error / finally\` handles duplicate keys, syntax errors, and ensures \`conn.close()\` always runs.`,
         questions: mysqlQuestions,
       },
     ],

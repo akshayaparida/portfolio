@@ -5,6 +5,7 @@ export interface PythonLabQuestion {
   code: string;
   syntaxReason: string;
   logicReason: string;
+  dryRun?: string;
 }
 
 export interface PythonLabSection {
@@ -19,7 +20,13 @@ export function buildPythonLabMarkdown(
 ): string {
   const renderedSections = sections
     .map((sec) => {
-      const introBlock = sec.intro ? `\n${sec.intro}\n` : "";
+      const introBlock = sec.intro
+        ? `\n> [!NOTE]\n${sec.intro
+            .trim()
+            .split("\n")
+            .map((line) => `> ${line}`)
+            .join("\n")}\n`
+        : "";
       const cards = sec.questions
         .map((q) => {
           const quotedQuestion = q.question
@@ -27,6 +34,10 @@ export function buildPythonLabMarkdown(
             .split("\n")
             .map((line) => `> ${line}`)
             .join("\n");
+
+          const dryRunLine = q.dryRun
+            ? `\n> - **Dry Run / Viva Insight:** ${q.dryRun}`
+            : "";
 
           return `### ${q.qNumber}. ${q.title}
 
@@ -38,8 +49,8 @@ ${q.code}
 \`\`\`
 
 > [!LOGIC]
-> - **Syntax:** ${q.syntaxReason}
-> - **Logic & Exam Reason:** ${q.logicReason}
+> - **Syntax & Theory:** ${q.syntaxReason}
+> - **Logic & Exam Reason:** ${q.logicReason}${dryRunLine}
 `;
         })
         .join("\n---\n\n");

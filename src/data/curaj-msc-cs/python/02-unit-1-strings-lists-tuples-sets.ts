@@ -33,9 +33,11 @@ for ch in s:
 
 print("Reversed string:", rev)`,
     syntaxReason:
-      "Iterates character-by-character and prepends each `ch` before `rev` (`ch + rev`).",
+      "Iterates character-by-character over `s` using `for ch in s:` and prepends `ch` before `rev` (`ch + rev`).",
     logicReason:
-      'Prepending reverses order naturally (for `"cat"`: `"c"` -> `"ac"` -> `"tac"`) while obeying the ban on `[::-1]`.',
+      "Because each new character is placed at the front of `rev`, the first character ends up at the back and the last character ends up at the front—reversing the string without `[::-1]` or `reverse()`.",
+    dryRun:
+      "Input `'cat'`: step 1 `rev='c'` -> step 2 `rev='a'+'c'='ac'` -> step 3 `rev='t'+'ac'='tac'`.",
   },
   {
     qNumber: "String Q3",
@@ -70,9 +72,11 @@ while left < right:
 
 print("Palindrome" if is_pal else "Not a Palindrome")`,
     syntaxReason:
-      "Two-pointer `while left < right:` compares symmetric characters in-place with `break` on first mismatch.",
+      "Two-pointer `while left < right:` compares symmetric characters in-place (`s[left] != s[right]`) and exits immediately via `break` on mismatch.",
     logicReason:
-      "Two pointers use $O(1)$ extra space (no reversed copy needed) and avoid both `reverse()` and `[::-1]`.",
+      "Avoids both `reverse()` and `[::-1]` while running in $O(n)$ time and $O(1)$ auxiliary memory (no extra reversed string copy allocated).",
+    dryRun:
+      "Input `'madam'`: `(0,4) 'm'=='m'` -> `(1,3) 'a'=='a'` -> `left=2 == right=2` loop ends -> `Palindrome`.",
   },
   {
     qNumber: "String Q5",
@@ -246,9 +250,11 @@ for i in range(n - 1):
 
 print("Sorted list:", nums)`,
     syntaxReason:
-      "Tuple unpacking `a, b = b, a` swaps two elements in one statement without a temp variable.",
+      "`tuple` swapping `nums[j], nums[j + 1] = nums[j + 1], nums[j]` evaluates the right-hand side as a tuple first, then unpacks into the left-hand side—swapping in-place without a temporary variable.",
     logicReason:
-      "Flagged Bubble Sort runs in $O(n^2)$ worst case, $O(n)$ best case, and avoids both `.sort()` and `sorted()`.",
+      "Bubble Sort pushes the largest unsorted value to the right end in each pass. The `swapped` flag detects an already-sorted list on pass 1 and exits early in $O(n)$ time instead of wasting $O(n^2)$ passes.",
+    dryRun:
+      "Input `[5, 1, 4]`: Pass 1 swaps `(5,1)->[1,5,4]`, `(5,4)->[1,4,5]` (`swapped=True`). Pass 2 makes 0 swaps (`swapped=False`) -> breaks early!",
   },
   {
     qNumber: "List Q7",
@@ -404,9 +410,11 @@ while True:
     else:
         print("Invalid choice")`,
     syntaxReason:
-      "Push uses `stack + (val,)` (trailing comma mandatory); pop reads `stack[-1]` and slices `stack[:-1]`.",
+      "Push uses `stack + (val,)` where the trailing comma creates a 1-tuple `(val,)`; pop reads `stack[-1]` and slices `stack[:-1]` (all items except the last).",
     logicReason:
-      "Because tuples have no `.append()` or `.pop()`, rebinding `stack` to a new sliced/concatenated tuple simulates stack behavior.",
+      "Since Python tuples are immutable (no `.append()` or `.pop()`), every push/pop creates a fresh tuple and rebinds `stack` to it in $O(n)$ time.",
+    dryRun:
+      "Start `()` -> Push `'A'`: `('A',)` -> Push `'B'`: `('A', 'B')` -> Pop: prints `'B'`, `stack = ('A',)`.",
   },
   {
     qNumber: "Tuples Q6",
@@ -608,10 +616,38 @@ export const pythonUnit1StringsListsTuplesSetsModule: LearningModule = {
 > **Coverage**: Lab Sheet **03** — **31 Complete Programs** (7 Strings + 8 Lists + 8 Tuples + 8 Sets)  
 > Pay special attention to the **"no built-ins" restrictions** (\`[::-1]\`, \`reverse()\`, \`max()\`, \`sort()\`).`,
     [
-      { heading: "Section 1: Strings (Q1–Q7)", questions: stringQuestions },
-      { heading: "Section 2: Lists (Q1–Q8)", questions: listQuestions },
-      { heading: "Section 3: Tuples (Q1–Q8)", questions: tupleQuestions },
-      { heading: "Section 4: Sets (Q1–Q8)", questions: setQuestions },
+      {
+        heading: "Section 1: Strings (Q1–Q7)",
+        intro: `**Core Theory Primer — Strings (\`str\`) & Immutability:**
+1. **Immutability:** Python \`str\` objects cannot be mutated in-place (\`s[0] = 'x'\` raises \`TypeError\`). Every method (\`.replace()\`, \`.lower()\`, slicing) allocates and returns a **new string**.
+2. **Indexing & Slicing (\`s[start:stop:step]\`):** \`s[0]\` is the first character, \`s[-1]\` is the last; \`s[1:-1]\` slices strictly from index \`1\` up to (excluding) the last index.
+3. **Two-Pointer vs. Prepending:** Without \`[::-1]\` or \`reverse()\`, prepend characters (\`rev = ch + rev\`) to reverse, or walk \`left\` and \`right\` inward in $O(1)$ space for palindrome checks.`,
+        questions: stringQuestions,
+      },
+      {
+        heading: "Section 2: Lists (Q1–Q8)",
+        intro: `**Core Theory Primer — Lists (\`list\`) & Dynamic Arrays:**
+1. **Mutability & Memory:** A Python \`list\` is a mutable, heterogeneous dynamic array storing object references. \`.append(x)\` and \`.pop()\` at the end run in **$O(1)$ amortized time**, making lists natural **LIFO Stacks**.
+2. **Shallow vs. Nested Lists (Matrices):** Avoid \`[[0] * m] * n\` (which aliases the same row list $n$ times!). Use nested comprehensions \`[[... for j in range(m)] for i in range(n)]\` so every row is an independent list.
+3. **Manual Algorithms:** Always initialize \`largest = nums[0]\` (not \`0\`) for negative-safe max, and use a \`swapped\` flag in Bubble Sort so already-sorted lists exit in $O(n)$.`,
+        questions: listQuestions,
+      },
+      {
+        heading: "Section 3: Tuples (Q1–Q8)",
+        intro: `**Core Theory Primer — Tuples (\`tuple\`), Packing & Immutability:**
+1. **Why Tuples Exist:** Tuples are **immutable** ordered sequences—faster and slightly smaller in memory than lists, hashable (usable as dict keys/set items if elements are immutable), and ideal for fixed records and returning multiple values from functions.
+2. **1-Element Tuple Trap:** Parentheses alone are grouping operators (\`(5)\` is an \`int\`). A trailing comma creates a 1-tuple: \`(5,)\`.
+3. **Simulating Mutation:** Since tuples lack \`.append()\`/\`.pop()\`, rebind the variable to a new tuple via concatenation (\`t + (val,)\`) and slicing (\`t[:-1]\`).`,
+        questions: tupleQuestions,
+      },
+      {
+        heading: "Section 4: Sets (Q1–Q8)",
+        intro: `**Core Theory Primer — Sets (\`set\`), Hashing & Algebra:**
+1. **Hash Table Internals:** A \`set\` is an unordered collection of **unique, hashable** elements backed by a hash table, giving **$O(1)$ average-time** membership testing (\`x in s\`), insertion, and deletion (vs. $O(n)$ for lists/tuples).
+2. **Set Operations:** \`|\` (Union), \`&\` (Intersection), \`-\` (Difference), \`^\` (Symmetric Difference), \`<=\` / \`.issubset()\`.
+3. **Safe Deletion:** \`.remove(x)\` raises \`KeyError\` if \`x\` is missing; \`.discard(x)\` removes \`x\` safely without crashing.`,
+        questions: setQuestions,
+      },
     ],
   ),
   practiceQuiz: [
