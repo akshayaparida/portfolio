@@ -1,0 +1,678 @@
+import { LearningModule } from "@/types/learning";
+import { buildPythonLabMarkdown, PythonLabQuestion } from "./labHelpers";
+
+const tkinterQuestions: PythonLabQuestion[] = [
+  {
+    qNumber: "Tkinter Q1",
+    title: "Student Registration Form Using grid()",
+    question:
+      "Create a student registration form using Tkinter with Student Name, Registration Number, Course, and Age arranged using grid(), and display entered info on Submit.",
+    code: String.raw`import tkinter as tk
+
+root = tk.Tk()
+root.title("Student Registration")
+
+fields = ["Student Name", "Reg Number", "Course", "Age"]
+entries = {}
+for r, label in enumerate(fields):
+    tk.Label(root, text=label + ":").grid(row=r, column=0, padx=8, pady=4, sticky="w")
+    ent = tk.Entry(root, width=25)
+    ent.grid(row=r, column=1, padx=8, pady=4)
+    entries[label] = ent
+
+output = tk.Label(root, text="", justify="left", fg="blue")
+output.grid(row=5, column=0, columnspan=2, pady=6)
+
+def submit():
+    info = "\n".join(f"{k}: {v.get()}" for k, v in entries.items())
+    output.config(text=info)
+
+tk.Button(root, text="Submit", command=submit).grid(row=4, column=0, columnspan=2, pady=6)
+root.mainloop()`,
+    syntaxReason:
+      "`.grid(row=r, column=c)` aligns labels and `Entry` widgets cleanly; `columnspan=2` centers buttons/output.",
+    logicReason:
+      "Never mix `.pack()` and `.grid()` on widgets sharing the same parent container (Tkinter hangs if you do!).",
+  },
+  {
+    qNumber: "Tkinter Q2",
+    title:
+      "Feedback Form (Label, Entry, Text, Checkbutton, Radiobutton, Listbox)",
+    question:
+      "Demonstrate Label, Entry, Text, Checkbutton, Radiobutton, and Listbox in a student feedback form allowing multiple selections and displaying selections on submit.",
+    code: String.raw`import tkinter as tk
+
+root = tk.Tk()
+root.title("Student Feedback Form")
+
+tk.Label(root, text="Name:").pack()
+name_ent = tk.Entry(root)
+name_ent.pack()
+
+tk.Label(root, text="Rating:").pack()
+rating_var = tk.StringVar(value="Good")
+for val in ["Excellent", "Good", "Average"]:
+    tk.Radiobutton(root, text=val, variable=rating_var, value=val).pack()
+
+tk.Label(root, text="Liked Features:").pack()
+cb_lab = tk.IntVar()
+cb_notes = tk.IntVar()
+tk.Checkbutton(root, text="Lab Sessions", variable=cb_lab).pack()
+tk.Checkbutton(root, text="Study Notes", variable=cb_notes).pack()
+
+tk.Label(root, text="Subjects (Multi-select):").pack()
+lb = tk.Listbox(root, selectmode=tk.MULTIPLE, height=3)
+for sub in ["Python", "Algorithms", "AI"]:
+    lb.insert(tk.END, sub)
+lb.pack()
+
+tk.Label(root, text="Comments:").pack()
+comments = tk.Text(root, height=3, width=30)
+comments.pack()
+
+res_lbl = tk.Label(root, text="", fg="green")
+res_lbl.pack()
+
+def show():
+    selected = [lb.get(i) for i in lb.curselection()]
+    likes = [t for v, t in [(cb_lab, "Labs"), (cb_notes, "Notes")] if v.get()]
+    txt = comments.get("1.0", "end-1c")
+    res_lbl.config(text=f"{name_ent.get()} | {rating_var.get()} | {likes} | {selected} | {txt}")
+
+tk.Button(root, text="Submit Feedback", command=show).pack(pady=5)
+root.mainloop()`,
+    syntaxReason:
+      '`Text.get("1.0", "end-1c")` skips trailing newline; `Listbox(selectmode=tk.MULTIPLE)` reads indices via `lb.curselection()`.',
+    logicReason:
+      "`Radiobutton`s share one `StringVar` for single-choice, whereas each `Checkbutton` needs its own `IntVar`.",
+  },
+  {
+    qNumber: "Tkinter Q3",
+    title: "Simple Calculator with Input & Zero-Division Guards",
+    question:
+      "Create a simple calculator using Tkinter with two number inputs, +, -, *, / buttons, Label result, and invalid input / division-by-zero handling.",
+    code: String.raw`import tkinter as tk
+
+root = tk.Tk()
+root.title("Calculator")
+
+e1 = tk.Entry(root); e1.grid(row=0, column=0, columnspan=2, padx=5, pady=4)
+e2 = tk.Entry(root); e2.grid(row=1, column=0, columnspan=2, padx=5, pady=4)
+res = tk.Label(root, text="Result: ", font=("Arial", 11))
+res.grid(row=3, column=0, columnspan=4, pady=6)
+
+def calc(op):
+    try:
+        a, b = float(e1.get()), float(e2.get())
+        if op == "+": out = a + b
+        elif op == "-": out = a - b
+        elif op == "*": out = a * b
+        elif op == "/":
+            if b == 0:
+                res.config(text="Error: Cannot divide by zero", fg="red")
+                return
+            out = a / b
+        res.config(text=f"Result: {out:.2f}", fg="black")
+    except ValueError:
+        res.config(text="Error: Enter valid numbers", fg="red")
+
+for idx, symbol in enumerate(["+", "-", "*", "/"]):
+    tk.Button(root, text=symbol, width=4, command=lambda s=symbol: calc(s)).grid(row=2, column=idx, padx=3)
+
+root.mainloop()`,
+    syntaxReason:
+      "`lambda s=symbol: calc(s)` binds the current loop value `symbol` immediately instead of capturing the final loop variable.",
+    logicReason:
+      "`try/except ValueError` catches empty/non-numeric boxes, and `b == 0` stops `ZeroDivisionError` cleanly in the GUI.",
+  },
+  {
+    qNumber: "Tkinter Q4",
+    title: "Event Handling Using Button command Option",
+    question:
+      "Demonstrate event handling using command in Tkinter: buttons to change Label text, clear the message, and close the application.",
+    code: String.raw`import tkinter as tk
+
+root = tk.Tk()
+root.title("Command Event Handling")
+
+lbl = tk.Label(root, text="Initial Message", font=("Arial", 12))
+lbl.pack(pady=10)
+
+tk.Button(root, text="Change Text", command=lambda: lbl.config(text="Welcome to Tkinter!")).pack(pady=3)
+tk.Button(root, text="Clear", command=lambda: lbl.config(text="")).pack(pady=3)
+tk.Button(root, text="Close", command=root.destroy).pack(pady=3)
+
+root.mainloop()`,
+    syntaxReason:
+      "`command=` takes a callable (function name without `()` or a `lambda`), NOT `func()` which would execute immediately at startup.",
+    logicReason:
+      "`root.destroy` cleanly terminates the Tkinter window and exits `mainloop()`.",
+  },
+  {
+    qNumber: "Tkinter Q5",
+    title: "Mouse Event Handling Using bind()",
+    question:
+      "Handle mouse events using bind(): show coordinates of left-click (event.x, event.y), and handle right-click, double-click, mouse Enter, and Leave.",
+    code: String.raw`import tkinter as tk
+
+root = tk.Tk()
+root.title("Mouse Events")
+
+box = tk.Label(root, text="Interact with mouse here", width=35, height=10, bg="lightblue")
+box.pack(padx=15, pady=15)
+
+status = tk.Label(root, text="Status: Waiting...")
+status.pack(pady=5)
+
+box.bind("<Button-1>", lambda e: status.config(text=f"Left Click at ({e.x}, {e.y})"))
+box.bind("<Button-3>", lambda e: status.config(text=f"Right Click at ({e.x}, {e.y})"))
+box.bind("<Double-1>", lambda e: status.config(text=f"Double Click at ({e.x}, {e.y})"))
+box.bind("<Enter>", lambda e: box.config(bg="lightgreen"))
+box.bind("<Leave>", lambda e: box.config(bg="lightblue"))
+
+root.mainloop()`,
+    syntaxReason:
+      "Tkinter passes an `Event` object automatically to `bind()` callbacks exposing `e.x` and `e.y`.",
+    logicReason:
+      "`<Button-1>` = left click, `<Button-3>` = right click, `<Double-1>` = double left click.",
+  },
+  {
+    qNumber: "Tkinter Q6",
+    title: "Keyboard Events Using bind() (event.keysym)",
+    question:
+      "Handle keyboard events using bind(): display pressed key name via event.keysym, and implement special actions for Enter and Escape.",
+    code: String.raw`import tkinter as tk
+
+root = tk.Tk()
+root.title("Keyboard Events")
+
+lbl = tk.Label(root, text="Press any key (Enter = Confirm, Esc = Quit)", font=("Arial", 11))
+lbl.pack(padx=20, pady=30)
+
+root.bind("<Key>", lambda e: lbl.config(text=f"Key pressed: {e.keysym}"))
+root.bind("<Return>", lambda e: lbl.config(text="Enter pressed! Action confirmed."))
+root.bind("<Escape>", lambda e: root.destroy())
+
+root.mainloop()`,
+    syntaxReason:
+      "`event.keysym` holds human-readable key names (`'a'`, `'Return'`, `'Shift_L'`, `'space'`).",
+    logicReason:
+      "More specific bindings like `<Return>` and `<Escape>` trigger alongside or independently of generic `<Key>`.",
+  },
+  {
+    qNumber: "Tkinter Q7",
+    title: "Menu Bar (File, Edit, Help) with tearoff=0",
+    question:
+      "Create a menu bar with File, Edit, and Help menus (New, Open, Save, Clear, About, Exit) using add_command(), add_separator(), add_cascade(), and tearoff=0.",
+    code: String.raw`import tkinter as tk
+from tkinter import messagebox
+
+root = tk.Tk()
+root.title("Menu Bar Demo")
+status = tk.Label(root, text="Ready", pady=20)
+status.pack()
+
+menubar = tk.Menu(root)
+
+file_menu = tk.Menu(menubar, tearoff=0)
+file_menu.add_command(label="New", command=lambda: status.config(text="New File"))
+file_menu.add_command(label="Open", command=lambda: status.config(text="Open File"))
+file_menu.add_command(label="Save", command=lambda: status.config(text="Save File"))
+file_menu.add_separator()
+file_menu.add_command(label="Exit", command=root.destroy)
+menubar.add_cascade(label="File", menu=file_menu)
+
+edit_menu = tk.Menu(menubar, tearoff=0)
+edit_menu.add_command(label="Clear", command=lambda: status.config(text=""))
+menubar.add_cascade(label="Edit", menu=edit_menu)
+
+help_menu = tk.Menu(menubar, tearoff=0)
+help_menu.add_command(label="About", command=lambda: messagebox.showinfo("About", "Tkinter Menu App"))
+menubar.add_cascade(label="Help", menu=help_menu)
+
+root.config(menu=menubar)
+root.mainloop()`,
+    syntaxReason:
+      "`tearoff=0` removes the dashed floating-menu line; `add_cascade` attaches submenus to `menubar`.",
+    logicReason:
+      "Always attach the top `menubar` to the window using `root.config(menu=menubar)` (not `.pack()`).",
+  },
+  {
+    qNumber: "Tkinter Q8",
+    title: "Focus Events (FocusIn & FocusOut)",
+    question:
+      "Demonstrate focus events using bind() with Username and Password Entry widgets showing messages on FocusIn and FocusOut.",
+    code: String.raw`import tkinter as tk
+
+root = tk.Tk()
+root.title("Focus Events")
+
+tk.Label(root, text="Username:").pack()
+u_ent = tk.Entry(root); u_ent.pack(pady=3)
+
+tk.Label(root, text="Password:").pack()
+p_ent = tk.Entry(root, show="*"); p_ent.pack(pady=3)
+
+msg = tk.Label(root, text="Click an input box", fg="blue")
+msg.pack(pady=8)
+
+u_ent.bind("<FocusIn>", lambda e: msg.config(text="Typing Username..."))
+u_ent.bind("<FocusOut>", lambda e: msg.config(text="Left Username field"))
+p_ent.bind("<FocusIn>", lambda e: msg.config(text="Typing Password..."))
+p_ent.bind("<FocusOut>", lambda e: msg.config(text="Left Password field"))
+
+root.mainloop()`,
+    syntaxReason:
+      '`<FocusIn>` fires when a widget gains keyboard focus; `<FocusOut>` fires when leaving it; `show="*"` masks password characters.',
+    logicReason:
+      "Useful in real forms to show field hints on focus and trigger per-field validation on blur.",
+  },
+  {
+    qNumber: "Tkinter Q9",
+    title: "Text Editor (Char/Word Count, Uppercase, Clear)",
+    question:
+      "Create a text editor using Tkinter Text widget with buttons to count characters and words, convert text to uppercase, and clear the text area.",
+    code: String.raw`import tkinter as tk
+
+root = tk.Tk()
+root.title("Mini Text Editor")
+
+text_area = tk.Text(root, width=45, height=10)
+text_area.pack(padx=10, pady=8)
+info = tk.Label(root, text="Chars: 0 | Words: 0")
+info.pack()
+
+def count_stats():
+    content = text_area.get("1.0", "end-1c")
+    info.config(text=f"Chars: {len(content)} | Words: {len(content.split())}")
+
+def make_upper():
+    content = text_area.get("1.0", "end-1c").upper()
+    text_area.delete("1.0", tk.END)
+    text_area.insert("1.0", content)
+
+def clear_text():
+    text_area.delete("1.0", tk.END)
+    info.config(text="Chars: 0 | Words: 0")
+
+btn_frame = tk.Frame(root)
+btn_frame.pack(pady=6)
+tk.Button(btn_frame, text="Count", command=count_stats).pack(side="left", padx=4)
+tk.Button(btn_frame, text="Uppercase", command=make_upper).pack(side="left", padx=4)
+tk.Button(btn_frame, text="Clear", command=clear_text).pack(side="left", padx=4)
+
+root.mainloop()`,
+    syntaxReason:
+      '`"1.0"` means line 1, character 0; `"end-1c"` removes Tkinter\'s automatic trailing newline so character count is exact.',
+    logicReason:
+      'To transform text inside a `Text` widget, read all text, `delete("1.0", tk.END)`, then `insert("1.0", ...)`.',
+  },
+  {
+    qNumber: "Tkinter Q10",
+    title: "Input Validation Form (Name, Age, Email)",
+    question:
+      "Implement input validation in a Tkinter form containing Name, Age, and Email fields, showing error messages for empty/invalid inputs or success.",
+    code: String.raw`import tkinter as tk
+import re
+
+root = tk.Tk()
+root.title("Form Validation")
+
+tk.Label(root, text="Name:").grid(row=0, column=0, sticky="w", padx=6, pady=3)
+e_name = tk.Entry(root); e_name.grid(row=0, column=1)
+tk.Label(root, text="Age:").grid(row=1, column=0, sticky="w", padx=6, pady=3)
+e_age = tk.Entry(root); e_age.grid(row=1, column=1)
+tk.Label(root, text="Email:").grid(row=2, column=0, sticky="w", padx=6, pady=3)
+e_email = tk.Entry(root); e_email.grid(row=2, column=1)
+
+status = tk.Label(root, text="")
+status.grid(row=4, column=0, columnspan=2, pady=6)
+
+def validate():
+    name = e_name.get().strip()
+    age_s = e_age.get().strip()
+    email = e_email.get().strip()
+
+    if not name or not name.replace(" ", "").isalpha():
+        status.config(text="Error: Enter a valid name", fg="red")
+    elif not age_s.isdigit() or not (1 <= int(age_s) <= 120):
+        status.config(text="Error: Age must be 1-120", fg="red")
+    elif not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        status.config(text="Error: Invalid email format", fg="red")
+    else:
+        status.config(text="Form submitted successfully!", fg="green")
+
+tk.Button(root, text="Validate & Submit", command=validate).grid(row=3, column=0, columnspan=2, pady=6)
+root.mainloop()`,
+    syntaxReason:
+      "Regular expression `re.match(...)` validates basic `user@domain.ext` email format.",
+    logicReason:
+      "Validates fields in sequence with `.strip()` so whitespace-only inputs are caught as empty.",
+  },
+];
+
+const dataAnalysisQuestions: PythonLabQuestion[] = [
+  {
+    qNumber: "Data Q1",
+    title: "1D, 2D, and 3D NumPy Arrays & Properties",
+    question:
+      "Create 1D, 2D, and 3D NumPy arrays and display their dimensions, shape, size, and data type.",
+    code: String.raw`import numpy as np
+
+a1 = np.array([10, 20, 30])
+a2 = np.array([[1, 2, 3], [4, 5, 6]])
+a3 = np.array([[[1, 2], [3, 4]], [[5, 6], [7, 8]]])
+
+for name, arr in [("1D", a1), ("2D", a2), ("3D", a3)]:
+    print(f"{name}: ndim={arr.ndim}, shape={arr.shape}, size={arr.size}, dtype={arr.dtype}")`,
+    syntaxReason:
+      "`.ndim` (axes count), `.shape` (tuple of lengths), `.size` (total elements), `.dtype` (element type).",
+    logicReason:
+      "Every axis of a NumPy ndarray must have uniform length so vectorized C-level operations stay contiguous.",
+  },
+  {
+    qNumber: "Data Q2",
+    title: "NumPy Arithmetic, Indexing, Slicing & Reshaping",
+    question:
+      "Perform arithmetic (+, -, *, /) on two NumPy arrays and demonstrate indexing, slicing, and reshaping.",
+    code: String.raw`import numpy as np
+
+a = np.array([10, 20, 30, 40, 50, 60])
+b = np.array([2, 4, 5, 8, 10, 12])
+
+print("Add:", a + b, "| Sub:", a - b)
+print("Mul:", a * b, "| Div:", a / b)
+print("Index a[2]:", a[2], "| Slice a[1:4]:", a[1:4])
+
+mat = a.reshape(2, 3)
+print("Reshaped (2x3):\n", mat)
+print("Element mat[1, 2]:", mat[1, 2])`,
+    syntaxReason:
+      "Operators `+ - * /` run element-wise; `.reshape(rows, cols)` changes view dimensions without copying data.",
+    logicReason:
+      "Product of reshape dimensions (`2 * 3 = 6`) must equal `arr.size` (`6`).",
+  },
+  {
+    qNumber: "Data Q3",
+    title: "50 Random Numbers & Descriptive Statistics",
+    question:
+      "Generate an array of 50 random numbers using NumPy and display mean, median, mode, variance, standard deviation, min, and max.",
+    code: String.raw`import numpy as np
+import statistics as stats
+
+arr = np.random.randint(1, 51, size=50)
+print("Array:", arr)
+print("Mean:", np.mean(arr))
+print("Median:", np.median(arr))
+print("Mode:", stats.mode(arr.tolist()))
+print("Variance:", round(np.var(arr), 2))
+print("Std Dev:", round(np.std(arr), 2))
+print("Min:", np.min(arr), "| Max:", np.max(arr))`,
+    syntaxReason:
+      "`np.random.randint(low, high, size)` generates random integers in `[low, high)`.",
+    logicReason:
+      "EXAM TRAP: NumPy has NO `np.mode()` function! Use `statistics.mode(arr.tolist())` or `scipy.stats.mode(arr)`.",
+  },
+  {
+    qNumber: "Data Q4",
+    title: "Pandas Series & DataFrames Inspection",
+    question:
+      "Create Pandas Series and DataFrames using different structures, and display first 5 rows, last 5 rows, shape, columns, and dtypes.",
+    code: String.raw`import pandas as pd
+
+s = pd.Series([10, 20, 30, 40], index=["a", "b", "c", "d"])
+print("Series:\n", s)
+
+data = {
+    "ID": [1, 2, 3, 4, 5, 6],
+    "Name": ["Aarav", "Diya", "Kabir", "Neha", "Rohan", "Sara"],
+    "Marks": [85, 92, 74, 88, 67, 95],
+}
+df = pd.DataFrame(data)
+print("Head(5):\n", df.head(5))
+print("Tail(5):\n", df.tail(5))
+print("Shape:", df.shape, "| Columns:", list(df.columns))
+print("Dtypes:\n", df.dtypes)`,
+    syntaxReason:
+      "`.head()`, `.tail()`, `.shape`, `.columns`, and `.dtypes` are core DataFrame inspection attributes/methods.",
+    logicReason:
+      "Dictionary-of-lists maps keys to column names and lists to column values.",
+  },
+  {
+    qNumber: "Data Q5",
+    title: "Read CSV, Filter with loc() & Sort",
+    question:
+      "Read a CSV file using Pandas, filter/select rows and columns using loc(), and sort the dataset by a specified column.",
+    code: String.raw`import pandas as pd
+
+# Assuming students.csv exists (or create via df.to_csv("students.csv", index=False))
+df = pd.read_csv("students.csv")
+
+filtered = df.loc[df["Marks"] > 75, ["StudentName", "Course", "Marks"]]
+sorted_df = filtered.sort_values(by="Marks", ascending=False)
+print(sorted_df)`,
+    syntaxReason:
+      "`df.loc[row_condition, [col_list]]` selects by boolean mask and column labels simultaneously.",
+    logicReason:
+      "Using `.loc[]` avoids chained-indexing warnings when selecting rows and columns together.",
+  },
+  {
+    qNumber: "Data Q6",
+    title: "Exploratory Data Analysis (EDA) & groupby()",
+    question:
+      "Perform EDA using Pandas: mean, median, mode, min, max, std, describe(), and grouping/aggregation using groupby().",
+    code: String.raw`import pandas as pd
+
+df = pd.DataFrame({
+    "Course": ["MSc CS", "MSc CS", "MCA", "MCA", "MSc CS"],
+    "Marks": [85, 90, 72, 72, 95]
+})
+
+print("Mean:", df["Marks"].mean(), "| Median:", df["Marks"].median())
+print("Mode:", df["Marks"].mode()[0])
+print("Min:", df["Marks"].min(), "| Max:", df["Marks"].max(), "| Std:", df["Marks"].std())
+print("\nDescribe:\n", df.describe())
+print("\nGroupby Course Mean:\n", df.groupby("Course")["Marks"].agg(["count", "mean", "max"]))`,
+    syntaxReason:
+      "`df['Marks'].mode()` returns a `Series` (since ties can have multiple modes), so `[0]` grabs the first mode.",
+    logicReason:
+      "`.groupby(...).agg([...])` summarizes multiple metrics per category in one pass.",
+  },
+  {
+    qNumber: "Data Q7",
+    title: "Matplotlib Visualizations (Line, Bar, Scatter, Histogram, Pie)",
+    question:
+      "Create line chart, bar chart, scatter plot, histogram, and pie chart in Matplotlib with titles, axis labels, and legends.",
+    code: String.raw`import matplotlib.pyplot as plt
+
+x = [1, 2, 3, 4, 5]
+y = [10, 25, 18, 32, 40]
+cats = ["Python", "C", "Java", "SQL"]
+vals = [45, 30, 15, 10]
+
+fig, axs = plt.subplots(2, 3, figsize=(12, 7))
+
+axs[0, 0].plot(x, y, marker="o", label="Growth")
+axs[0, 0].set(title="Line Chart", xlabel="X", ylabel="Y"); axs[0, 0].legend()
+
+axs[0, 1].bar(cats, vals, color="skyblue", label="Usage")
+axs[0, 1].set(title="Bar Chart", xlabel="Language", ylabel="Score"); axs[0, 1].legend()
+
+axs[0, 2].scatter(x, y, color="red", label="Points")
+axs[0, 2].set(title="Scatter Plot", xlabel="X", ylabel="Y"); axs[0, 2].legend()
+
+axs[1, 0].hist([12, 15, 18, 22, 22, 25, 30, 35, 38], bins=4, label="Freq")
+axs[1, 0].set(title="Histogram", xlabel="Bins", ylabel="Count"); axs[1, 0].legend()
+
+axs[1, 1].pie(vals, labels=cats, autopct="%1.1f%%")
+axs[1, 1].set_title("Pie Chart"); axs[1, 1].legend()
+
+axs[1, 2].axis("off")
+plt.tight_layout()
+plt.show()`,
+    syntaxReason:
+      '`plt.subplots(2, 3)` puts all 5 charts cleanly in one figure window; `autopct="%1.1f%%"` labels pie percentages.',
+    logicReason:
+      "Always include title, axis labels, and legend — examiners deduct marks for unlabeled plots.",
+  },
+  {
+    qNumber: "Data Q8",
+    title: "Merging & Concatenating DataFrames",
+    question:
+      "Create two DataFrames containing student personal details and academic details, merge them on StudentID, and also show concatenation.",
+    code: String.raw`import pandas as pd
+
+personal = pd.DataFrame({"StudentID": [101, 102, 103], "Name": ["Aarav", "Diya", "Kabir"], "City": ["Jaipur", "Ajmer", "Kota"]})
+academic = pd.DataFrame({"StudentID": [101, 102, 103], "Course": ["MSc CS", "AI", "MSc CS"], "CGPA": [8.9, 9.2, 8.4]})
+
+merged = pd.merge(personal, academic, on="StudentID", how="inner")
+print("Merged on StudentID:\n", merged)
+
+extra = pd.DataFrame({"StudentID": [104], "Name": ["Neha"], "City": ["Udaipur"]})
+concat_df = pd.concat([personal, extra], ignore_index=True)
+print("\nConcatenated Rows:\n", concat_df)`,
+    syntaxReason:
+      "`pd.merge(df1, df2, on='StudentID')` joins horizontally by key; `pd.concat(..., ignore_index=True)` stacks vertically.",
+    logicReason:
+      "`ignore_index=True` resets row indices `0..n-1` cleanly after concatenating.",
+  },
+  {
+    qNumber: "Data Q9",
+    title: "Student Performance Analysis (Pandas + Matplotlib)",
+    question:
+      "Load student records (StudentID, StudentName, Course, Marks), compute average, highest/lowest scorer, assign grades, and plot subject/course performance bar chart.",
+    code: String.raw`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.DataFrame({
+    "StudentID": [1, 2, 3, 4, 5],
+    "StudentName": ["Aarav", "Diya", "Kabir", "Neha", "Rohan"],
+    "Course": ["Python", "Algorithms", "Python", "AI", "Algorithms"],
+    "Marks": [88, 95, 72, 61, 84],
+})
+
+print(f"Average Marks: {df['Marks'].mean():.2f}")
+print("Top Scorer:", df.loc[df["Marks"].idxmax(), "StudentName"])
+print("Lowest Scorer:", df.loc[df["Marks"].idxmin(), "StudentName"])
+
+df["Grade"] = pd.cut(df["Marks"], bins=[0, 59, 74, 89, 100], labels=["D", "C", "B", "A"])
+print(df)
+
+course_avg = df.groupby("Course")["Marks"].mean()
+course_avg.plot(kind="bar", color="teal", label="Avg Marks")
+plt.title("Course-Wise Average Performance")
+plt.xlabel("Course"); plt.ylabel("Average Marks"); plt.legend()
+plt.tight_layout(); plt.show()`,
+    syntaxReason:
+      "`idxmax()` / `idxmin()` return the row index of max/min Marks; `pd.cut()` bins marks into grades cleanly.",
+    logicReason:
+      'Grouping by `Course` before `.plot(kind="bar")` aggregates multiple students per subject automatically.',
+  },
+  {
+    qNumber: "Data Q10",
+    title: "Sales Data Analysis (Category, Monthly, Region)",
+    question:
+      "Load sales data (ProductName, Category, Quantity, Price, Date, Region), calculate total sales, category revenue, monthly sales, and region sales, and plot results.",
+    code: String.raw`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.DataFrame({
+    "ProductName": ["Laptop", "Mouse", "Desk", "Chair", "Monitor"],
+    "Category": ["Electronics", "Electronics", "Furniture", "Furniture", "Electronics"],
+    "Quantity": [2, 10, 3, 4, 5],
+    "Price": [50000, 500, 8000, 4000, 12000],
+    "Date": ["2026-01-15", "2026-01-20", "2026-02-10", "2026-02-18", "2026-03-05"],
+    "Region": ["North", "South", "North", "West", "South"],
+})
+
+df["Revenue"] = df["Quantity"] * df["Price"]
+df["Date"] = pd.to_datetime(df["Date"])
+df["Month"] = df["Date"].dt.to_period("M").astype(str)
+
+print("Total Sales:", df["Revenue"].sum())
+cat_rev = df.groupby("Category")["Revenue"].sum()
+month_rev = df.groupby("Month")["Revenue"].sum()
+reg_rev = df.groupby("Region")["Revenue"].sum()
+print("Category Revenue:\n", cat_rev)
+print("Monthly Sales:\n", month_rev)
+print("Region Sales:\n", reg_rev)
+
+cat_rev.plot(kind="bar", color="steelblue", label="Revenue")
+plt.title("Category-Wise Sales Revenue")
+plt.xlabel("Category"); plt.ylabel("Revenue (Rs.)"); plt.legend()
+plt.tight_layout(); plt.show()`,
+    syntaxReason:
+      "`pd.to_datetime(df['Date']).dt.to_period('M')` extracts year-month buckets cleanly for monthly aggregation.",
+    logicReason:
+      "Computing `Revenue = Quantity * Price` once lets `groupby` aggregate totals across category, month, and region uniformly.",
+  },
+];
+
+export const pythonUnit5And6GuiDataModule: LearningModule = {
+  id: "unit-5-6-gui-tkinter-data-analysis",
+  title: "Units 5B & 6: Tkinter GUI & Data Analysis (20 Q&A)",
+  description:
+    "All 10 Tkinter GUI & event-handling programs (grid registration form, feedback widgets, calculator with validation, mouse/keyboard/focus bind(), menu bar with tearoff=0, text editor, regex validation) and all 10 NumPy, Pandas & Matplotlib data analysis programs.",
+  status: "completed",
+  tags: [
+    "CURAJ MSc CS",
+    "6.0CSC03",
+    "Tkinter GUI",
+    "Event Handling",
+    "NumPy",
+    "Pandas",
+    "Matplotlib",
+  ],
+  detailedContent: buildPythonLabMarkdown(
+    `# 6.0CSC03: Advanced Python Programming — Units 5B & 6: Tkinter GUI & Data Analysis
+
+> **Coverage**: Lab Sheet **09** (Tkinter GUI Q1–Q10) + Lab Sheet **10** (NumPy, Pandas & Matplotlib Q1–Q10) — **20 Complete Programs**`,
+    [
+      {
+        heading:
+          "File 09 — GUI Programming and Event Handling Using Tkinter (Q1–Q10)",
+        questions: tkinterQuestions,
+      },
+      {
+        heading: "File 10 — Data Analysis and Visualization (Q1–Q10)",
+        questions: dataAnalysisQuestions,
+      },
+    ],
+  ),
+  practiceQuiz: [
+    {
+      id: "py-u56-q1",
+      question:
+        'Why do we pass `"1.0", "end-1c"` instead of `"1.0", tk.END` when counting characters in a Tkinter `Text` widget?',
+      options: [
+        "`tk.END` only reads the first line",
+        "`Text` automatically appends a trailing newline character; `end-1c` excludes that extra newline",
+        "`end-1c` converts text to lowercase",
+        "`tk.END` raises TclError",
+      ],
+      correctAnswer: 1,
+      explanation:
+        'Tkinter `Text` widgets always store an extra `\\n` at the end. Using `"end-1c"` (1 character before `END`) prevents overcounting by 1 character.',
+      difficulty: "medium",
+      type: "MCQ",
+      topicTag: "Tkinter Text",
+    },
+    {
+      id: "py-u56-q2",
+      question:
+        "How do you compute the statistical mode of a 1D NumPy integer array `arr` in Python?",
+      options: [
+        "`np.mode(arr)`",
+        "`arr.mode()`",
+        "`statistics.mode(arr.tolist())` (or `scipy.stats.mode(arr)`)",
+        "`np.median(arr, mode=True)`",
+      ],
+      correctAnswer: 2,
+      explanation:
+        "NumPy does not have a built-in `np.mode()` function. Use Python's `statistics.mode(arr.tolist())` or `scipy.stats.mode(arr)`.",
+      difficulty: "easy",
+      type: "MCQ",
+      topicTag: "NumPy Statistics",
+    },
+  ],
+};

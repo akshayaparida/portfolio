@@ -70,6 +70,9 @@ export const curajCourses: Course[] = [
     ],
     nptelTitle: "NPTEL: Programming & Data Structures using Python (CMI)",
     nptelUrl: "https://nptel.ac.in/courses/106106145",
+    notesUrl: "/curaj-msc-cs/python/unit-1-decision-making-selection",
+    notesTitle: "Complete Lab Study Modules (Units 1–6: 133 Q&A)",
+    availableNotesUnits: [1, 2, 4, 5, 6],
   },
   {
     code: "6.0CSC04",

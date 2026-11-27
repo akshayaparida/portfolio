@@ -14,6 +14,7 @@ import { digitalFundamentalsModules } from "@/data/digital-fundamentals";
 import { reasoningModules } from "@/data/reasoning";
 import { aiModules } from "@/data/curaj-msc-cs/ai";
 import { advancedAlgorithmsModules } from "@/data/curaj-msc-cs/advanced-algorithms";
+import { pythonModules } from "@/data/curaj-msc-cs/python";
 
 export const dynamic = "force-static";
 
@@ -79,6 +80,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/curaj-msc-cs/ai`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.88,
+    },
+    {
+      url: `${baseUrl}/curaj-msc-cs/python`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.88,
@@ -313,6 +320,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
+  // Dynamic Module Pages for CURAJ Advanced Python Programming
+  const curajPythonPages: MetadataRoute.Sitemap = (pythonModules || []).map(
+    (m) => ({
+      url: `${baseUrl}/curaj-msc-cs/python/${m.id}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    }),
+  );
+
   return [
     ...staticPages,
     ...mathPages,
@@ -330,5 +347,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...reasoningPages,
     ...curajAiPages,
     ...curajAdvancedAlgorithmsPages,
+    ...curajPythonPages,
   ];
 }

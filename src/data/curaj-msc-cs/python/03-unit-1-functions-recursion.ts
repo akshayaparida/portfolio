@@ -1,0 +1,444 @@
+import { LearningModule } from "@/types/learning";
+import { buildPythonLabMarkdown, PythonLabQuestion } from "./labHelpers";
+
+const functionQuestions: PythonLabQuestion[] = [
+  {
+    qNumber: "Q1",
+    title: "Factorial Function",
+    question:
+      "Write a function factorial that takes an integer as input and returns its factorial.",
+    code: String.raw`def factorial(n):
+    if n < 0:
+        return None
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
+
+num = int(input("Enter a non-negative integer: "))
+print("Factorial:", factorial(num))`,
+    syntaxReason:
+      "`def factorial(n):` defines a reusable function returning `result` via `return`.",
+    logicReason:
+      "Starting `result = 1` handles `0! = 1` and `1! = 1` automatically without special cases, and `n < 0` is guarded.",
+  },
+  {
+    qNumber: "Q2",
+    title: "Reverse String Function",
+    question:
+      "Write a function reverse_string that accepts a string and returns the string reversed.",
+    code: String.raw`def reverse_string(s):
+    rev = ""
+    for ch in s:
+        rev = ch + rev
+    return rev
+
+text = input("Enter string: ")
+print("Reversed:", reverse_string(text))`,
+    syntaxReason:
+      "Returns the constructed reversed string so callers can print or reuse it.",
+    logicReason:
+      "Prepending characters in a loop works even if slicing `[::-1]` is disallowed.",
+  },
+  {
+    qNumber: "Q3",
+    title: "Fahrenheit to Celsius Converter",
+    question:
+      "Write a function convert_to_celsius(f) that converts a temperature from Fahrenheit to Celsius.",
+    code: String.raw`def convert_to_celsius(f):
+    return (f - 32) * 5 / 9
+
+f_temp = float(input("Enter temperature in Fahrenheit: "))
+print(f"Celsius: {convert_to_celsius(f_temp):.2f}")`,
+    syntaxReason:
+      "Parentheses `(f - 32)` ensure subtraction runs before `* 5 / 9`.",
+    logicReason:
+      "Uses the standard conversion formula $C = (F - 32) \\times \\frac{5}{9}$.",
+  },
+  {
+    qNumber: "Q4",
+    title: "String Length Without len()",
+    question:
+      "Write a function string_length(s) that returns the length of a string (without using len()).",
+    code: String.raw`def string_length(s):
+    count = 0
+    for _ in s:
+        count += 1
+    return count
+
+text = input("Enter a string: ")
+print("Length:", string_length(text))`,
+    syntaxReason:
+      "Uses `_` as a throwaway loop variable when only counting iterations.",
+    logicReason:
+      "Traversing each character increments `count` in $O(n)$ time without calling built-in `len()`.",
+  },
+  {
+    qNumber: "Q5",
+    title: "Maximum of Three Numbers via main()",
+    question:
+      "Write a function find_max that accepts three numbers and returns the largest. Write another function main() that accepts three numbers from user and calls find_max.",
+    code: String.raw`def find_max(a, b, c):
+    if a >= b and a >= c:
+        return a
+    elif b >= a and b >= c:
+        return b
+    return c
+
+def main():
+    x = float(input("First number: "))
+    y = float(input("Second number: "))
+    z = float(input("Third number: "))
+    print("Largest:", find_max(x, y, z))
+
+if __name__ == "__main__":
+    main()`,
+    syntaxReason:
+      'Separates input/output (`main()`) from pure computation (`find_max(a, b, c)`); `if __name__ == "__main__":` guards entry.',
+    logicReason:
+      "`>=` handles tied maximums cleanly, and returning early keeps the function concise.",
+  },
+  {
+    qNumber: "Q6",
+    title: "Area of Circle",
+    question:
+      "Write a function area_of_circle(r) that returns the area of a circle given its radius.",
+    code: String.raw`import math
+
+def area_of_circle(r):
+    return math.pi * r * r
+
+radius = float(input("Enter radius: "))
+print(f"Area: {area_of_circle(radius):.2f}")`,
+    syntaxReason:
+      "Uses `math.pi` for accurate $\\pi \\approx 3.14159...$ instead of hardcoded `3.14`.",
+    logicReason: "Computes $\\pi r^2$ and lets caller format the output.",
+  },
+  {
+    qNumber: "Q7",
+    title: "Vowel Checker & Counter with main()",
+    question:
+      "Write a function is_vowel that returns True if a character is a vowel, else False. Also write a main() function that accepts a string and counts vowels.",
+    code: String.raw`def is_vowel(ch):
+    return len(ch) == 1 and ch.lower() in "aeiou"
+
+def main():
+    text = input("Enter a string: ")
+    count = sum(1 for ch in text if is_vowel(ch))
+    print("Vowel count:", count)
+
+if __name__ == "__main__":
+    main()`,
+    syntaxReason:
+      "Boolean expression directly returned by `is_vowel`; generator inside `sum()` counts `True` matches.",
+    logicReason:
+      '`len(ch) == 1` prevents accidental multi-character strings from matching `in "aeiou"`.',
+  },
+  {
+    qNumber: "Q8",
+    title: "First n Fibonacci Terms",
+    question:
+      "Write a function fibonacci(n) that returns the first n terms of the Fibonacci series.",
+    code: String.raw`def fibonacci(n):
+    if n <= 0:
+        return []
+    series = []
+    a, b = 0, 1
+    for _ in range(n):
+        series.append(a)
+        a, b = b, a + b
+    return series
+
+n = int(input("Enter number of terms: "))
+print("Fibonacci series:", fibonacci(n))`,
+    syntaxReason:
+      "Simultaneous assignment `a, b = b, a + b` updates both values before overwriting `a`.",
+    logicReason:
+      "Iterative generation runs in $O(n)$ time (much faster than naive recursion) and handles `n <= 0` safely.",
+  },
+  {
+    qNumber: "Q9",
+    title: "Palindrome Check Function",
+    question:
+      "Write a function palindrome_check that accepts a string and returns True if it is a palindrome, else False.",
+    code: String.raw`def palindrome_check(s):
+    s = s.strip().lower()
+    left, right = 0, len(s) - 1
+    while left < right:
+        if s[left] != s[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+text = input("Enter string: ")
+print("Is palindrome?", palindrome_check(text))`,
+    syntaxReason:
+      "Returns boolean `True`/`False` directly instead of printing inside the function.",
+    logicReason:
+      "Case-insensitive two-pointer check stops at the first mismatch.",
+  },
+  {
+    qNumber: "Q10",
+    title: "Prime Checker & Primes 1..100 via main()",
+    question:
+      "Write fun_prime(n) returning True if prime else False. Write main() to display all prime numbers between 1 and 100.",
+    code: String.raw`def fun_prime(n):
+    if n < 2:
+        return False
+    for d in range(2, int(n**0.5) + 1):
+        if n % d == 0:
+            return False
+    return True
+
+def main():
+    primes = [x for x in range(1, 101) if fun_prime(x)]
+    print("Primes (1-100):", primes)
+
+if __name__ == "__main__":
+    main()`,
+    syntaxReason:
+      "Divisor loop runs only up to `int(n**0.5) + 1` ($\\sqrt{n}$).",
+    logicReason:
+      "Any composite factor greater than $\\sqrt{n}$ pairs with one less than $\\sqrt{n}$, reducing complexity from $O(n)$ to $O(\\sqrt{n})$ per check; `1` is correctly excluded (`n < 2`).",
+  },
+  {
+    qNumber: "Q11",
+    title: "Sum of Cubes of List Elements",
+    question:
+      "Write a function to find the sum of cubes of elements in a list passed as an argument, and invoke it from main().",
+    code: String.raw`def sum_of_cubes(nums):
+    return sum(x**3 for x in nums)
+
+def main():
+    nums = list(map(int, input("Enter integers: ").split()))
+    print("Sum of cubes:", sum_of_cubes(nums))
+
+if __name__ == "__main__":
+    main()`,
+    syntaxReason:
+      "Exponent operator `x**3` computes cubes inside a concise `sum(...)` generator expression.",
+    logicReason:
+      "Passes list as argument and keeps I/O strictly inside `main()`.",
+  },
+  {
+    qNumber: "Q12",
+    title: "Sum Scores Ending with Zero (zero_ending)",
+    question:
+      "Write a function zero_ending(scores) to add all values in the list of scores that end with zero and display the sum (e.g., [200, 456, 300, 100, 234, 678] -> 600).",
+    code: String.raw`def zero_ending(scores):
+    total = sum(s for s in scores if s % 10 == 0)
+    print("Sum of scores ending with 0:", total)
+
+scores = [200, 456, 300, 100, 234, 678]
+zero_ending(scores)`,
+    syntaxReason: "`s % 10 == 0` checks whether the last decimal digit is `0`.",
+    logicReason:
+      "Modulo `10` extracts the units digit in $O(1)$ without converting integers to strings.",
+  },
+  {
+    qNumber: "Q13",
+    title: "Display Places Longer Than 5 Characters (count_now)",
+    question:
+      "Write a function count_now(places) to display place names from a list that have more than 5 characters (e.g., ['DELHI', 'LONDON', 'PARIS', 'NEW YORK', 'DUBAI'] -> LONDON, NEW YORK).",
+    code: String.raw`def count_now(places):
+    for place in places:
+        if len(place) > 5:
+            print(place)
+
+places = ["DELHI", "LONDON", "PARIS", "NEW YORK", "DUBAI"]
+count_now(places)`,
+    syntaxReason:
+      "Uses strict `len(place) > 5` so 5-letter names like `'DELHI'`, `'PARIS'`, and `'DUBAI'` are excluded.",
+    logicReason:
+      "Spaces count toward `len()`, so `'NEW YORK'` has length `8 > 5` and is printed.",
+  },
+  {
+    qNumber: "Q14",
+    title: "Binary Search on Descending List",
+    question:
+      "For a given list of values in descending order, write a function to search for a value using Binary Search. Return position or -1 if not present.",
+    code: String.raw`def binary_search_desc(arr, target):
+    low, high = 0, len(arr) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            high = mid - 1  # Larger values lie to the LEFT in descending order
+        else:
+            low = mid + 1   # Smaller values lie to the RIGHT in descending order
+    return -1
+
+data = [90, 75, 60, 45, 30, 15, 5]
+key = int(input("Enter value to search: "))
+print("Position:", binary_search_desc(data, key))`,
+    syntaxReason:
+      "Integer floor division `// 2` computes `mid`; returns index on match or `-1` on miss.",
+    logicReason:
+      "CRITICAL EXAM TRAP: because the list is sorted **descending**, larger elements are on the left! Flip `<` and `>` compared to standard ascending Binary Search.",
+  },
+  {
+    qNumber: "Q15",
+    title: "Count Words in a Sentence",
+    question:
+      "Write a function count_words(sentence) that returns the number of words in a given sentence.",
+    code: String.raw`def count_words(sentence):
+    return len(sentence.split())
+
+text = input("Enter a sentence: ")
+print("Word count:", count_words(text))`,
+    syntaxReason:
+      "`.split()` with no separator splits on arbitrary runs of whitespace and returns `[]` for blank strings.",
+    logicReason:
+      'Unlike `.split(" ")`, `.split()` handles leading/trailing spaces and multiple spaces accurately.',
+  },
+  {
+    qNumber: "Q16",
+    title: "Sum of Positive Numbers in List",
+    question:
+      "Given a list of numbers, create a function to find the sum of all positive numbers.",
+    code: String.raw`def sum_positive(nums):
+    return sum(x for x in nums if x > 0)
+
+nums = list(map(float, input("Enter numbers: ").split()))
+print("Sum of positive numbers:", sum_positive(nums))`,
+    syntaxReason:
+      "Conditional generator expression `if x > 0` filters out zeros and negatives.",
+    logicReason:
+      "Strictly `> 0` excludes negative values without altering the input list.",
+  },
+  {
+    qNumber: "Q17",
+    title: "Recursive Factorial",
+    question:
+      "Implement a function that returns the factorial of a given number using recursion.",
+    code: String.raw`def fact_recursive(n):
+    if n < 0:
+        return None
+    if n <= 1:
+        return 1
+    return n * fact_recursive(n - 1)
+
+num = int(input("Enter integer: "))
+print("Factorial:", fact_recursive(num))`,
+    syntaxReason:
+      "Base case `if n <= 1: return 1` stops recursion; recursive step returns `n * fact_recursive(n - 1)`.",
+    logicReason:
+      "Always write the base case before the recursive call to prevent `RecursionError`.",
+  },
+  {
+    qNumber: "Q18",
+    title: "Recursive Sum of Digits",
+    question:
+      "Write a recursive function to calculate the sum of the digits of a given positive integer.",
+    code: String.raw`def sum_of_digits(n):
+    if n == 0:
+        return 0
+    return (n % 10) + sum_of_digits(n // 10)
+
+num = int(input("Enter a positive integer: "))
+print("Sum of digits:", sum_of_digits(abs(num)))`,
+    syntaxReason:
+      "`n % 10` extracts the last digit; `n // 10` drops the last digit via integer division.",
+    logicReason:
+      "Each recursive frame reduces the digit count by 1 until `n == 0`.",
+  },
+  {
+    qNumber: "Q19",
+    title: "Modify Global Variable Inside Function",
+    question:
+      "Write a program where a function modifies a global variable using the global keyword.",
+    code: String.raw`counter = 0
+
+def increment():
+    global counter
+    counter += 1
+
+print("Before:", counter)
+increment()
+increment()
+print("After:", counter)`,
+    syntaxReason:
+      "`global counter` tells Python to bind `counter` to module scope instead of creating a local variable.",
+    logicReason:
+      "Without `global counter`, `counter += 1` raises `UnboundLocalError: cannot access local variable 'counter'`.",
+  },
+  {
+    qNumber: "Q20",
+    title: "Recursive Fibonacci Sequence",
+    question:
+      "Write a recursive function to generate the first n terms of the Fibonacci sequence.",
+    code: String.raw`def fib(k):
+    if k <= 1:
+        return k
+    return fib(k - 1) + fib(k - 2)
+
+n = int(input("Enter number of terms: "))
+series = [fib(i) for i in range(n)]
+print("Fibonacci sequence:", series)`,
+    syntaxReason:
+      "Base cases `k == 0 -> 0` and `k == 1 -> 1`; list comprehension collects the first `n` terms.",
+    logicReason:
+      "Directly expresses the mathematical recurrence $F(k) = F(k-1) + F(k-2)$.",
+  },
+];
+
+export const pythonUnit1FunctionsModule: LearningModule = {
+  id: "unit-1-functions-recursion",
+  title: "Unit 1C: Functions, Binary Search & Recursion (20 Q&A)",
+  description:
+    "All 20 questions from File 04 covering user-defined functions, main() modular design, list-processing helpers (zero_ending, count_now), descending Binary Search, global scope, and recursive Factorial, Digit Sum, and Fibonacci.",
+  status: "completed",
+  tags: [
+    "CURAJ MSc CS",
+    "6.0CSC03",
+    "Python Functions",
+    "Recursion",
+    "Binary Search",
+    "Global Keyword",
+  ],
+  detailedContent: buildPythonLabMarkdown(
+    `# 6.0CSC03: Advanced Python Programming — Unit 1C: Functions & Recursion
+
+> **Coverage**: Lab Sheet **04** (Q1–Q20) — **20 Complete Programs**  
+> Remember to always place the **base case first** in recursion and watch out for **descending Binary Search (Q14)**.`,
+    [
+      {
+        heading: "File 04 — Functions, Scope & Recursion (Q1–Q20)",
+        questions: functionQuestions,
+      },
+    ],
+  ),
+  practiceQuiz: [
+    {
+      id: "py-u1c-q1",
+      question:
+        "In Q14 (Binary Search on a DESCENDING list), if `arr[mid] < target`, how must `low` or `high` be updated?",
+      options: [
+        "`low = mid + 1`",
+        "`high = mid - 1`",
+        "`low = mid`",
+        "Return `-1` immediately",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "In a descending array, larger values appear to the LEFT of `mid`. So if `arr[mid] < target`, you discard the right half by setting `high = mid - 1`.",
+      difficulty: "medium",
+      type: "MCQ",
+      topicTag: "Descending Binary Search",
+    },
+    {
+      id: "py-u1c-q2",
+      question:
+        "What error occurs in Q19 if you execute `counter += 1` inside a function without `global counter`?",
+      options: ["NameError", "TypeError", "UnboundLocalError", "SyntaxError"],
+      correctAnswer: 2,
+      explanation:
+        "Assigning to `counter` inside the function makes Python treat `counter` as a local variable, so reading it before local assignment raises `UnboundLocalError`.",
+      difficulty: "medium",
+      type: "MCQ",
+      topicTag: "Global Scope",
+    },
+  ],
+};

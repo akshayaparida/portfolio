@@ -17,6 +17,7 @@ import { mlopsModules } from "@/data/mlops";
 import { openSourceModules } from "@/data/open-source";
 import { digitalFundamentalsModules } from "@/data/digital-fundamentals";
 import { reasoningModules } from "@/data/reasoning";
+import { pythonModules } from "@/data/curaj-msc-cs/python";
 import { learningModules } from "@/data/learningJourney";
 import { projects } from "@/data/projects";
 import { skillCategories } from "@/data/skills";
@@ -312,6 +313,16 @@ export function buildSearchIndex(): SearchIndexItem[] {
       "/digital-fundamentals",
       "Digital Fundamentals",
       "fa-solid fa-microchip",
+    ),
+  );
+
+  // 8b. CURAJ MSc CS: Advanced Python Programming (6.0CSC03)
+  index.push(
+    ...indexModuleCategory(
+      pythonModules,
+      "/curaj-msc-cs/python",
+      "CURAJ",
+      "fa-brands fa-python",
     ),
   );
 

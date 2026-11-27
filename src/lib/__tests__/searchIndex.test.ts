@@ -140,4 +140,16 @@ describe("searchIndex library", () => {
       ),
     ).toBe(true);
   });
+
+  it("indexes CURAJ Advanced Python lab modules for site search", () => {
+    const pyResults = searchItems("Tkinter");
+    expect(pyResults.length).toBeGreaterThan(0);
+    expect(
+      pyResults.some((r) =>
+        r.url.startsWith(
+          "/curaj-msc-cs/python/unit-5-6-gui-tkinter-data-analysis",
+        ),
+      ),
+    ).toBe(true);
+  });
 });
