@@ -1,10 +1,7 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
 import PageFooter from "@/components/PageFooter";
-import {
-  advancedAlgorithmsModules,
-  sidebarAdvancedAlgorithmsModules,
-} from "@/data/curaj-msc-cs/advanced-algorithms";
+import { sidebarAdvancedAlgorithmsModules } from "@/data/curaj-msc-cs/advanced-algorithms";
 import "@/styles/module-page.css";
 import type { Metadata } from "next";
 
