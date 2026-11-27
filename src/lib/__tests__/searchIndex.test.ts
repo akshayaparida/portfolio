@@ -130,4 +130,14 @@ describe("searchIndex library", () => {
       true,
     );
   });
+
+  it("indexes CURAJ CIA-2 Lab Practical module for site search", () => {
+    const labResults = searchItems("Miller-Rabin");
+    expect(labResults.length).toBeGreaterThan(0);
+    expect(
+      labResults.some(
+        (r) => r.url === "/curaj-msc-cs/advanced-algorithms/cia2-lab-practical",
+      ),
+    ).toBe(true);
+  });
 });

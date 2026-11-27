@@ -10,7 +10,6 @@
     "dev": "next dev --turbopack",
     "prebuild": "node scripts/update-git-metadata.js",
     "build": "next build --webpack",
-    "postbuild": "node scripts/generate-sitemap.js",
     "start": "next start",
     "lint": "eslint",
     "test": "jest",
