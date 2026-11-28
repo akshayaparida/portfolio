@@ -4,14 +4,20 @@ import { useState } from "react";
 import BlogPageHeader from "@/components/BlogPageHeader";
 import PageFooter from "@/components/PageFooter";
 
+interface PlaylistLink {
+  title: string;
+  url: string;
+}
+
 interface Subject {
   id: string;
   name: string;
   weightage: string;
   topics: string;
   description: string;
-  nptelTitle: string;
-  nptelUrl: string;
+  nptelTitle?: string;
+  nptelUrl?: string;
+  ytPlaylists?: PlaylistLink[];
 }
 
 export default function GateCsPage() {
@@ -28,6 +34,16 @@ export default function GateCsPage() {
         "Mathematical logic, recurrence relations, combinatorics, graph theory (trees, planarity), linear algebra (eigenvalues), and probability distributions.",
       nptelTitle: "NPTEL: Discrete Mathematics (IIT Ropar)",
       nptelUrl: "https://nptel.ac.in/courses/106106183",
+      ytPlaylists: [
+        {
+          title: "YouTube: Engineering Mathematics for GATE (Vishal Soni)",
+          url: "https://www.youtube.com/playlist?list=PLs5_Rtf2P2r7S1HCmxmyaUJR5vypmeYSF",
+        },
+        {
+          title: "YouTube: Discrete Mathematics for GATE (Amit Khurana)",
+          url: "https://www.youtube.com/playlist?list=PLC36xJgs4dxEYmhzVBW7nBdftFZ4xmiF1",
+        },
+      ],
     },
     {
       id: "digital-logic",
@@ -37,8 +53,14 @@ export default function GateCsPage() {
         "Boolean Algebra, Combinational & Sequential Circuits, Minimization, Number Representations & Computer Arithmetic.",
       description:
         "K-maps, multiplexers, decoders, flip-flops, counters, registers, state machines, and IEEE floating point representation.",
-      nptelTitle: "NPTEL: Digital Circuits (IIT Kharagpur)",
+      nptelTitle: "NPTEL: Switching Circuits & Logic Design (IIT Kharagpur)",
       nptelUrl: "https://nptel.ac.in/courses/106105185",
+      ytPlaylists: [
+        {
+          title: "YouTube: Digital Logic Complete Playlist (Gate Smashers)",
+          url: "https://www.youtube.com/playlist?list=PLxCzCOWd7aiGmXg4NoX6R31AsC5LeCPHe",
+        },
+      ],
     },
     {
       id: "coa",
@@ -48,8 +70,16 @@ export default function GateCsPage() {
         "Machine Instructions, Addressing Modes, ALU, Data Path & Control Unit, Pipelining, Memory Hierarchy & Cache.",
       description:
         "Pipeline speedup, hazards (data, control, structural), cache mapping (direct, set-associative), cache misses, and I/O interrupts.",
-      nptelTitle: "NPTEL: Computer Organization & Architecture (IIT Madras)",
-      nptelUrl: "https://nptel.ac.in/courses/106106092",
+      nptelTitle:
+        "NPTEL: Computer Architecture and Organization (IIT Kharagpur)",
+      nptelUrl: "https://nptel.ac.in/courses/106105163",
+      ytPlaylists: [
+        {
+          title:
+            "YouTube: Computer Organization & Architecture (Gate Smashers)",
+          url: "https://www.youtube.com/playlist?list=PLxCzCOWd7aiHMonh3G6QNKq53C6oNXGrX",
+        },
+      ],
     },
     {
       id: "dsa",
@@ -59,8 +89,18 @@ export default function GateCsPage() {
         "Arrays, Stacks, Queues, Linked Lists, Trees, BSTs, Binary Heaps, Graphs, Divide-and-Conquer, Dynamic Programming, Greedy.",
       description:
         "Asymptotic complexity (Big-O), tree traversals, AVL trees, Dijkstra's algorithm, Kruskal/Prim MST, Floyd-Warshall, and NP-completeness.",
-      nptelTitle: "NPTEL: Programming, Data Structures & Algorithms (CMI)",
-      nptelUrl: "https://nptel.ac.in/courses/106106145",
+      nptelTitle: "NPTEL: Data Structures and Algorithms (IIT Delhi)",
+      nptelUrl: "https://nptel.ac.in/courses/106102064",
+      ytPlaylists: [
+        {
+          title: "YouTube: Algorithms Complete Playlist (Abdul Bari)",
+          url: "https://www.youtube.com/playlist?list=PLDN4rrl48XKpZkf03iYFl-O29szjTrs_O",
+        },
+        {
+          title: "YouTube: Data Structures Complete Playlist (Gate Smashers)",
+          url: "https://www.youtube.com/playlist?list=PLxCzCOWd7aiEwaANNt3OqJPVIxwp2ebiT",
+        },
+      ],
     },
     {
       id: "toc",
@@ -72,6 +112,12 @@ export default function GateCsPage() {
         "DFA/NFA equivalence, regular expressions, pumping lemma, CFG parsing ambiguity, Turing Machines, Halting Problem, and Rice's Theorem.",
       nptelTitle: "NPTEL: Theory of Computation (IIT Kanpur)",
       nptelUrl: "https://nptel.ac.in/courses/106104148",
+      ytPlaylists: [
+        {
+          title: "YouTube: Theory of Computation (Gate Smashers)",
+          url: "https://www.youtube.com/playlist?list=PLxCzCOWd7aiFM9Lj5G9G_76adtyb4ef7i",
+        },
+      ],
     },
     {
       id: "compiler-design",
@@ -83,6 +129,12 @@ export default function GateCsPage() {
         "Lexer tokens, LL(1) FIRST and FOLLOW sets, LR(0)/SLR(1)/LALR(1) parsing, 3-address code, activation records, and DAG optimization.",
       nptelTitle: "NPTEL: Compiler Design (IIT Kharagpur)",
       nptelUrl: "https://nptel.ac.in/courses/106105190",
+      ytPlaylists: [
+        {
+          title: "YouTube: Compiler Design Complete Playlist (Gate Smashers)",
+          url: "https://www.youtube.com/playlist?list=PLxCzCOWd7aiEKtKSIHYusizkESC42diyc",
+        },
+      ],
     },
     {
       id: "os",
@@ -92,8 +144,14 @@ export default function GateCsPage() {
         "Processes, Threads, IPC, Synchronization, Deadlocks, CPU Scheduling, Memory Management, File Systems.",
       description:
         "Preemptive scheduling, Peterson's solution, semaphores, Banker's deadlock avoidance, page replacement algorithms (LRU, FIFO, Optimal), and disk scheduling.",
-      nptelTitle: "NPTEL: Operating Systems (IIT Bombay)",
+      nptelTitle: "NPTEL: Introduction to Operating Systems (IIT Madras)",
       nptelUrl: "https://nptel.ac.in/courses/106106144",
+      ytPlaylists: [
+        {
+          title: "YouTube: Operating Systems Complete Playlist (Gate Smashers)",
+          url: "https://www.youtube.com/playlist?list=PLxCzCOWd7aiGz9donHRrE9I3Mwn6XdP8p",
+        },
+      ],
     },
     {
       id: "databases",
@@ -105,6 +163,12 @@ export default function GateCsPage() {
         "Relational algebra queries, 3NF/BCNF normalization, B+ tree indexing order/height, serializability, 2-phase locking (2PL), and ACID properties.",
       nptelTitle: "NPTEL: Database Management System (IIT Kharagpur)",
       nptelUrl: "https://nptel.ac.in/courses/106105175",
+      ytPlaylists: [
+        {
+          title: "YouTube: DBMS Complete Playlist (Gate Smashers)",
+          url: "https://www.youtube.com/playlist?list=PLxCzCOWd7aiFAN6I8CuViBuCdJgiOkT2Y",
+        },
+      ],
     },
     {
       id: "networks",
@@ -117,6 +181,12 @@ export default function GateCsPage() {
       nptelTitle:
         "NPTEL: Computer Networks and Internet Protocol (IIT Kharagpur)",
       nptelUrl: "https://nptel.ac.in/courses/106105183",
+      ytPlaylists: [
+        {
+          title: "YouTube: Computer Networks Complete Playlist (Gate Smashers)",
+          url: "https://www.youtube.com/playlist?list=PLxCzCOWd7aiGFBD2-2joCpWOLUrDLvVV_",
+        },
+      ],
     },
     {
       id: "general-aptitude",
@@ -126,8 +196,16 @@ export default function GateCsPage() {
         "Verbal Ability, Quantitative Aptitude, Analytical Aptitude, Spatial Aptitude.",
       description:
         "Grammar, vocabulary, numerical estimation, data interpretation, logical reasoning, and spatial paper folding / pattern matching.",
-      nptelTitle: "NPTEL: Soft Skills and Aptitude Development (IIT Kanpur)",
-      nptelUrl: "https://nptel.ac.in/courses/109104031",
+      ytPlaylists: [
+        {
+          title: "YouTube: GATE General Aptitude Complete Playlist",
+          url: "https://www.youtube.com/playlist?list=PLmJ0TJrONG1zHZfHUZzNMdrSETnw4Pzh1",
+        },
+        {
+          title: "YouTube: GATE Aptitude Crash Course (Saurabh Thakur)",
+          url: "https://www.youtube.com/playlist?list=PLNEqvET0cb64br4B9Qa8omDAFPDP0cyQC",
+        },
+      ],
     },
   ];
 
@@ -162,11 +240,12 @@ export default function GateCsPage() {
             <h2>Complete GATE CS 2027 / 2026 Syllabus Breakdown</h2>
             <p>
               Comprehensive subject-wise weightage and core topic breakdown for
-              GATE CS 2027 / 2026. Each subject is linked directly to{" "}
+              GATE CS 2027 / 2026. Each subject links directly to{" "}
               <strong>
-                official NPTEL video lectures and course materials
-              </strong>{" "}
-              from top IIT professors.
+                verified NPTEL IIT courses and complete GATE CS YouTube
+                playlists
+              </strong>
+              .
             </p>
           </div>
         </section>
@@ -342,18 +421,33 @@ export default function GateCsPage() {
                 <p className="topics-text">{sub.topics}</p>
               </div>
 
-              {/* NPTEL Link Button */}
+              {/* NPTEL & YouTube Playlist Links */}
               <div className="card-action">
-                <a
-                  href={sub.nptelUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="nptel-btn"
-                >
-                  <i className="fa-solid fa-graduation-cap"></i>
-                  <span>Study {sub.nptelTitle}</span>
-                  <i className="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
+                {sub.nptelUrl && sub.nptelTitle && (
+                  <a
+                    href={sub.nptelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="nptel-btn"
+                  >
+                    <i className="fa-solid fa-graduation-cap"></i>
+                    <span>Study {sub.nptelTitle}</span>
+                    <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                  </a>
+                )}
+                {sub.ytPlaylists?.map((pl, pIdx) => (
+                  <a
+                    key={pIdx}
+                    href={pl.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="yt-btn"
+                  >
+                    <i className="fa-brands fa-youtube"></i>
+                    <span>{pl.title}</span>
+                    <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                  </a>
+                ))}
               </div>
             </div>
           ))}
@@ -805,14 +899,17 @@ export default function GateCsPage() {
 
         .card-action {
           margin-top: auto;
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
         }
 
-        .nptel-btn {
+        .nptel-btn,
+        .yt-btn {
           display: flex;
           align-items: center;
           justify-content: space-between;
           padding: 0.65rem 1rem;
-          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
           color: #ffffff;
           border-radius: 8px;
           text-decoration: none;
@@ -823,12 +920,22 @@ export default function GateCsPage() {
             transform 0.15s;
         }
 
-        .nptel-btn:hover {
+        .nptel-btn {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .yt-btn {
+          background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        }
+
+        .nptel-btn:hover,
+        .yt-btn:hover {
           filter: brightness(1.1);
           transform: translateY(-1px);
         }
 
-        .nptel-btn span {
+        .nptel-btn span,
+        .yt-btn span {
           flex: 1;
           margin-left: 0.6rem;
         }
