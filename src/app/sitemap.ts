@@ -10,6 +10,7 @@ import { networksModules } from "@/data/networks";
 import { awsModules } from "@/data/aws";
 import { mlopsModules } from "@/data/mlops";
 import { openSourceModules } from "@/data/open-source";
+import { gitLinuxCliModules } from "@/data/git-linux-cli";
 import { digitalFundamentalsModules } from "@/data/digital-fundamentals";
 import { reasoningModules } from "@/data/reasoning";
 import { aiModules } from "@/data/curaj-msc-cs/ai";
@@ -180,6 +181,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/git-linux-cli`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
   ];
 
   // Dynamic Module Pages for Mathematics
@@ -282,6 +289,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }),
   );
 
+  // Dynamic Module Pages for Git, GitHub & Linux CLI
+  const gitLinuxCliPages: MetadataRoute.Sitemap = (
+    gitLinuxCliModules || []
+  ).map((m) => ({
+    url: `${baseUrl}/git-linux-cli/${m.id}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }));
+
   // Dynamic Module Pages for Digital Fundamentals
   const digitalPages: MetadataRoute.Sitemap = (
     digitalFundamentalsModules || []
@@ -343,6 +360,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...awsPages,
     ...mlopsPages,
     ...openSourcePages,
+    ...gitLinuxCliPages,
     ...digitalPages,
     ...reasoningPages,
     ...curajAiPages,

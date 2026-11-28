@@ -15,6 +15,7 @@ import { networksModules } from "@/data/networks";
 import { awsModules } from "@/data/aws";
 import { mlopsModules } from "@/data/mlops";
 import { openSourceModules } from "@/data/open-source";
+import { gitLinuxCliModules } from "@/data/git-linux-cli";
 import { digitalFundamentalsModules } from "@/data/digital-fundamentals";
 import { reasoningModules } from "@/data/reasoning";
 import { pythonModules } from "@/data/curaj-msc-cs/python";
@@ -230,6 +231,16 @@ export function buildSearchIndex(): SearchIndexItem[] {
   // 2. Core CS: Operating Systems
   index.push(
     ...indexModuleCategory(osModules, "/os", "OS", "fa-solid fa-laptop"),
+  );
+
+  // Daily Dev Workflows: Git, GitHub & Linux CLI
+  index.push(
+    ...indexModuleCategory(
+      gitLinuxCliModules,
+      "/git-linux-cli",
+      "Git & Linux CLI",
+      "fa-solid fa-terminal",
+    ),
   );
 
   // 3. Core CS: Data Structures & Algorithms

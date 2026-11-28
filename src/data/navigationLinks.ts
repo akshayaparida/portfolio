@@ -42,6 +42,11 @@ export const navigationLinks: NavigationLink[] = [
     icon: "fa-solid fa-code-merge",
   },
   {
+    label: "Git, GitHub & Linux CLI",
+    href: "/git-linux-cli",
+    icon: "fa-solid fa-terminal",
+  },
+  {
     label: "Engineering Blogs",
     href: "/engineering-blogs",
     icon: "fa-solid fa-newspaper",

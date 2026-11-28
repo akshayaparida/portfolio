@@ -152,4 +152,14 @@ describe("searchIndex library", () => {
       ),
     ).toBe(true);
   });
+
+  it("indexes Git, GitHub & Linux CLI all-in-one module for site search", () => {
+    const cliResults = searchItems("reflog");
+    expect(cliResults.length).toBeGreaterThan(0);
+    expect(
+      cliResults.some((r) =>
+        r.url.startsWith("/git-linux-cli/all-in-one-daily-commands"),
+      ),
+    ).toBe(true);
+  });
 });
