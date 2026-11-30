@@ -22,6 +22,12 @@ export const curajCourses: Course[] = [
     nptelTitle:
       "NPTEL: An Introduction to Artificial Intelligence (IIT Madras)",
     nptelUrl: "https://nptel.ac.in/courses/106106126",
+    extraResources: [
+      {
+        label: "Complete AI Tutorial (Scaler Topics)",
+        url: "https://www.scaler.com/topics/artificial-intelligence-tutorial/introduction-to-artificial-intelligence/",
+      },
+    ],
     notesUrl: "/curaj-msc-cs/ai/unit-1-uninformed-search",
     notesTitle: "Unit 1: Uninformed Search Notes & Quiz",
     availableNotesUnits: [1],

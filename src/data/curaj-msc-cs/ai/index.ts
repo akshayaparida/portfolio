@@ -5,6 +5,7 @@ import { unit3AdversarialSearchModule } from "./03-unit-3-adversarial-search";
 import { unit4ConstraintSatisfactionModule } from "./04-unit-4-constraint-satisfaction";
 import { unit5AIPlanningModule } from "./05-unit-5-ai-planning";
 import { unit6ProbabilisticReasoningModule } from "./06-unit-6-probabilistic-reasoning";
+import { aiCodingPracticeModule } from "./07-ai-coding-practice";
 
 export const aiModules: LearningModule[] = [
   unit1UninformedSearchModule,
@@ -13,6 +14,7 @@ export const aiModules: LearningModule[] = [
   unit4ConstraintSatisfactionModule,
   unit5AIPlanningModule,
   unit6ProbabilisticReasoningModule,
+  aiCodingPracticeModule,
 ];
 
 export {
@@ -22,4 +24,5 @@ export {
   unit4ConstraintSatisfactionModule,
   unit5AIPlanningModule,
   unit6ProbabilisticReasoningModule,
+  aiCodingPracticeModule,
 };

@@ -69,6 +69,7 @@ export interface Course {
   units: string[];
   nptelTitle: string;
   nptelUrl: string;
+  extraResources?: { label: string; url: string }[];
   notesUrl?: string;
   notesTitle?: string;
   availableNotesUnits?: number[];

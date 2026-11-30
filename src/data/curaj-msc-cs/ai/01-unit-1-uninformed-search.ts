@@ -194,12 +194,20 @@ export const unit1UninformedSearchModule: LearningModule = {
       url: "https://github.com/aimacode/aima-python",
       type: "documentation",
     },
+    {
+      title:
+        "Scaler Topics: Complete Artificial Intelligence Tutorial (End-to-End AI Reference)",
+      url: "https://www.scaler.com/topics/artificial-intelligence-tutorial/introduction-to-artificial-intelligence/",
+      type: "tutorial",
+    },
   ],
   detailedContent: `# Unit 1: Introduction, Problem Solving & Uninformed Search
 
 > **CURAJ M.Sc. Computer Science — Course Code: 6.0CSC01 (Core 1, 4 Credits, 10 Hours)**  
 > **Official CURAJ Syllabus Sequence**: Introduction to AI $\\to$ Historical Development $\\to$ Turing Test $\\to$ Problem Solving, Search Algorithms $\\to$ State-space and Solution Space Search $\\to$ State space as graph-state v/s node $\\to$ Evaluating Search Strategies—Time, Space, Completeness, Optimality $\\to$ Uninformed search: breadth-first search, depth-first search, iterative deepening search, bidirectional search, uniform cost search.  
 > **Prescribed References**: Deepak Khemani (*A First Course in AI*), Elaine Rich & Kevin Knight (*Artificial Intelligence*, McGraw-Hill), Stuart Russell & Peter Norvig (*AIMA 4th Ed.*).  
+> **All-in-One Online Reference**: [Scaler Topics — Complete Artificial Intelligence Tutorial](https://www.scaler.com/topics/artificial-intelligence-tutorial/introduction-to-artificial-intelligence/) *(comprehensive end-to-end guide covering core AI topics)*  
+> **Python AI Coding Practice**: [CURAJ AI Syllabus Coding Practice (Units 1–6 in Python)](/curaj-msc-cs/ai/ai-coding-practice) *(27 core algorithms incl. AO\* & SEND+MORE=MONEY with theory, pseudocode & Python code)*  
 > **Exam Weightage**: Primary focus of **Continuous Internal Assessment 1 (CIA-1)** (~20 Marks), Semester Theory Exam, **UGC NET / JRF Paper II Computer Science**, and **GATE CS**.
 
 ---

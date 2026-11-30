@@ -269,7 +269,7 @@ export default function CurajMscCsPage() {
                   </Link>
                 </div>
 
-                {/* NPTEL Resource Link Button */}
+                {/* NPTEL & External Resource Link Buttons */}
                 <div className="curaj-card-action">
                   <a
                     href={c.nptelUrl}
@@ -281,6 +281,19 @@ export default function CurajMscCsPage() {
                     <span>Study on NPTEL</span>
                     <i className="fa-solid fa-arrow-up-right-from-square"></i>
                   </a>
+                  {c.extraResources?.map((res) => (
+                    <a
+                      key={res.url}
+                      href={res.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="curaj-extra-res-btn"
+                    >
+                      <i className="fa-solid fa-book-open"></i>
+                      <span>{res.label}</span>
+                      <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                  ))}
                 </div>
               </div>
             );
