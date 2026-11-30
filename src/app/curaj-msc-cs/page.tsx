@@ -220,7 +220,10 @@ export default function CurajMscCsPage() {
                     </span>
                     {availableAssessments.length > 0 ? (
                       <span className="curaj-asm-badge available">
-                        <i className="fa-solid fa-circle-check"></i> CIA-1
+                        <i className="fa-solid fa-circle-check"></i>{" "}
+                        {availableAssessments
+                          .map((a) => a.assessmentType)
+                          .join(" & ")}{" "}
                         Available
                       </span>
                     ) : (
@@ -241,7 +244,16 @@ export default function CurajMscCsPage() {
                       <>
                         <span className="btn-left">
                           <i className="fa-solid fa-file-circle-check"></i>
-                          <span>View CIA-1 Paper & Solutions</span>
+                          <span>
+                            View{" "}
+                            {availableAssessments
+                              .map((a) => a.assessmentType)
+                              .join(" & ")}{" "}
+                            {availableAssessments.length > 1
+                              ? "Papers"
+                              : "Paper"}{" "}
+                            & Solutions
+                          </span>
                         </span>
                         <i className="fa-solid fa-arrow-right"></i>
                       </>

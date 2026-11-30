@@ -27,6 +27,7 @@ function AssessmentsContent() {
     useState<string>("all");
   const [copiedQuestionId, setCopiedQuestionId] = useState<string | null>(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
+  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
 
   // Available courses for selected semester
@@ -180,7 +181,10 @@ function AssessmentsContent() {
                 {currentCourseAssessments.map((a) => (
                   <button
                     key={a.id}
-                    onClick={() => setSelectedAssessmentId(a.id)}
+                    onClick={() => {
+                      setSelectedAssessmentId(a.id);
+                      setActiveImageIndex(0);
+                    }}
                     className={`assessment-btn ${
                       activeAssessment?.id === a.id ? "active" : ""
                     }`}
@@ -295,14 +299,20 @@ function AssessmentsContent() {
                     </div>
                     <div className="scan-actions">
                       <button
-                        onClick={() => setIsLightboxOpen(true)}
+                        onClick={() => {
+                          setActiveImageIndex(0);
+                          setIsLightboxOpen(true);
+                        }}
                         className="btn-action btn-preview"
                       >
                         <i className="fa-solid fa-expand"></i> Fullscreen Zoom
                       </button>
                       <a
-                        href={activeAssessment.paperImages[0]}
-                        download={`CURAJ-${activeAssessment.courseSlug.toUpperCase()}-${activeAssessment.assessmentType}.jpg`}
+                        href={
+                          activeAssessment.paperImages[activeImageIndex] ||
+                          activeAssessment.paperImages[0]
+                        }
+                        download={`CURAJ-${activeAssessment.courseSlug.toUpperCase()}-${activeAssessment.assessmentType}-page${activeImageIndex + 1}.jpg`}
                         className="btn-action btn-download"
                       >
                         <i className="fa-solid fa-download"></i> Download Image
@@ -311,24 +321,46 @@ function AssessmentsContent() {
                   </div>
 
                   <div
-                    className="scan-preview-wrapper"
-                    onClick={() => setIsLightboxOpen(true)}
-                    title="Click to zoom in fullscreen"
+                    className={`scan-gallery-grid ${
+                      activeAssessment.paperImages.length > 1
+                        ? "multi-page"
+                        : "single-page"
+                    }`}
                   >
-                    <Image
-                      src={activeAssessment.paperImages[0]}
-                      alt={`CURAJ MSc CS ${activeAssessment.courseTitle} ${activeAssessment.assessmentType} Question Paper`}
-                      width={1200}
-                      height={900}
-                      className="scan-image"
-                      priority
-                    />
-                    <div className="scan-overlay">
-                      <span className="overlay-badge">
-                        <i className="fa-solid fa-magnifying-glass-plus"></i>{" "}
-                        Click to Open High-Res Fullscreen Viewer
-                      </span>
-                    </div>
+                    {activeAssessment.paperImages.map((imgSrc, imgIdx) => (
+                      <div
+                        key={imgSrc}
+                        className="scan-preview-wrapper"
+                        onClick={() => {
+                          setActiveImageIndex(imgIdx);
+                          setIsLightboxOpen(true);
+                        }}
+                        title={`Click to zoom Page ${imgIdx + 1} in fullscreen`}
+                      >
+                        {activeAssessment.paperImages.length > 1 && (
+                          <span className="scan-page-tag">
+                            Page {imgIdx + 1} of{" "}
+                            {activeAssessment.paperImages.length}
+                          </span>
+                        )}
+                        <Image
+                          src={imgSrc}
+                          alt={`CURAJ MSc CS ${activeAssessment.courseTitle} ${activeAssessment.assessmentType} Question Paper Page ${imgIdx + 1}`}
+                          width={1200}
+                          height={900}
+                          className="scan-image"
+                          priority={imgIdx === 0}
+                        />
+                        <div className="scan-overlay">
+                          <span className="overlay-badge">
+                            <i className="fa-solid fa-magnifying-glass-plus"></i>{" "}
+                            {activeAssessment.paperImages.length > 1
+                              ? `Zoom Page ${imgIdx + 1}`
+                              : "Click to Open High-Res Fullscreen Viewer"}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -695,9 +727,42 @@ function AssessmentsContent() {
             <div className="lightbox-toolbar">
               <div className="lightbox-title">
                 {activeAssessment.courseTitle} — {activeAssessment.title}{" "}
-                (Scanned Paper)
+                (Scanned Paper
+                {activeAssessment.paperImages.length > 1
+                  ? ` — Page ${activeImageIndex + 1} of ${activeAssessment.paperImages.length}`
+                  : ""}
+                )
               </div>
               <div className="lightbox-controls">
+                {activeAssessment.paperImages.length > 1 && (
+                  <>
+                    <button
+                      onClick={() =>
+                        setActiveImageIndex((idx) =>
+                          idx > 0
+                            ? idx - 1
+                            : activeAssessment.paperImages.length - 1,
+                        )
+                      }
+                      className="ctrl-btn"
+                      title="Previous Page"
+                    >
+                      <i className="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button
+                      onClick={() =>
+                        setActiveImageIndex(
+                          (idx) =>
+                            (idx + 1) % activeAssessment.paperImages.length,
+                        )
+                      }
+                      className="ctrl-btn"
+                      title="Next Page"
+                    >
+                      <i className="fa-solid fa-chevron-right"></i>
+                    </button>
+                  </>
+                )}
                 <button
                   onClick={handleZoomOut}
                   className="ctrl-btn"
@@ -742,8 +807,11 @@ function AssessmentsContent() {
                 }}
               >
                 <Image
-                  src={activeAssessment.paperImages[0]}
-                  alt="Full Paper Preview"
+                  src={
+                    activeAssessment.paperImages[activeImageIndex] ||
+                    activeAssessment.paperImages[0]
+                  }
+                  alt={`Full Paper Preview Page ${activeImageIndex + 1}`}
                   width={1400}
                   height={1050}
                   className="lightbox-img"
@@ -1194,6 +1262,34 @@ function AssessmentsContent() {
           background: var(--surface);
           border-color: var(--border);
           color: var(--text-primary);
+        }
+
+        .scan-gallery-grid {
+          display: grid;
+          gap: 1rem;
+          width: 100%;
+        }
+
+        .scan-gallery-grid.single-page {
+          grid-template-columns: 1fr;
+        }
+
+        .scan-gallery-grid.multi-page {
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .scan-page-tag {
+          position: absolute;
+          top: 10px;
+          left: 10px;
+          z-index: 2;
+          background: rgba(15, 23, 42, 0.85);
+          color: #f8fafc;
+          padding: 0.25rem 0.65rem;
+          border-radius: 999px;
+          font-size: 0.75rem;
+          font-weight: 700;
+          border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .scan-preview-wrapper {

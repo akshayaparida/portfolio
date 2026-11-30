@@ -502,6 +502,22 @@ export function buildSearchIndex(): SearchIndexItem[] {
       ],
     },
     {
+      title: "Advanced Python Programming CIA-2 Question Paper & Solutions",
+      desc: "Official CIA-2 question paper (Pages 1 & 2) for 6.0CSC03 with MCQs and full solutions: employee.txt File Handling, FileNotFoundError, SQLite college.db Student system, and statistics_module.py.",
+      url: "/curaj-msc-cs/assessments?course=6.0CSC03&id=sem1-python-cia2",
+      domain: "CURAJ",
+      icon: "fa-brands fa-python",
+      keywords: [
+        "Python CIA 2",
+        "pycia2",
+        "6.0CSC03 CIA 2",
+        "CIA 2 Solutions",
+        "employee.txt",
+        "college.db",
+        "statistics_module",
+      ],
+    },
+    {
       title:
         "Introduction to Artificial Intelligence CIA-1 Question Paper & Solutions",
       desc: "Official September 2026 CIA-1 paper for 6.0CSC01 with verified solutions: AI vs AI Techniques, 5-Gallon & 3-Gallon Water Jug State Space, and BFS vs DFS Courier Graph traversal.",

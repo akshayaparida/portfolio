@@ -378,7 +378,7 @@ Explicit area() call: 75.00 sq units`,
   },
 
   // ==========================================
-  // SEMESTER 1: Python CIA-2 (Upcoming Placeholder)
+  // SEMESTER 1: Python CIA-2 (November 2026)
   // ==========================================
   {
     id: "sem1-python-cia2",
@@ -388,13 +388,365 @@ Explicit area() call: 75.00 sq units`,
     semester: "Semester I",
     assessmentType: "CIA-2",
     title: "Continuous Internal Assessment 2 (CIA-2)",
-    status: "upcoming",
-    totalMarks: 20,
+    date: "November 2026",
     time: "01 Hrs.",
-    paperImages: [],
+    totalMarks: 20,
+    instructions: [
+      "All questions are compulsory.",
+      "Section A: 5 Multiple Choice Questions (1 Mark Each = 5 Marks).",
+      "Section B: 3 Practical Programming Questions (5 Marks Each = 15 Marks).",
+    ],
+    paperImages: ["/pypage2cia2.jpeg", "/pycia2.jpeg"],
+    status: "available",
     notes:
-      "Upcoming assessment for Advanced Python Programming covering File Handling, SQLite Database Integration, Exception Hierarchy, and NumPy/Pandas.",
-    questions: [],
+      "Department of Computer Science, School of Mathematics, Statistics & Computational Sciences, Central University of Rajasthan (CURAJ). Official CIA-II Question Paper (Pages 1 & 2) for 6.0CSC03 Advanced Python Programming covering ML classification vs data persistence, SQL UPDATE, memory-efficient file iteration, Tkinter button click event/callback binding, missing value handling, Employee File Handling (employee.txt + FileNotFoundError), SQLite college.db Student Record Management System, and user-defined statistics_module.py + main.py with math.sqrt.",
+    questions: [
+      {
+        id: "sem1-python-cia2-q1",
+        qNumber: "Q1",
+        marks: 1,
+        question: `Section A (MCQ — 1 Mark): A university wants to develop a Python application that predicts whether a student will pass or fail based on attendance and internal assessment marks. Which approach is most suitable?
+(a) File handling using text files
+(b) Database management using SQLite
+(c) Classification using a ML algorithm
+(d) Creating a graphical interface using Tkinter`,
+        solution: {
+          summary:
+            "Correct Answer: (c) Classification using a ML algorithm — predicting a binary label (Pass / Fail) from input features (attendance and internal assessment marks) is a supervised Machine Learning classification task.",
+          keyPoints: [
+            "Answer: (c) Classification using a ML algorithm",
+            "Target variable (Pass vs. Fail) is discrete/categorical, making classification (e.g., Logistic Regression, Decision Tree, or SVM in scikit-learn) the exact fit.",
+            "Option (a) text files and (b) SQLite only store/retrieve data rather than making predictive generalizations.",
+            "Option (d) Tkinter only builds desktop GUI forms and performs no predictive modeling on its own.",
+          ],
+          explanation: [
+            "Supervised Machine Learning maps labeled historical records (Attendance, Internal Marks -> Pass/Fail) to a predictive decision boundary for unseen students.",
+          ],
+        },
+      },
+      {
+        id: "sem1-python-cia2-q2",
+        qNumber: "Q2",
+        marks: 1,
+        question: `Section A (MCQ — 1 Mark): A college database contains student records. The administrator wants to increase the marks of a student having Roll_No 105 without changing other students' records. Which SQL query is most appropriate?
+(a) DELETE FROM Student WHERE Roll_No=105
+(b) UPDATE Student SET Marks=90 WHERE Roll_No=105
+(c) INSERT INTO Student VALUES (105, 'Amit', 90)
+(d) SELECT * FROM Student`,
+        solution: {
+          summary:
+            "Correct Answer: (b) UPDATE Student SET Marks=90 WHERE Roll_No=105 — UPDATE modifies existing column values, while WHERE targets only Roll_No 105.",
+          keyPoints: [
+            "Answer: (b) UPDATE Student SET Marks=90 WHERE Roll_No=105",
+            "DELETE removes the student record altogether instead of modifying marks.",
+            "INSERT attempts to add a brand-new row (failing with IntegrityError if Roll_No is PRIMARY KEY or duplicating data).",
+            "SELECT only reads rows without altering any stored data.",
+          ],
+          explanation: [
+            "In SQLite / SQL DML, targeted record modification always combines UPDATE <table> SET <col>=<val> with a selective WHERE condition (plus conn.commit() in Python).",
+          ],
+        },
+      },
+      {
+        id: "sem1-python-cia2-q3",
+        qNumber: "Q3",
+        marks: 1,
+        question: `Section A (MCQ — 1 Mark): An application reads a file line by line. The programmer wants to avoid loading the entire file into memory. Which approach is preferable?
+(a) Use readlines() for the entire file
+(b) Use a loop to iterate over the file object
+(c) Use write()
+(d) Open the file repeatedly for every character`,
+        solution: {
+          summary:
+            "Correct Answer: (b) Use a loop to iterate over the file object — iterating directly (`for line in f:`) streams one line at a time in O(1) memory.",
+          keyPoints: [
+            "Answer: (b) Use a loop to iterate over the file object",
+            "Python file objects implement the iterator protocol (`__next__`), yielding one buffered line per iteration without loading gigabyte-sized files into RAM.",
+            "Option (a) `f.readlines()` eagerly constructs a list containing ALL lines in memory at once.",
+            "Option (c) `write()` outputs data rather than reading, and option (d) repeatedly opening per character wastes huge I/O overhead.",
+          ],
+          explanation: [
+            "Idiomatic memory-safe Python pattern: `with open('data.txt', 'r') as f: for line in f: process(line)`.",
+          ],
+        },
+      },
+      {
+        id: "sem1-python-cia2-q4",
+        qNumber: "Q4",
+        marks: 1,
+        question: `Section A (MCQ — 1 Mark): A programmer is developing a Tkinter application and wants to associate a specific function with the click event of a Submit button. Which approach should be used?
+(a) Define a callback function
+(b) Bind an event to a function
+(c) Create an event loop
+(d) Define a widget layout`,
+        solution: {
+          summary:
+            'Correct Answer: (b) Bind an event to a function — associating a click event with a handler function (via `btn.bind("<Button-1>", handler)` or `Button(..., command=callback)`) is event binding; defining the callback function (a) creates the handler itself.',
+          keyPoints: [
+            "Answer: (b) Bind an event to a function (connects the click event to the function handler)",
+            'In Tkinter, `widget.bind("<Button-1>", func)` explicitly binds mouse-click events to a function, while `tk.Button(..., command=func)` attaches a callback reference to button invocation.',
+            "Option (a) defines the function but does not connect it to the button click unless bound/passed via `command=`.",
+            "Option (c) `root.mainloop()` starts the GUI loop, and option (d) `.pack()` / `.grid()` only arranges geometry.",
+          ],
+          explanation: [
+            "Event-driven GUIs link user actions (click events) to handler functions through event binding (`bind`) and button `command` callbacks.",
+          ],
+        },
+      },
+      {
+        id: "sem1-python-cia2-q5",
+        qNumber: "Q5",
+        marks: 1,
+        question: `Section A (MCQ — 1 Mark): A student performance dataset contains missing values in the marks column. Which approach is most appropriate before performing statistical analysis?
+(a) Remove all records from the dataset
+(b) Identify missing values and apply an appropriate treatment
+(c) Replace all missing values with zero
+(d) Convert numerical marks into categorical values`,
+        solution: {
+          summary:
+            "Correct Answer: (b) Identify missing values and apply an appropriate treatment — detect nulls (`df.isnull().sum()`) and treat thoughtfully (mean/median imputation or selective dropping) without corrupting statistics.",
+          keyPoints: [
+            "Answer: (b) Identify missing values and apply an appropriate treatment",
+            "Option (a) deletes valid rows needlessly and destroys sample size (if meant literally as all records, you have no data left).",
+            "Option (c) replacing missing marks with `0` artificially drags down the class mean and inflates variance/standard deviation.",
+            "Option (d) loses numerical precision required for statistical computations like mean and std.",
+          ],
+          explanation: [
+            "Standard EDA preprocessing inspects missing counts with `df['Marks'].isna().sum()` and fills with central tendency (`fillna(df['Marks'].median())`) or drops only invalid rows when justified.",
+          ],
+        },
+      },
+      {
+        id: "sem1-python-cia2-q6",
+        qNumber: "Q6",
+        marks: 5,
+        question: `Section B (Practical Programming — 5 Marks): Write a Python program to manage employee records using file handling. Perform the following operations:
+a) Accept Employee ID, Name and Salary of at least five employees and store the records in a file named employee.txt.
+b) Read the file and display all employee records.
+c) Handle the FileNotFoundError exception appropriately.
+d) Display the total number of employee records stored in the file.`,
+        solution: {
+          summary:
+            "Complete file-handling program using `with open('employee.txt', 'w')` to save 5+ employee records, followed by `try / except FileNotFoundError` to safely read, display, and count stored records line by line.",
+          keyPoints: [
+            "Part (a): Prompts for `n >= 5` employees (ID, Name, Salary) and writes each comma-separated line to `employee.txt` using `'w'` mode.",
+            "Part (b): Re-opens `employee.txt` in `'r'` mode inside a `try` block and iterates line-by-line to display records cleanly.",
+            "Part (c): Catches `FileNotFoundError` explicitly with an informative error message if `employee.txt` is missing.",
+            "Part (d): Filters blank lines and counts non-empty employee records (`len(records)`) for exact total count.",
+          ],
+          explanation: [
+            "1. Using `with open(...)` guarantees the file handle flushes and closes cleanly even if an error happens mid-way.",
+            "2. Enforcing `n = max(5, ...)` ensures at least 5 employee records are captured per exam requirement (a).",
+            "3. Wrapping the read phase in `try ... except FileNotFoundError:` fulfills exception-handling requirement (c) cleanly without hiding unrelated errors.",
+          ],
+          code: `# ==============================================================================
+# CURAJ 6.0CSC03 CIA-2 Q6: Employee Record Management Using File Handling
+# ==============================================================================
+
+FILENAME = "employee.txt"
+
+# (a) Accept Employee ID, Name, and Salary of at least 5 employees and store in file
+n = int(input("How many employees (minimum 5)? "))
+if n < 5:
+    print("Minimum 5 records required; setting count to 5.")
+    n = 5
+
+with open(FILENAME, "w", encoding="utf-8") as f:
+    for i in range(1, n + 1):
+        print(f"\\nEnter details for Employee {i}:")
+        emp_id = input("  Employee ID: ").strip()
+        name = input("  Name       : ").strip()
+        salary = float(input("  Salary     : "))
+        f.write(f"{emp_id},{name},{salary:.2f}\\n")
+
+print(f"\\nSaved {n} employee records to {FILENAME}.")
+
+# (b), (c), (d) Read file, handle FileNotFoundError, display records & total count
+try:
+    with open(FILENAME, "r", encoding="utf-8") as f:
+        records = [line.strip() for line in f if line.strip()]
+
+    print("\\n--- Stored Employee Records ---")
+    for rec in records:
+        eid, name, sal = rec.split(",")
+        print(f"ID: {eid} | Name: {name} | Salary: Rs.{sal}")
+
+    print(f"\\nTotal employee records stored: {len(records)}")
+
+except FileNotFoundError:
+    print(f"Error: File '{FILENAME}' was not found. Please check the file path.")`,
+          output: `Saved 5 employee records to employee.txt.
+
+--- Stored Employee Records ---
+ID: E101 | Name: Aarav | Salary: Rs.55000.00
+ID: E102 | Name: Diya | Salary: Rs.62000.00
+ID: E103 | Name: Kabir | Salary: Rs.48000.00
+ID: E104 | Name: Neha | Salary: Rs.71000.00
+ID: E105 | Name: Rohan | Salary: Rs.59000.00
+
+Total employee records stored: 5`,
+        },
+      },
+      {
+        id: "sem1-python-cia2-q7",
+        qNumber: "Q7",
+        marks: 5,
+        question: `Section B (Practical Programming — 5 Marks): Write a Python program using the built-in sqlite3 module to develop a simple Student Record Management System. Perform the following operations:
+a) Create a database named college.db and a table named Student with fields Roll_No, Name and Marks.
+b) Insert details of at least five students into the table.
+c) Retrieve and display all student records.
+d) Display the details of students who have obtained marks greater than 70.`,
+        solution: {
+          summary:
+            "Complete SQLite Student Record Management program creating `college.db`, defining `Student (Roll_No, Name, Marks)`, batch-inserting 5 student records via parameterized `?` placeholders, committing changes, and querying all records + `Marks > 70`.",
+          keyPoints: [
+            "Part (a): `sqlite3.connect('college.db')` + `CREATE TABLE IF NOT EXISTS Student (Roll_No INTEGER PRIMARY KEY, Name TEXT NOT NULL, Marks REAL)`.",
+            "Part (b): Uses `cur.executemany('INSERT OR IGNORE INTO Student VALUES (?, ?, ?)', students)` + `conn.commit()`.",
+            "Part (c): Executes `SELECT * FROM Student` and iterates `cur.fetchall()` to display every student row.",
+            "Part (d): Uses SQL filter `SELECT * FROM Student WHERE Marks > 70` to retrieve high scorers cleanly before calling `conn.close()`.",
+          ],
+          explanation: [
+            "1. Using `IF NOT EXISTS` and `INSERT OR IGNORE` makes the program safely re-runnable without primary-key collision errors.",
+            "2. Always call `conn.commit()` right after `executemany()` so inserted rows persist in `college.db`.",
+            "3. Letting SQLite evaluate `WHERE Marks > 70` directly in SQL is cleaner and faster than filtering all rows manually in Python.",
+          ],
+          code: `# ==============================================================================
+# CURAJ 6.0CSC03 CIA-2 Q7: SQLite Student Record Management System (college.db)
+# ==============================================================================
+import sqlite3
+
+# (a) Connect to college.db and create Student table (Roll_No, Name, Marks)
+conn = sqlite3.connect("college.db")
+cur = conn.cursor()
+
+cur.execute("""
+CREATE TABLE IF NOT EXISTS Student (
+    Roll_No INTEGER PRIMARY KEY,
+    Name TEXT NOT NULL,
+    Marks REAL
+)
+""")
+
+# (b) Insert details of at least five students using parameterized queries
+students = [
+    (101, "Aarav", 85.0),
+    (102, "Diya", 68.0),
+    (103, "Kabir", 92.0),
+    (104, "Neha", 74.0),
+    (105, "Rohan", 64.0),
+]
+cur.executemany(
+    "INSERT OR IGNORE INTO Student (Roll_No, Name, Marks) VALUES (?, ?, ?)",
+    students,
+)
+conn.commit()
+
+# (c) Retrieve and display all student records
+print("--- All Student Records ---")
+cur.execute("SELECT * FROM Student")
+for row in cur.fetchall():
+    print(f"Roll_No: {row[0]} | Name: {row[1]} | Marks: {row[2]}")
+
+# (d) Display details of students with Marks > 70
+print("\\n--- Students with Marks > 70 ---")
+cur.execute("SELECT * FROM Student WHERE Marks > 70")
+for row in cur.fetchall():
+    print(f"Roll_No: {row[0]} | Name: {row[1]} | Marks: {row[2]}")
+
+conn.close()`,
+          output: `--- All Student Records ---
+Roll_No: 101 | Name: Aarav | Marks: 85.0
+Roll_No: 102 | Name: Diya | Marks: 68.0
+Roll_No: 103 | Name: Kabir | Marks: 92.0
+Roll_No: 104 | Name: Neha | Marks: 74.0
+Roll_No: 105 | Name: Rohan | Marks: 64.0
+
+--- Students with Marks > 70 ---
+Roll_No: 101 | Name: Aarav | Marks: 85.0
+Roll_No: 103 | Name: Kabir | Marks: 92.0
+Roll_No: 104 | Name: Neha | Marks: 74.0`,
+        },
+      },
+      {
+        id: "sem1-python-cia2-q8",
+        qNumber: "Q8",
+        marks: 5,
+        question: `Section B (Practical Programming — 5 Marks): Create a user-defined module named statistics_module.py containing the following functions:
+• Calculate the sum of numbers.
+• Calculate the average of numbers.
+• Find the maximum and minimum values.
+
+Write another Python program named main.py to perform the following operations:
+a) Import the user-defined module.
+b) Accept a list of numbers from the user.
+c) Call the module functions and display the sum, average, maximum and minimum values.
+d) Use the built-in math module to calculate the square root of the sum.`,
+        solution: {
+          summary:
+            "Two-file modular Python solution placing reusable aggregation helpers inside `statistics_module.py`, imported cleanly by `main.py` alongside `import math` to compute `math.sqrt(total)`.",
+          keyPoints: [
+            "`statistics_module.py`: Defines `calc_sum(nums)`, `calc_average(nums)`, and `find_min_max(nums)` (plus separate `calc_max` / `calc_min` if called individually) with empty-list guards.",
+            "Part (a): `main.py` sits in the same directory as `statistics_module.py` and imports both `statistics_module` and `math`.",
+            "Part (b): Parses space-separated numeric inputs cleanly with `list(map(float, input(...).split()))`.",
+            "Parts (c) & (d): Displays sum, average, maximum, minimum, and computes `math.sqrt(total)` (guarding `total >= 0` to prevent `ValueError` on negative sums).",
+          ],
+          explanation: [
+            "1. Keep `statistics_module.py` and `main.py` in the exact same directory so Python's `sys.path` resolves `import statistics_module` cleanly.",
+            "2. Guarding `if not nums:` prevents `ZeroDivisionError` in `calc_average` and `ValueError` in `max()`/`min()`.",
+            "3. Guarding `total >= 0` before calling `math.sqrt(total)` prevents a domain error if user enters mostly negative numbers.",
+          ],
+          code: `# ==============================================================================
+# File 1: statistics_module.py
+# ==============================================================================
+def calc_sum(nums):
+    return sum(nums)
+
+def calc_average(nums):
+    if not nums:
+        return 0.0
+    return sum(nums) / len(nums)
+
+def find_max(nums):
+    return max(nums) if nums else None
+
+def find_min(nums):
+    return min(nums) if nums else None
+
+
+# ==============================================================================
+# File 2: main.py (place in the same directory as statistics_module.py)
+# ==============================================================================
+import math
+import statistics_module as sm
+
+nums = list(map(float, input("Enter numbers separated by space: ").split()))
+
+if not nums:
+    print("No numbers entered.")
+else:
+    total = sm.calc_sum(nums)
+    avg = sm.calc_average(nums)
+    maximum = sm.find_max(nums)
+    minimum = sm.find_min(nums)
+
+    print(f"Sum     : {total}")
+    print(f"Average : {avg:.2f}")
+    print(f"Maximum : {maximum}")
+    print(f"Minimum : {minimum}")
+
+    if total >= 0:
+        print(f"Sqrt(Sum): {math.sqrt(total):.4f}")
+    else:
+        print("Sqrt(Sum): Undefined for negative sum")`,
+          output: `Enter numbers separated by space: 10 20 30 40
+Sum     : 100.0
+Average : 25.00
+Maximum : 40.0
+Minimum : 10.0
+Sqrt(Sum): 10.0000`,
+        },
+      },
+    ],
   },
 
   // ==========================================
