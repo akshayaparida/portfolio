@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { sidebarPythonModules } from "@/data/curaj-msc-cs/python";
 import "@/styles/module-page.css";
@@ -50,7 +51,7 @@ export default function CurajPythonLayout({
 
       <div className="module-page-layout">
         <ModuleSidebar
-          modules={sidebarPythonModules}
+          modules={toSidebarModules(sidebarPythonModules)}
           basePath="/curaj-msc-cs/python"
         />
         <main className="module-content-area">{children}</main>

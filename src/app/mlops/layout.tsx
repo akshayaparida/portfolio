@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { mlopsModules } from "@/data/mlops";
 import "@/styles/module-page.css";
@@ -44,7 +45,10 @@ export default function MLOpsLayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={mlopsModules} basePath="/mlops" />
+        <ModuleSidebar
+          modules={toSidebarModules(mlopsModules)}
+          basePath="/mlops"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

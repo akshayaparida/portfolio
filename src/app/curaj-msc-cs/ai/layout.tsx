@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { aiModules } from "@/data/curaj-msc-cs/ai";
 import "@/styles/module-page.css";
@@ -50,7 +51,10 @@ export default function CurajAILayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={aiModules} basePath="/curaj-msc-cs/ai" />
+        <ModuleSidebar
+          modules={toSidebarModules(aiModules)}
+          basePath="/curaj-msc-cs/ai"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { cProgrammingModules } from "@/data/c-programming";
 import "@/styles/module-page.css";
@@ -49,7 +50,7 @@ export default function CProgrammingLayout({
 
       <div className="module-page-layout">
         <ModuleSidebar
-          modules={cProgrammingModules}
+          modules={toSidebarModules(cProgrammingModules)}
           basePath="/c-programming"
         />
         <main className="module-content-area">{children}</main>

@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { professionalCommunicationModules } from "@/data/curaj-msc-cs/professional-communication";
 import "@/styles/module-page.css";
@@ -49,7 +50,7 @@ export default function ProfessionalCommunicationModuleLayout({
 
       <div className="module-page-layout">
         <ModuleSidebar
-          modules={professionalCommunicationModules}
+          modules={toSidebarModules(professionalCommunicationModules)}
           basePath="/professional-communication"
         />
         <main className="module-content-area">{children}</main>

@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { reasoningModules } from "@/data/reasoning";
 import "@/styles/module-page.css";
@@ -45,7 +46,10 @@ export default function ReasoningLayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={reasoningModules} basePath="/reasoning" />
+        <ModuleSidebar
+          modules={toSidebarModules(reasoningModules)}
+          basePath="/reasoning"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

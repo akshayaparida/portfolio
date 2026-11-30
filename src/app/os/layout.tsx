@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { osModules } from "@/data/os";
 import "@/styles/module-page.css";
@@ -41,7 +42,7 @@ export default function OSLayout({ children }: { children: React.ReactNode }) {
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={osModules} basePath="/os" />
+        <ModuleSidebar modules={toSidebarModules(osModules)} basePath="/os" />
         <main className="module-content-area">{children}</main>
       </div>
 

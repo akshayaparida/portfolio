@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { algorithmsModules } from "@/data/algorithms";
 import ModuleViewer from "@/components/ModuleViewer";
+import { toModuleNavSummary } from "@/lib/moduleNav";
 import { createModuleMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -59,8 +60,8 @@ export default async function AlgorithmsModulePage({
       index={index}
       subjectName={SUBJECT_NAME}
       subjectSlug={SUBJECT_SLUG}
-      prevModule={prevModule}
-      nextModule={nextModule}
+      prevModule={toModuleNavSummary(prevModule)}
+      nextModule={toModuleNavSummary(nextModule)}
     />
   );
 }

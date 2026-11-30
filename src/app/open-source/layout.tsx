@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { openSourceModules } from "@/data/open-source";
 import "@/styles/module-page.css";
@@ -45,7 +46,10 @@ export default function OpenSourceLayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={openSourceModules} basePath="/open-source" />
+        <ModuleSidebar
+          modules={toSidebarModules(openSourceModules)}
+          basePath="/open-source"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { dbmsModules } from "@/data/dbms";
 import "@/styles/module-page.css";
@@ -45,7 +46,10 @@ export default function DBMSLayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={dbmsModules} basePath="/dbms" />
+        <ModuleSidebar
+          modules={toSidebarModules(dbmsModules)}
+          basePath="/dbms"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

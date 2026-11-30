@@ -2,13 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Eczar } from "next/font/google";
 import "./globals.css";
 import "@/styles/search.css";
-import "katex/dist/katex.min.css";
 import StructuredData from "@/components/StructuredData";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SearchProvider } from "@/components/SearchContext";
-import SearchModal from "@/components/SearchModal";
+import LazySearchModal from "@/components/LazySearchModal";
 
 const eczar = Eczar({
   subsets: ["latin"],
@@ -128,7 +127,7 @@ export default function RootLayout({
           <SearchProvider>
             <StructuredData />
             {children}
-            <SearchModal />
+            <LazySearchModal />
           </SearchProvider>
         </ThemeProvider>
         <Analytics />

@@ -121,7 +121,10 @@ export default function LearningJourneyPage() {
             </span>
           </Link>
 
-          <Link href="/open-source" className="journey-explore-card">
+          <Link
+            href="/open-source/ideation-and-architecture"
+            className="journey-explore-card"
+          >
             <div className="journey-explore-left">
               <div className="journey-explore-icon">
                 <i className="fa-solid fa-code-merge"></i>

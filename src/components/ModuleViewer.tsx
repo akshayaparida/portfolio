@@ -14,16 +14,18 @@ import PracticeQuiz from "@/components/PracticeQuiz";
 import TableOfContents, { slugify } from "@/components/TableOfContents";
 import AudioReader from "@/components/AudioReader";
 import { LearningModule } from "@/types/learning";
+import type { ModuleNavSummary } from "@/lib/moduleNav";
 import { createModuleJsonLd } from "@/lib/seo";
 import type { Root as MdastRoot, RootContent } from "mdast";
+import "katex/dist/katex.min.css";
 
 interface ModuleViewerProps {
   module: LearningModule;
   index: number;
   subjectName?: string;
   subjectSlug?: string;
-  prevModule?: LearningModule;
-  nextModule?: LearningModule;
+  prevModule?: ModuleNavSummary;
+  nextModule?: ModuleNavSummary;
   demoComponents?: Record<string, React.ComponentType>;
 }
 

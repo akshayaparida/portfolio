@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { digitalFundamentalsModules } from "@/data/digital-fundamentals";
 import "@/styles/module-page.css";
@@ -45,7 +46,7 @@ export default function DigitalFundamentalsLayout({
 
       <div className="module-page-layout">
         <ModuleSidebar
-          modules={digitalFundamentalsModules}
+          modules={toSidebarModules(digitalFundamentalsModules)}
           basePath="/digital-fundamentals"
         />
         <main className="module-content-area">{children}</main>

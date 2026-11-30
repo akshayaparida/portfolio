@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { osModules } from "@/data/os";
 import ModuleViewer from "@/components/ModuleViewer";
+import { toModuleNavSummary } from "@/lib/moduleNav";
 import { createModuleMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -57,8 +58,8 @@ export default async function OSModulePage({
       index={index}
       subjectName={SUBJECT_NAME}
       subjectSlug={SUBJECT_SLUG}
-      prevModule={prevModule}
-      nextModule={nextModule}
+      prevModule={toModuleNavSummary(prevModule)}
+      nextModule={toModuleNavSummary(nextModule)}
     />
   );
 }

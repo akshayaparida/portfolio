@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { gitLinuxCliModules } from "@/data/git-linux-cli";
 import "@/styles/module-page.css";
@@ -43,7 +44,10 @@ export default function GitLinuxCliLayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={gitLinuxCliModules} basePath="/git-linux-cli" />
+        <ModuleSidebar
+          modules={toSidebarModules(gitLinuxCliModules)}
+          basePath="/git-linux-cli"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

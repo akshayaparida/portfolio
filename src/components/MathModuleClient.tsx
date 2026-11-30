@@ -1,22 +1,30 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import ModuleViewer from "@/components/ModuleViewer";
-import VectorSpace2D from "@/components/math-visualizations/VectorSpace2D";
-import MatrixMultiplication from "@/components/math-visualizations/MatrixMultiplication";
-import PCAVisualization from "@/components/math-visualizations/PCAVisualization";
-import GradientDescentPlayground from "@/components/math-visualizations/GradientDescentPlayground";
-import ActivationFunctions from "@/components/math-visualizations/ActivationFunctions";
-import ScalarMultiplication from "@/components/math-visualizations/ScalarMultiplication";
 import { LearningModule } from "@/types/learning";
+import type { ModuleNavSummary } from "@/lib/moduleNav";
 
 const demoComponents: Record<string, React.ComponentType> = {
-  vectors: VectorSpace2D,
-  matrices: MatrixMultiplication,
-  pca: PCAVisualization,
-  "gradient-descent": GradientDescentPlayground,
-  activations: ActivationFunctions,
-  "scalar-mult": ScalarMultiplication,
+  vectors: dynamic(
+    () => import("@/components/math-visualizations/VectorSpace2D"),
+  ),
+  matrices: dynamic(
+    () => import("@/components/math-visualizations/MatrixMultiplication"),
+  ),
+  pca: dynamic(
+    () => import("@/components/math-visualizations/PCAVisualization"),
+  ),
+  "gradient-descent": dynamic(
+    () => import("@/components/math-visualizations/GradientDescentPlayground"),
+  ),
+  activations: dynamic(
+    () => import("@/components/math-visualizations/ActivationFunctions"),
+  ),
+  "scalar-mult": dynamic(
+    () => import("@/components/math-visualizations/ScalarMultiplication"),
+  ),
 };
 
 export default function MathModuleClient({
@@ -31,8 +39,8 @@ export default function MathModuleClient({
   index: number;
   subjectName?: string;
   subjectSlug?: string;
-  prevModule?: LearningModule;
-  nextModule?: LearningModule;
+  prevModule?: ModuleNavSummary;
+  nextModule?: ModuleNavSummary;
 }) {
   return (
     <ModuleViewer

@@ -38,12 +38,12 @@ export const navigationLinks: NavigationLink[] = [
   },
   {
     label: "Open Source",
-    href: "/open-source",
+    href: "/open-source/ideation-and-architecture",
     icon: "fa-solid fa-code-merge",
   },
   {
     label: "Git, GitHub & Linux CLI",
-    href: "/git-linux-cli",
+    href: "/git-linux-cli/all-in-one-daily-commands",
     icon: "fa-solid fa-terminal",
   },
   {
@@ -58,57 +58,57 @@ export const navigationLinks: NavigationLink[] = [
   },
   {
     label: "Mathematics",
-    href: "/mathematics",
+    href: "/mathematics/basic-math",
     icon: "fa-solid fa-calculator",
   },
   {
     label: "MLOps",
-    href: "/mlops",
+    href: "/mlops/data-exploration",
     icon: "fa-solid fa-gears",
   },
   {
     label: "AWS",
-    href: "/aws",
+    href: "/aws/cloud-foundations",
     icon: "fa-solid fa-cloud",
   },
   {
     label: "C Programming",
-    href: "/c-programming",
+    href: "/c-programming/01-types-operators-precedence",
     icon: "fa-solid fa-c",
   },
   {
     label: "Data Structures",
-    href: "/data-structures",
+    href: "/data-structures/00-definition-ds",
     icon: "fa-solid fa-diagram-project",
   },
   {
     label: "Algorithms",
-    href: "/algorithms",
+    href: "/algorithms/01-asymptotic-analysis",
     icon: "fa-solid fa-code-branch",
   },
   {
     label: "DBMS",
-    href: "/dbms",
+    href: "/dbms/database-fundamentals",
     icon: "fa-solid fa-database",
   },
   {
     label: "Networks",
-    href: "/networks",
+    href: "/networks/network-basics",
     icon: "fa-solid fa-network-wired",
   },
   {
     label: "OS",
-    href: "/os",
+    href: "/os/process-management",
     icon: "fa-solid fa-laptop",
   },
   {
     label: "Digital Fundamentals",
-    href: "/digital-fundamentals",
+    href: "/digital-fundamentals/number-systems",
     icon: "fa-solid fa-microchip",
   },
   {
     label: "Reasoning",
-    href: "/reasoning",
+    href: "/reasoning/number-series",
     icon: "fa-solid fa-brain",
   },
   {

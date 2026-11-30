@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { dataStructuresModules } from "@/data/data-structures";
 import "@/styles/module-page.css";
@@ -49,7 +50,7 @@ export default function DataStructuresLayout({
 
       <div className="module-page-layout">
         <ModuleSidebar
-          modules={dataStructuresModules}
+          modules={toSidebarModules(dataStructuresModules)}
           basePath="/data-structures"
         />
         <main className="module-content-area">{children}</main>

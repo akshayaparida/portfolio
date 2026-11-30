@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { professionalCommunicationModules } from "@/data/curaj-msc-cs/professional-communication";
 import ModuleViewer from "@/components/ModuleViewer";
+import { toModuleNavSummary } from "@/lib/moduleNav";
 import { createModuleMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -66,8 +67,8 @@ export default async function ProfessionalCommunicationModulePage({
       index={index}
       subjectName={SUBJECT_NAME}
       subjectSlug={SUBJECT_SLUG}
-      prevModule={prevModule}
-      nextModule={nextModule}
+      prevModule={toModuleNavSummary(prevModule)}
+      nextModule={toModuleNavSummary(nextModule)}
     />
   );
 }

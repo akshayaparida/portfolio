@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useSearch } from "./SearchContext";
+import { preloadSearchModal } from "./LazySearchModal";
 
 interface SearchTriggerProps {
   compact?: boolean;
@@ -27,6 +28,8 @@ export default function SearchTrigger({
     <button
       type="button"
       onClick={() => openSearch()}
+      onMouseEnter={preloadSearchModal}
+      onFocus={preloadSearchModal}
       className={`search-trigger-btn ${compact ? "search-trigger-compact" : ""} ${className}`}
       aria-label="Open search dialog"
       title="Search topics across portfolio (⌘K or Ctrl+K)"

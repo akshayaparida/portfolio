@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { algorithmsModules } from "@/data/algorithms";
 import "@/styles/module-page.css";
@@ -46,7 +47,10 @@ export default function AlgorithmsLayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={algorithmsModules} basePath="/algorithms" />
+        <ModuleSidebar
+          modules={toSidebarModules(algorithmsModules)}
+          basePath="/algorithms"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

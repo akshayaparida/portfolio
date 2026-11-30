@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { sidebarAdvancedAlgorithmsModules } from "@/data/curaj-msc-cs/advanced-algorithms";
 import "@/styles/module-page.css";
@@ -61,7 +62,7 @@ export default function CurajAdvancedAlgorithmsLayout({
 
       <div className="module-page-layout">
         <ModuleSidebar
-          modules={sidebarAdvancedAlgorithmsModules}
+          modules={toSidebarModules(sidebarAdvancedAlgorithmsModules)}
           basePath="/curaj-msc-cs/advanced-algorithms"
         />
         <main className="module-content-area">{children}</main>

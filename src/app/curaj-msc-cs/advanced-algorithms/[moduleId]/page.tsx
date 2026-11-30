@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { advancedAlgorithmsModules } from "@/data/curaj-msc-cs/advanced-algorithms";
 import ModuleViewer from "@/components/ModuleViewer";
+import { toModuleNavSummary } from "@/lib/moduleNav";
 import { createModuleMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -64,8 +65,8 @@ export default async function CurajAdvancedAlgorithmsModulePage({
       index={index}
       subjectName={SUBJECT_NAME}
       subjectSlug={SUBJECT_SLUG}
-      prevModule={prevModule}
-      nextModule={nextModule}
+      prevModule={toModuleNavSummary(prevModule)}
+      nextModule={toModuleNavSummary(nextModule)}
     />
   );
 }

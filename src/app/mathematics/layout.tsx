@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { mathematicsModules } from "@/data/mathematics";
 import "@/styles/module-page.css";
@@ -43,7 +44,10 @@ export default function MathematicsLayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={mathematicsModules} basePath="/mathematics" />
+        <ModuleSidebar
+          modules={toSidebarModules(mathematicsModules)}
+          basePath="/mathematics"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

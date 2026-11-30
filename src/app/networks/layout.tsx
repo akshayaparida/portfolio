@@ -1,5 +1,6 @@
 import BlogPageHeader from "@/components/BlogPageHeader";
 import ModuleSidebar from "@/components/ModuleSidebar";
+import { toSidebarModules } from "@/lib/moduleNav";
 import PageFooter from "@/components/PageFooter";
 import { networksModules } from "@/data/networks";
 import "@/styles/module-page.css";
@@ -45,7 +46,10 @@ export default function NetworksLayout({
       />
 
       <div className="module-page-layout">
-        <ModuleSidebar modules={networksModules} basePath="/networks" />
+        <ModuleSidebar
+          modules={toSidebarModules(networksModules)}
+          basePath="/networks"
+        />
         <main className="module-content-area">{children}</main>
       </div>
 

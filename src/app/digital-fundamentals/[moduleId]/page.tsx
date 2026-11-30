@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { digitalFundamentalsModules } from "@/data/digital-fundamentals";
 import ModuleViewer from "@/components/ModuleViewer";
+import { toModuleNavSummary } from "@/lib/moduleNav";
 import { createModuleMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -64,8 +65,8 @@ export default async function DigitalFundamentalsModulePage({
       index={index}
       subjectName={SUBJECT_NAME}
       subjectSlug={SUBJECT_SLUG}
-      prevModule={prevModule}
-      nextModule={nextModule}
+      prevModule={toModuleNavSummary(prevModule)}
+      nextModule={toModuleNavSummary(nextModule)}
     />
   );
 }

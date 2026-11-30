@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
-import { LearningModule } from "@/types/learning";
+import type { ModuleNavSummary } from "@/lib/moduleNav";
 
 interface ModuleSidebarProps {
-  modules: LearningModule[];
+  modules: ModuleNavSummary[];
   basePath: string;
 }
 
