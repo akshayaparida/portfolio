@@ -53,22 +53,4 @@ export const projects: Project[] = [
     ],
     image: "/bengaluru-infra.png",
   },
-  {
-    title: "GitHub Contribution Tracker",
-    date: "Feb 14, 2025",
-    description:
-      "This project allows you to track the open/closed issues and pull requests (PRs) for any GitHub user. Visualize your open source impact with clean, interactive charts.",
-    tech: ["Reactjs", "Nextjs", "TailwindCSS"],
-    links: [
-      {
-        label: "Live Demo",
-        url: "https://github-contribution-tracker.vercel.app",
-      },
-      {
-        label: "GitHub",
-        url: "https://github.com/akshayaparida/github-contribution-tracker",
-      },
-    ],
-    image: "/githubtracker.png",
-  },
 ];

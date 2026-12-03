@@ -24,6 +24,8 @@ describe("Projects", () => {
     // Check for some known project titles from the data
     expect(screen.getByText("better_AQI")).toBeInTheDocument();
     expect(screen.getByText("Bengaluru Infra AI Reporter")).toBeInTheDocument();
-    expect(screen.getByText("GitHub Contribution Tracker")).toBeInTheDocument();
+    expect(
+      screen.queryByText("GitHub Contribution Tracker"),
+    ).not.toBeInTheDocument();
   });
 });
