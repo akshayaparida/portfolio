@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default function OpenSourcePage() {
-  redirect("/open-source/ideation-and-architecture");
+  permanentRedirect("/open-source/ideation-and-architecture");
 }

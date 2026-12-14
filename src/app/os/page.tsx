@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default function OSPage() {
-  redirect("/os/process-management");
+  permanentRedirect("/os/process-management");
 }

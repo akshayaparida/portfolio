@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default function ReasoningPage() {
-  redirect("/reasoning/number-series");
+  permanentRedirect("/reasoning/number-series");
 }

@@ -1,11 +1,11 @@
 "use client";
 
-import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 export default function CanonicalUrl() {
   const pathname = usePathname();
-  const baseUrl = 'https://akshayaparida.github.io';
+  const baseUrl = "https://akshayaparida.vercel.app";
 
   useEffect(() => {
     // Remove any existing canonical link
@@ -16,8 +16,8 @@ export default function CanonicalUrl() {
 
     // Create new canonical link
     const canonicalUrl = `${baseUrl}${pathname}`;
-    const link = document.createElement('link');
-    link.rel = 'canonical';
+    const link = document.createElement("link");
+    link.rel = "canonical";
     link.href = canonicalUrl;
     document.head.appendChild(link);
 

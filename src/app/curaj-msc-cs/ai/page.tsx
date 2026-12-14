@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default function CurajAIPage() {
-  redirect("/curaj-msc-cs/ai/unit-1-uninformed-search");
+  permanentRedirect("/curaj-msc-cs/ai/unit-1-uninformed-search");
 }

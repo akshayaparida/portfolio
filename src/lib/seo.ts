@@ -3,6 +3,39 @@ import { LearningModule } from "@/types/learning";
 
 export const SITE_URL = "https://akshayaparida.vercel.app";
 
+/** Canonical landing targets for subject root URLs that redirect to their first module. */
+export const SUBJECT_LANDING_ROUTES: Record<string, string> = {
+  algorithms: "/algorithms/01-asymptotic-analysis",
+  aws: "/aws/cloud-foundations",
+  "c-programming": "/c-programming/01-types-operators-precedence",
+  "curaj-msc-cs/advanced-algorithms":
+    "/curaj-msc-cs/advanced-algorithms/unit-1-analysis-divide-conquer",
+  "curaj-msc-cs/ai": "/curaj-msc-cs/ai/unit-1-uninformed-search",
+  "curaj-msc-cs/python":
+    "/curaj-msc-cs/python/unit-1-decision-making-selection",
+  "data-structures": "/data-structures/00-definition-ds",
+  dbms: "/dbms/database-fundamentals",
+  "digital-fundamentals": "/digital-fundamentals/number-systems",
+  dsa: "/data-structures/00-definition-ds",
+  "git-linux-cli": "/git-linux-cli/all-in-one-daily-commands",
+  mathematics: "/mathematics/basic-math",
+  mlops: "/mlops/data-exploration",
+  networks: "/networks/network-basics",
+  "open-source": "/open-source/ideation-and-architecture",
+  os: "/os/process-management",
+  reasoning: "/reasoning/number-series",
+};
+
+/** Maps shared duplicate module paths to their single canonical home URL. */
+export const DUPLICATE_CANONICAL_ROUTES: Record<string, string> = {
+  "reasoning/number-systems": "/digital-fundamentals/number-systems",
+  "reasoning/logic-gates-boolean": "/digital-fundamentals/logic-gates-boolean",
+};
+
+export function getSubjectLandingPath(subjectSlug: string): string {
+  return SUBJECT_LANDING_ROUTES[subjectSlug] ?? `/${subjectSlug}`;
+}
+
 export interface ModuleMetaParams {
   module: LearningModule;
   subjectName: string;
@@ -17,7 +50,9 @@ export function createModuleMetadata({
   subjectName,
   subjectSlug,
 }: ModuleMetaParams): Metadata {
-  const url = `${SITE_URL}/${subjectSlug}/${module.id}`;
+  const routeKey = `${subjectSlug}/${module.id}`;
+  const canonicalPath = DUPLICATE_CANONICAL_ROUTES[routeKey] ?? `/${routeKey}`;
+  const url = `${SITE_URL}${canonicalPath}`;
 
   const keywords: string[] = [
     module.title,
@@ -49,8 +84,16 @@ export function createModuleMetadata({
     creator: "Akshaya Parida",
     publisher: "Akshaya Parida",
     alternates: {
-      canonical: `/${subjectSlug}/${module.id}`,
+      canonical: canonicalPath,
     },
+    ...(module.status === "not-started"
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
     openGraph: {
       title: `${module.title} | ${subjectName} | Akshaya Parida`,
       description,
@@ -86,7 +129,9 @@ export function createModuleJsonLd({
   subjectName,
   subjectSlug,
 }: ModuleMetaParams) {
-  const url = `${SITE_URL}/${subjectSlug}/${module.id}`;
+  const routeKey = `${subjectSlug}/${module.id}`;
+  const canonicalPath = DUPLICATE_CANONICAL_ROUTES[routeKey] ?? `/${routeKey}`;
+  const url = `${SITE_URL}${canonicalPath}`;
 
   const schemas: Record<string, unknown>[] = [
     // 1. TechArticle Schema
@@ -139,7 +184,7 @@ export function createModuleJsonLd({
           "@type": "ListItem",
           position: 2,
           name: subjectName,
-          item: `${SITE_URL}/${subjectSlug}`,
+          item: `${SITE_URL}${getSubjectLandingPath(subjectSlug)}`,
         },
         {
           "@type": "ListItem",

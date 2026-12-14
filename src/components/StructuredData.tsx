@@ -17,7 +17,7 @@ export default function StructuredData() {
       "https://x.com/akshaya_parida_",
       "https://huggingface.co/akshayaparida",
     ],
-    image: "https://akshayaparida.vercel.app/akparidadp.jpeg",
+    image: "https://akshayaparida.vercel.app/akshaya-photo.jpg",
     worksFor: {
       "@type": "Organization",
       name: "Self-Employed",
@@ -39,7 +39,7 @@ export default function StructuredData() {
     description:
       "AI Engineering Portfolio showcasing innovative solutions with Next.js, TypeScript, and AI technologies.",
     url: "https://akshayaparida.vercel.app",
-    logo: "https://akshayaparida.vercel.app/akparidadp.jpeg",
+    logo: "https://akshayaparida.vercel.app/akshaya-photo.jpg",
     sameAs: [
       "https://github.com/akshayaparida",
       "https://www.linkedin.com/in/akshaya-parida-7036a426a/",
@@ -60,11 +60,6 @@ export default function StructuredData() {
       "@type": "Person",
       name: "Akshaya Parida",
     },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://akshayaparida.vercel.app/search?q={search_term_string}",
-      "query-input": "required name=search_term_string",
-    },
   };
 
   // BreadcrumbList schema for navigation
@@ -77,12 +72,6 @@ export default function StructuredData() {
         position: 1,
         name: "Home",
         item: "https://akshayaparida.vercel.app/",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Blog",
-        item: "https://akshayaparida.vercel.app/blog",
       },
     ],
   };

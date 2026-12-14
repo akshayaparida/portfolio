@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default function CProgrammingPage() {
-  redirect("/c-programming/01-types-operators-precedence");
+  permanentRedirect("/c-programming/01-types-operators-precedence");
 }

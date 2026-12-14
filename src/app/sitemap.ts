@@ -16,355 +16,140 @@ import { reasoningModules } from "@/data/reasoning";
 import { aiModules } from "@/data/curaj-msc-cs/ai";
 import { advancedAlgorithmsModules } from "@/data/curaj-msc-cs/advanced-algorithms";
 import { pythonModules } from "@/data/curaj-msc-cs/python";
+import { professionalCommunicationModules } from "@/data/curaj-msc-cs/professional-communication";
+import { DUPLICATE_CANONICAL_ROUTES, SITE_URL } from "@/lib/seo";
+import { LearningModule } from "@/types/learning";
 
 export const dynamic = "force-static";
 
+/**
+ * Generates clean HTTP-200 sitemap entries, excluding `not-started` stub pages
+ * and duplicate module paths whose canonical points elsewhere.
+ */
+function buildModuleEntries(
+  modules: LearningModule[] | undefined,
+  subjectSlug: string,
+  priority: number,
+  lastModified: string,
+): MetadataRoute.Sitemap {
+  return (modules || [])
+    .filter(
+      (m) =>
+        m.status !== "not-started" &&
+        !(`${subjectSlug}/${m.id}` in DUPLICATE_CANONICAL_ROUTES),
+    )
+    .map((m) => ({
+      url: `${SITE_URL}/${subjectSlug}/${m.id}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority,
+    }));
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://akshayaparida.vercel.app";
   const now = new Date().toISOString();
 
-  // Core Static Pages
+  // Only non-redirecting standalone HTTP 200 static routes belong in the sitemap
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: `${baseUrl}/`,
+      url: `${SITE_URL}/`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/learning-journey`,
+      url: `${SITE_URL}/learning-journey`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/internships-and-jobs`,
+      url: `${SITE_URL}/internships-and-jobs`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/research`,
+      url: `${SITE_URL}/research`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/mathematics`,
+      url: `${SITE_URL}/gate-cs`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/gate-cs`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/ugc-net-jrf`,
+      url: `${SITE_URL}/ugc-net-jrf`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/curaj-msc-cs`,
+      url: `${SITE_URL}/curaj-msc-cs`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/curaj-msc-cs/assessments`,
+      url: `${SITE_URL}/curaj-msc-cs/assessments`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/curaj-msc-cs/ai`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.88,
-    },
-    {
-      url: `${baseUrl}/curaj-msc-cs/python`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.88,
-    },
-    {
-      url: `${baseUrl}/c-programming`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.88,
-    },
-    {
-      url: `${baseUrl}/data-structures`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.88,
-    },
-    {
-      url: `${baseUrl}/algorithms`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.88,
-    },
-    {
-      url: `${baseUrl}/dsa`,
+      url: `${SITE_URL}/ai-engineering`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/dbms`,
+      url: `${SITE_URL}/engineering-blogs`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/os`,
+      url: `${SITE_URL}/politics-and-geopolitics`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/networks`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/ai-engineering`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/engineering-blogs`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/politics-and-geopolitics`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/mlops`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/aws`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/digital-fundamentals`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/reasoning`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/professional-communication`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/git-linux-cli`,
+      url: `${SITE_URL}/professional-communication`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
   ];
 
-  // Dynamic Module Pages for Mathematics
-  const mathPages: MetadataRoute.Sitemap = (mathematicsModules || []).map(
-    (m) => ({
-      url: `${baseUrl}/mathematics/${m.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    }),
-  );
-
-  // Dynamic Module Pages for DBMS
-  const dbmsPages: MetadataRoute.Sitemap = (dbmsModules || []).map((m) => ({
-    url: `${baseUrl}/dbms/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  // Dynamic Module Pages for OS
-  const osPages: MetadataRoute.Sitemap = (osModules || []).map((m) => ({
-    url: `${baseUrl}/os/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  // Dynamic Module Pages for C Programming
-  const cProgrammingPages: MetadataRoute.Sitemap = (
-    cProgrammingModules || []
-  ).map((m) => ({
-    url: `${baseUrl}/c-programming/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  // Dynamic Module Pages for Data Structures
-  const dataStructuresPages: MetadataRoute.Sitemap = (
-    dataStructuresModules || []
-  ).map((m) => ({
-    url: `${baseUrl}/data-structures/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  // Dynamic Module Pages for Algorithms
-  const algorithmsPages: MetadataRoute.Sitemap = (algorithmsModules || []).map(
-    (m) => ({
-      url: `${baseUrl}/algorithms/${m.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    }),
-  );
-
-  // Dynamic Module Pages for DSA
-  const dsaPages: MetadataRoute.Sitemap = (dsaModules || []).map((m) => ({
-    url: `${baseUrl}/dsa/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  // Dynamic Module Pages for Networks
-  const networkPages: MetadataRoute.Sitemap = (networksModules || []).map(
-    (m) => ({
-      url: `${baseUrl}/networks/${m.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    }),
-  );
-
-  // Dynamic Module Pages for AWS
-  const awsPages: MetadataRoute.Sitemap = (awsModules || []).map((m) => ({
-    url: `${baseUrl}/aws/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  // Dynamic Module Pages for MLOps
-  const mlopsPages: MetadataRoute.Sitemap = (mlopsModules || []).map((m) => ({
-    url: `${baseUrl}/mlops/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  // Dynamic Module Pages for Open Source Engineering
-  const openSourcePages: MetadataRoute.Sitemap = (openSourceModules || []).map(
-    (m) => ({
-      url: `${baseUrl}/open-source/${m.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.85,
-    }),
-  );
-
-  // Dynamic Module Pages for Git, GitHub & Linux CLI
-  const gitLinuxCliPages: MetadataRoute.Sitemap = (
-    gitLinuxCliModules || []
-  ).map((m) => ({
-    url: `${baseUrl}/git-linux-cli/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.85,
-  }));
-
-  // Dynamic Module Pages for Digital Fundamentals
-  const digitalPages: MetadataRoute.Sitemap = (
-    digitalFundamentalsModules || []
-  ).map((m) => ({
-    url: `${baseUrl}/digital-fundamentals/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
-
-  // Dynamic Module Pages for Reasoning
-  const reasoningPages: MetadataRoute.Sitemap = (reasoningModules || []).map(
-    (m) => ({
-      url: `${baseUrl}/reasoning/${m.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    }),
-  );
-
-  // Dynamic Module Pages for CURAJ AI
-  const curajAiPages: MetadataRoute.Sitemap = (aiModules || []).map((m) => ({
-    url: `${baseUrl}/curaj-msc-cs/ai/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.85,
-  }));
-
-  // Dynamic Module Pages for CURAJ Advanced Algorithms
-  const curajAdvancedAlgorithmsPages: MetadataRoute.Sitemap = (
-    advancedAlgorithmsModules || []
-  ).map((m) => ({
-    url: `${baseUrl}/curaj-msc-cs/advanced-algorithms/${m.id}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.85,
-  }));
-
-  // Dynamic Module Pages for CURAJ Advanced Python Programming
-  const curajPythonPages: MetadataRoute.Sitemap = (pythonModules || []).map(
-    (m) => ({
-      url: `${baseUrl}/curaj-msc-cs/python/${m.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.85,
-    }),
-  );
+  const moduleGroups: [LearningModule[] | undefined, string, number][] = [
+    [mathematicsModules, "mathematics", 0.8],
+    [dbmsModules, "dbms", 0.8],
+    [osModules, "os", 0.8],
+    [cProgrammingModules, "c-programming", 0.8],
+    [dataStructuresModules, "data-structures", 0.8],
+    [algorithmsModules, "algorithms", 0.8],
+    [dsaModules, "dsa", 0.8],
+    [networksModules, "networks", 0.8],
+    [awsModules, "aws", 0.8],
+    [mlopsModules, "mlops", 0.8],
+    [openSourceModules, "open-source", 0.85],
+    [gitLinuxCliModules, "git-linux-cli", 0.85],
+    [digitalFundamentalsModules, "digital-fundamentals", 0.8],
+    [reasoningModules, "reasoning", 0.8],
+    [aiModules, "curaj-msc-cs/ai", 0.85],
+    [advancedAlgorithmsModules, "curaj-msc-cs/advanced-algorithms", 0.85],
+    [pythonModules, "curaj-msc-cs/python", 0.85],
+    [professionalCommunicationModules, "professional-communication", 0.8],
+  ];
 
   return [
     ...staticPages,
-    ...mathPages,
-    ...dbmsPages,
-    ...osPages,
-    ...cProgrammingPages,
-    ...dataStructuresPages,
-    ...algorithmsPages,
-    ...dsaPages,
-    ...networkPages,
-    ...awsPages,
-    ...mlopsPages,
-    ...openSourcePages,
-    ...gitLinuxCliPages,
-    ...digitalPages,
-    ...reasoningPages,
-    ...curajAiPages,
-    ...curajAdvancedAlgorithmsPages,
-    ...curajPythonPages,
+    ...moduleGroups.flatMap(([mods, slug, priority]) =>
+      buildModuleEntries(mods, slug, priority, now),
+    ),
   ];
 }

@@ -15,7 +15,7 @@ import TableOfContents, { slugify } from "@/components/TableOfContents";
 import AudioReader from "@/components/AudioReader";
 import { LearningModule } from "@/types/learning";
 import type { ModuleNavSummary } from "@/lib/moduleNav";
-import { createModuleJsonLd } from "@/lib/seo";
+import { createModuleJsonLd, getSubjectLandingPath } from "@/lib/seo";
 import type { Root as MdastRoot, RootContent } from "mdast";
 import "katex/dist/katex.min.css";
 
@@ -553,7 +553,10 @@ export default function ModuleViewer({
               <span className="breadcrumb-sep" aria-hidden="true">
                 /
               </span>
-              <Link href={`/${subjectSlug}`} className="breadcrumb-link">
+              <Link
+                href={getSubjectLandingPath(subjectSlug)}
+                className="breadcrumb-link"
+              >
                 {subjectName}
               </Link>
               <span className="breadcrumb-sep" aria-hidden="true">

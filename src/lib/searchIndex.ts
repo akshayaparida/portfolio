@@ -592,7 +592,7 @@ export function buildSearchIndex(): SearchIndexItem[] {
     {
       title: "CURAJ MSc CS — Artificial Intelligence (6.0CSC01) Notes",
       desc: "Comprehensive syllabus-aligned study notes and quizzes for Introduction to Artificial Intelligence at CURAJ: Uninformed Search, BFS, DFS, IDS, UCS, and CIA-1 exam prep.",
-      url: "/curaj-msc-cs/ai",
+      url: "/curaj-msc-cs/ai/unit-1-uninformed-search",
       domain: "CURAJ",
       icon: "fa-solid fa-brain",
       keywords: [

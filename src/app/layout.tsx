@@ -95,7 +95,6 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "zuI8RIRSltBbPN6GylhQSxA4mTxjT05V-BQUnwYzIPQ",
-    yandex: "yandex-verification-code",
   },
 };
 

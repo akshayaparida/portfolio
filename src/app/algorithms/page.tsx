@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default function AlgorithmsPage() {
-  redirect("/algorithms/01-asymptotic-analysis");
+  permanentRedirect("/algorithms/01-asymptotic-analysis");
 }

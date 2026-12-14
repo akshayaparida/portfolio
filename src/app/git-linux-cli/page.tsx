@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default function GitLinuxCliPage() {
-  redirect("/git-linux-cli/all-in-one-daily-commands");
+  permanentRedirect("/git-linux-cli/all-in-one-daily-commands");
 }
