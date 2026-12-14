@@ -34,6 +34,7 @@ export default function ModuleSidebar({
             <Link
               key={module.id}
               href={href}
+              prefetch={false}
               className={`nav-item ${isActive ? "active" : ""}`}
               aria-current={isActive ? "page" : undefined}
             >

@@ -12,7 +12,12 @@ export default function Sidebar() {
         <h4 className="sidebar-title">Explore more stuff</h4>
         <nav className="sidebar-links">
           {navigationLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="sidebar-link">
+            <Link
+              key={link.href}
+              href={link.href}
+              prefetch={false}
+              className="sidebar-link"
+            >
               {link.label}
             </Link>
           ))}

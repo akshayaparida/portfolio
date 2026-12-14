@@ -10,7 +10,12 @@ export default function NavigationSidebar({ links }: NavigationSidebarProps) {
     <aside className="explore-sidebar">
       <span className="explore-title">Explore</span>
       {links.map((link) => (
-        <Link key={link.href} href={link.href} className="explore-link">
+        <Link
+          key={link.href}
+          href={link.href}
+          prefetch={false}
+          className="explore-link"
+        >
           <i className="fa-solid fa-arrow-right explore-arrow"></i>
           <span>{link.label}</span>
         </Link>
