@@ -5,7 +5,7 @@ export const SITE_URL = "https://akshayaparida.vercel.app";
 
 /** Canonical landing targets for subject root URLs that redirect to their first module. */
 export const SUBJECT_LANDING_ROUTES: Record<string, string> = {
-  algorithms: "/algorithms/01-asymptotic-analysis",
+  algorithms: "/algorithms/00-algorithm-introduction",
   aws: "/aws/cloud-foundations",
   "c-programming": "/c-programming/01-types-operators-precedence",
   "curaj-msc-cs/advanced-algorithms":

@@ -83,7 +83,7 @@ export const navigationLinks: NavigationLink[] = [
   },
   {
     label: "Algorithms",
-    href: "/algorithms/01-asymptotic-analysis",
+    href: "/algorithms/00-algorithm-introduction",
     icon: "fa-solid fa-code-branch",
   },
   {

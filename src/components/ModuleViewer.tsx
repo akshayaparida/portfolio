@@ -321,7 +321,7 @@ const Heading5 = ({
 function cleanAlertChildren(node: React.ReactNode): React.ReactNode {
   if (typeof node === "string") {
     return node.replace(
-      /^\s*(\[!?(?:TIP|NOTE|WARNING|CAUTION|IMPORTANT|QUESTION|LOGIC|EXAM SHORTCUT|EXAM TIP|LAB QUESTION|SYNTAX & LOGIC)\]?:?)\s*/i,
+      /^\s*(\[!?(?:TIP|NOTE|WARNING|CAUTION|IMPORTANT|QUESTION|LOGIC|ANSWER|SOLUTION|EXAM SHORTCUT|EXAM TIP|LAB QUESTION|SYNTAX & LOGIC)\]?:?)\s*/i,
       "",
     );
   }
@@ -354,6 +354,39 @@ function cleanAlertChildren(node: React.ReactNode): React.ReactNode {
   return node;
 }
 
+const CollapsibleAnswerCallout = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <div className="callout-box callout-answer">
+      <button
+        type="button"
+        className="callout-answer-toggle"
+        aria-expanded={revealed}
+        onClick={() => setRevealed((prev) => !prev)}
+      >
+        <span className="callout-answer-toggle-label">
+          <i
+            className={`fa-solid ${revealed ? "fa-eye-slash" : "fa-eye"} callout-icon-glyph`}
+          ></i>
+          <span>
+            {revealed ? "Hide Answer & Reasoning" : "Show Answer & Reasoning"}
+          </span>
+        </span>
+        <i
+          className={`fa-solid ${revealed ? "fa-chevron-up" : "fa-chevron-down"}`}
+          aria-hidden="true"
+        ></i>
+      </button>
+      {revealed && <div className="callout-content-body">{children}</div>}
+    </div>
+  );
+};
+
 // Custom Blockquote Renderer for Rich Alert Callouts
 const Blockquote = ({
   children,
@@ -361,6 +394,15 @@ const Blockquote = ({
 }: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => {
   const text = getNodeText(children);
   const trimmed = text.trim();
+
+  if (/^(\[!ANSWER\]|\[!SOLUTION\]|ANSWER:|SOLUTION:)/i.test(trimmed)) {
+    return (
+      <CollapsibleAnswerCallout>
+        {cleanAlertChildren(children)}
+      </CollapsibleAnswerCallout>
+    );
+  }
+
   let type = "default";
   let icon = "fa-quote-left";
   let label = "Note";

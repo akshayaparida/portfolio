@@ -4,7 +4,7 @@ export const asymptoticAnalysisModule: LearningModule = {
   id: "01-asymptotic-analysis",
   title: "1. Asymptotic Notation",
   description:
-    "Easy-to-understand Big-O, Big-Ω, Big-Θ, small-o/ω theory, growth-rate hierarchy, algorithm pseudocode, C & Python implementations, and real GATE CS & UGC NET PYQs",
+    "Complete theory of Big-O, Big-Ω, Big-Θ, small-o/ω, formal proofs, all asymptotic properties (reflexivity, symmetry, transitivity, transpose symmetry, pitfalls), growth-rate comparison methods, pseudocode, C & Python implementations, and real GATE CS & UGC NET PYQs",
   status: "completed",
   tags: [
     "Algorithms",
@@ -17,79 +17,184 @@ export const asymptoticAnalysisModule: LearningModule = {
   detailedContent: `# Asymptotic Notation
 
 > **GATE CS & UGC NET Paper II — Topic 1 (practicepaper.in Aligned)**
-> Covers $O$, $\\Omega$, $\\Theta$, $o$, $\\omega$, algebraic properties, function growth comparisons, loop step counting, algorithm pseudocode, **C & Python** code, and verified **GATE CS** & **UGC NET** PYQs.
+> Thorough theory covering formal definitions ($O, \\Omega, \\Theta, o, \\omega$), finding $(c, n_0)$ witnesses, **all algebraic & relational properties**, **non-comparable/exponentiation traps**, growth-rate comparison methods, algorithm pseudocode, **C & Python** code, and real **GATE CS** & **UGC NET** PYQs (with hidden answers so you can test yourself first).
 
 ---
 
-## 1. Why Asymptotic Notation?
+## 1. Why Asymptotic Analysis?
 
-When comparing two algorithms, measuring wall-clock seconds with a stopwatch fails because runtime depends on CPU speed, compiler optimizations, background load, and programming language.
+Suppose Algorithm A runs in $1000n$ steps and Algorithm B runs in $2n^2$ steps:
+- At $n = 10$: A takes $10{,}000$ steps, B takes $200$ steps (B looks faster).
+- At $n = 10{,}000$: A takes $10^7$ steps, B takes $2 \\times 10^8$ steps (A wins easily).
 
-**Asymptotic analysis** ignores machine-specific constants and asks a single clean question:
-> *"As input size $n$ becomes very large ($n \\to \\infty$), how fast does the number of operations $f(n)$ grow?"*
+**Asymptotic analysis** studies the **limiting behavior** of a function $f(n)$ as $n \\to \\infty$, dropping low-order terms and leading machine constants so we compare the **true scaling rate** independently of CPU speed or programming language.
+
+| Complexity Class | $n = 10$ | $n = 10^3$ | $n = 10^6$ | Scaling Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| $O(1)$ | $1$ | $1$ | $1$ | Instant regardless of $n$ |
+| $O(\\log_2 n)$ | $3$ | $10$ | $20$ | Doubling $n$ adds $+1$ step |
+| $O(\\sqrt{n})$ | $3$ | $31$ | $10^3$ | Sublinear growth |
+| $O(n)$ | $10$ | $10^3$ | $10^6$ | Doubling $n$ doubles time |
+| $O(n \\log_2 n)$ | $33$ | $10^4$ | $2 \\times 10^7$ | Optimal comparison sorting |
+| $O(n^2)$ | $100$ | $10^6$ | $10^{12}$ | Doubling $n$ multiplies time by $4$ |
+| $O(2^n)$ | $1024$ | $2^{1000}$ | Intractable | Exponential blowup |
 
 ---
 
-## 2. Core Notations: Big-$O$, Big-$\\Omega$, and Big-$\\Theta$
+## 2. Formal Definitions of the 5 Asymptotic Notations
 
-Think of the three main notations as comparing two functions $f(n)$ and $g(n)$ (for all $n \\ge n_0$ with positive constants $c, c_1, c_2 > 0$):
+Throughout this section, let $f(n)$ and $g(n)$ be asymptotically non-negative functions ($f(n), g(n) \\ge 0$ for large $n$).
 
-| Notation | Role | Intuitive Comparison | Formal Definition ($\\forall n \\ge n_0$) |
+### 2.1 Big-$O$ Notation (Asymptotic Upper Bound: "$\\le$")
+
+$$f(n) = O(g(n)) \\iff \\exists\\, c > 0,\\; n_0 > 0 \\text{ such that } 0 \\le f(n) \\le c \\cdot g(n) \\quad \\forall\\, n \\ge n_0$$
+
+- **Intuition:** Beyond some threshold $n_0$, $f(n)$ **never rises above** a constant multiple $c \\cdot g(n)$. It acts as an upper ceiling.
+- **Visual Curve:**
+\`\`\`text
+Cost
+ ^        c * g(n)  (Upper ceiling)
+ |       /--------/
+ |      /   f(n) /
+ |  ---/--------/   <-- for all n >= n0, f(n) <= c * g(n)
+ +----/----+---------> n
+          n0
+\`\`\`
+- **Worked Proof:** Show $f(n) = 3n^2 + 5n + 2 = O(n^2)$.
+  For $n \\ge 1$, we have $5n \\le 5n^2$ and $2 \\le 2n^2$. Adding these gives:
+  $$3n^2 + 5n + 2 \\le 3n^2 + 5n^2 + 2n^2 = 10n^2 \\quad \\forall\\, n \\ge 1$$
+  Choosing witness constants **$c = 10$** and **$n_0 = 1$** satisfies the definition!
+  *(Note: $3n^2 + 5n + 2 = O(n^3)$ and $O(2^n)$ are **also** true, because Big-$O$ only requires an upper bound—not a tight one!)*
+
+---
+
+### 2.2 Big-$\\Omega$ Notation (Asymptotic Lower Bound: "$\\ge$")
+
+$$f(n) = \\Omega(g(n)) \\iff \\exists\\, c > 0,\\; n_0 > 0 \\text{ such that } 0 \\le c \\cdot g(n) \\le f(n) \\quad \\forall\\, n \\ge n_0$$
+
+- **Intuition:** Beyond $n_0$, $f(n)$ **never drops below** $c \\cdot g(n)$. It acts as a lower floor.
+- **Worked Proof:** Show $f(n) = 3n^2 + 5n + 2 = \\Omega(n^2)$.
+  Since $5n + 2 > 0$ for all $n \\ge 1$, we have $3n^2 + 5n + 2 \\ge 3n^2$ for all $n \\ge 1$.
+  Choosing **$c = 3, n_0 = 1$** proves $f(n) = \\Omega(n^2)$. *(Similarly, $f(n) = \\Omega(n)$ and $\\Omega(1)$ are also true.)*
+
+---
+
+### 2.3 Big-$\\Theta$ Notation (Asymptotically Tight Bound: "$=$")
+
+$$f(n) = \\Theta(g(n)) \\iff \\exists\\, c_1, c_2 > 0,\\; n_0 > 0 \\text{ such that } 0 \\le c_1 g(n) \\le f(n) \\le c_2 g(n) \\quad \\forall\\, n \\ge n_0$$
+
+- **Fundamental Equivalence Theorem:**
+  $$f(n) = \\Theta(g(n)) \\iff f(n) = O(g(n)) \\text{ AND } f(n) = \\Omega(g(n))$$
+- **Worked Proof:** From the proofs above, $3n^2 \\le 3n^2 + 5n + 2 \\le 10n^2$ for all $n \\ge 1$. With $c_1 = 3, c_2 = 10, n_0 = 1$, we get $3n^2 + 5n + 2 = \\Theta(n^2)$.
+
+---
+
+### 2.4 Little-$o$ and Little-$\\omega$ (Strict Bounds: "$<$" and "$>$")
+
+Unlike Big-$O$ and Big-$\\Omega$ (which allow equality of growth rate), little-$o$ and little-$\\omega$ require the inequality to hold for **every** positive constant $c > 0$:
+
+| Notation | Formal Quantifier Definition | Limit Definition (when limit exists) | Analogy |
 | :--- | :--- | :--- | :--- |
-| **$f(n) = O(g(n))$** | **Upper Bound** (Ceiling) | $f(n) \\le g(n)$ | $0 \\le f(n) \\le c \\cdot g(n)$ |
-| **$f(n) = \\Omega(g(n))$** | **Lower Bound** (Floor) | $f(n) \\ge g(n)$ | $0 \\le c \\cdot g(n) \\le f(n)$ |
-| **$f(n) = \\Theta(g(n))$** | **Tight Bound** (Exact Rate) | $f(n) = g(n)$ | $0 \\le c_1 g(n) \\le f(n) \\le c_2 g(n)$ |
+| **$f(n) = o(g(n))$** | $\\forall\\, c > 0,\\; \\exists\\, n_0 > 0 : 0 \\le f(n) < c \\cdot g(n)\\; \\forall n \\ge n_0$ | $\\lim_{n \\to \\infty} \\frac{f(n)}{g(n)} = 0$ | $f < g$ (strictly slower) |
+| **$f(n) = \\omega(g(n))$** | $\\forall\\, c > 0,\\; \\exists\\, n_0 > 0 : 0 \\le c \\cdot g(n) < f(n)\\; \\forall n \\ge n_0$ | $\\lim_{n \\to \\infty} \\frac{f(n)}{g(n)} = \\infty$ | $f > g$ (strictly faster) |
 
-### Key Exam Insights
-- **Big-$O$ is NOT an exact bound:** $5n = O(n)$ is true, and $5n = O(n^2)$ is **also** true (just looser). Use $\\Theta$ when upper and lower bounds match.
-- **Worst-case vs. Average-case:** For every input of size $n$, the average-case running time $A(n)$ can never exceed the worst-case running time $W(n)$, so $A(n) \\le W(n)$ always holds.
+- **Critical Contrast:**
+  - $2n^2 = O(n^2)$ is **TRUE** (choose $c = 2$), because $O$ allows same-order functions.
+  - $2n^2 = o(n^2)$ is **FALSE**, because $\\lim_{n\\to\\infty} \\frac{2n^2}{n^2} = 2 \\neq 0$.
+  - $2n = o(n^2)$ is **TRUE**, because $\\lim_{n\\to\\infty} \\frac{2n}{n^2} = 0$.
 
 ---
 
-### Immediate Real PYQs — Bounds & Cases
+### 2.5 Crucial Distinction: Cases ($B, A, W$) vs. Bounds ($O, \\Omega, \\Theta$)
 
-#### GATE CSE 2012
+> [!WARNING]
+> **Common Misconception:** Students often think *"Big-$O$ = Worst Case, Big-$\\Omega$ = Best Case"*. **That is wrong!**
+> - **Worst-case $W(n)$, Average-case $A(n)$, and Best-case $B(n)$** are *functions* describing input scenarios.
+> - **$O, \\Omega, \\Theta$** are *mathematical bounds* you can apply to **any** function! For instance, Insertion Sort's **worst-case** is $\\Theta(n^2)$, and its **best-case** is $\\Theta(n)$ — both use $\\Theta$!
+> - What *always* holds for every algorithm is the inequality: $B(n) \\le A(n) \\le W(n)$.
+
+---
+
+### Immediate Real PYQs — Definitions & Bounds
+
+#### PYQ 1 — GATE CSE 2012
 > Let $W(n)$ and $A(n)$ denote respectively, the worst-case and average-case running time of an algorithm executed on an input of size $n$. Which of the following is **ALWAYS TRUE**?
 > - (A) $A(n) = \\Omega(W(n))$
 > - (B) $A(n) = \\Theta(W(n))$
 > - (C) $A(n) = O(W(n))$
 > - (D) $A(n) = o(W(n))$
->
-> **Answer:** **(C) $A(n) = O(W(n))$**  
-> **Explanation:** Average time is always $\\le$ worst-case time ($A(n) \\le 1 \\cdot W(n)$), which satisfies Big-$O$. Option (D) fails because for algorithms like Merge Sort, $A(n) = \\Theta(W(n))$, so $A(n)$ is not strictly smaller ($o$) than $W(n)$.
 
-#### UGC NET CS (Nov 2020, Paper II)
+> [!ANSWER]
+> **Answer:** **(C) $A(n) = O(W(n))$**
+>
+> **Reason:** For any input size $n$, the average running time across inputs can never exceed the maximum (worst-case) running time: $0 \\le A(n) \\le 1 \\cdot W(n)$. By definition ($c = 1, n_0 = 1$), $A(n) = O(W(n))$ always holds. Option (D) fails because many algorithms (e.g., Merge Sort) have $A(n) = \\Theta(W(n))$, violating strict $o(W(n))$.
+
+#### PYQ 2 — UGC NET CS (Nov 2020, Paper II)
 > The running time of an algorithm is $O(g(n))$ if and only if:
 > - (A) its worst-case running time is $O(g(n))$ and its best-case running time is $\\Omega(g(n))$
 > - (B) its worst-case running time is $\\Omega(g(n))$ and its best-case running time is $O(g(n))$
 > - (C) $O(g(n)) = \\Omega(g(n))$
 > - (D) $O(g(n)) \\cap \\omega(g(n))$ is a non-empty set
+
+> [!ANSWER]
+> **Official Answer:** **(A)**
 >
-> **Official Answer:** **(A)**  
-> **Note:** UGC NET Nov 2020 marked **(A)** as the official key (connecting worst-case with upper bound $O$ and best-case with lower bound $\\Omega$; in strict CLRS terminology, this exact two-sided condition defines $\\Theta(g(n))$).
+> **Reason:** UGC NET Nov 2020's official key marks **(A)** (pairing worst-case with upper bound $O(g(n))$ and best-case with lower bound $\\Omega(g(n))$). Note that strictly in CLRS, having worst-case $O(g(n))$ and best-case $\\Omega(g(n))$ defines $\\Theta(g(n))$.
 
 ---
 
-## 3. Strict Bounds ($o$, $\\omega$) & Algebraic Shortcuts
+## 3. Complete Properties of Asymptotic Notations
 
-When an upper or lower bound is **strict** (the functions do not grow at the same rate), we use little-$o$ and little-$\\omega$:
+### 3.1 Relational Properties Matrix (GATE & NET Favorite)
 
-| Notation | Limit Definition | Meaning | Analogy |
-| :--- | :--- | :--- | :--- |
-| **$f(n) = o(g(n))$** | $\\lim_{n \\to \\infty} \\frac{f(n)}{g(n)} = 0$ | $f$ grows **strictly slower** than $g$ | $f < g$ |
-| **$f(n) = \\omega(g(n))$** | $\\lim_{n \\to \\infty} \\frac{f(n)}{g(n)} = \\infty$ | $f$ grows **strictly faster** than $g$ | $f > g$ |
+| Property | $O$ | $\\Omega$ | $\\Theta$ | $o$ | $\\omega$ | Explanation |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Reflexive** ($f \\sim f$) | **Yes** | **Yes** | **Yes** | **No** | **No** | $\\lim f/f = 1 \\notin \\{0, \\infty\\}$ |
+| **Symmetric** ($f \\sim g \\iff g \\sim f$) | **No** | **No** | **Yes** | **No** | **No** | Only $\\Theta$ is an equivalence relation |
+| **Transitive** ($f \\sim g, g \\sim h \\implies f \\sim h$) | **Yes** | **Yes** | **Yes** | **Yes** | **Yes** | Multiply constants $c_1 \\cdot c_2$ |
+| **Transpose Symmetry** | $f=O(g) \\iff g=\\Omega(f)$ | $g=\\Omega(f) \\iff f=O(g)$ | Self | $f=o(g) \\iff g=\\omega(f)$ | $g=\\omega(f) \\iff f=o(g)$ | Flipping sides flips bound |
 
-### 4 Golden Algebraic Shortcuts
-1. **Drop lower-order terms & constants:** $(n + k)^m = \\Theta(n^m)$ for any constants $k, m$.
-2. **Adding to an exponent scales by a constant:** $2^{n+1} = 2 \\cdot 2^n = \\Theta(2^n)$.
-3. **Multiplying inside an exponent changes the base:** $2^{2n} = 4^n \\neq O(2^n)$ because $\\frac{4^n}{2^n} = 2^n \\to \\infty$.
-4. **Transitivity:** If $f(n) = O(g(n))$ and $g(n) = O(h(n))$, then $f(n) = O(h(n))$ (also holds for $\\Omega, \\Theta, o, \\omega$).
+#### Quick Proof of Transitivity (Big-$O$)
+If $f(n) \\le c_1 g(n)$ for $n \\ge n_1$ and $g(n) \\le c_2 h(n)$ for $n \\ge n_2$, then for all $n \\ge \\max(n_1, n_2)$:
+$$f(n) \\le c_1 (c_2 h(n)) = (c_1 c_2) h(n) \\implies f(n) = O(h(n))$$
 
 ---
 
-### Immediate Real PYQs — Algebraic Properties
+### 3.2 Arithmetic & Algebraic Rules
 
-#### GATE CSE 2003
+1. **Constant Multiplier Rule:** If $k > 0$ is constant, $k \\cdot f(n) = \\Theta(f(n))$.
+2. **Sum Rule (Max Dominates):** If $f_1(n) = O(g_1(n))$ and $f_2(n) = O(g_2(n))$, then:
+   $$f_1(n) + f_2(n) = O(\\max(g_1(n), g_2(n))) = O(g_1(n) + g_2(n))$$
+3. **Product Rule:** If $f_1(n) = O(g_1(n))$ and $f_2(n) = O(g_2(n))$, then:
+   $$f_1(n) \\cdot f_2(n) = O(g_1(n) \\cdot g_2(n))$$
+4. **Polynomial Shift Rule:** For constants $k$ and $m$, $(n + k)^m = \\Theta(n^m)$ because $\\lim_{n\\to\\infty} \\left(1 + \\frac{k}{n}\\right)^m = 1$.
+5. **Exponent Shift vs. Exponent Scaling:**
+   - $2^{n + k} = 2^k \\cdot 2^n = \\Theta(2^n)$ (adding a constant inside exponent just multiplies by a constant!).
+   - $2^{2n} = (2^2)^n = 4^n \\neq O(2^n)$ (multiplying $n$ inside exponent changes the exponential base!).
+
+---
+
+### 3.3 Three Classic Traps Where Properties FAIL
+
+> [!IMPORTANT]
+> **Trap 1 — Exponentiation Does NOT Preserve Big-$O$:**
+> Even though $f(n) = 2n = O(n) = O(g(n))$, exponentiating gives:
+> $$2^{f(n)} = 2^{2n} = 4^n \\quad \\text{vs.} \\quad 2^{g(n)} = 2^n$$
+> Since $\\frac{4^n}{2^n} = 2^n \\to \\infty$, **$2^{f(n)} \\neq O(2^{g(n)})$**!
+
+> [!IMPORTANT]
+> **Trap 2 — Logarithm Caveat:**
+> $f(n) = O(g(n)) \\implies \\log f(n) = O(\\log g(n))$ holds **ONLY if** $g(n) \\ge 2$ (or $\\log g(n) \\ge 1$) and $f(n) \\ge 1$ for large $n$. Counterexample if $g(n) = 1$: $2 = O(1)$, but $\\log(2) > 0$ cannot be $\\le c \\cdot \\log(1) = 0$!
+
+> [!IMPORTANT]
+> **Trap 3 — Trichotomy Fails (Incomparable Functions):**
+> For real numbers, either $a \\le b$ or $a \\ge b$. For functions, **neither** $f = O(g)$ **nor** $f = \\Omega(g)$ need hold if a function **oscillates**! Example: $f(n) = n$ vs $g(n) = n^{1 + \\sin n}$ (which swings between $n^0 = 1$ and $n^2$).
+
+---
+
+### Immediate Real PYQs — Properties & Traps
+
+#### PYQ 3 — GATE CSE 2003
 > Consider the following three claims:
 > - **I.** $(n + k)^m = \\Theta(n^m)$, where $k$ and $m$ are constants
 > - **II.** $2^{n+1} = O(2^n)$
@@ -100,50 +205,108 @@ When an upper or lower bound is **strict** (the functions do not grow at the sam
 > - (B) I and III
 > - (C) II and III
 > - (D) I, II and III
->
-> **Answer:** **(A) I and II**  
-> **Explanation:**
-> - **I is True:** $\\lim_{n\\to\\infty} \\frac{(n+k)^m}{n^m} = \\lim_{n\\to\\infty}(1 + k/n)^m = 1 \\implies \\Theta(n^m)$.
-> - **II is True:** $2^{n+1} = 2 \\cdot 2^n = O(2^n)$.
-> - **III is False:** $2^{2n+1} = 2 \\cdot 4^n$, and $4^n / 2^n = 2^n \\to \\infty$, so it cannot be bounded above by $c \\cdot 2^n$.
 
-#### UGC NET CS (Paper II)
+> [!ANSWER]
+> **Answer:** **(A) I and II**
+>
+> **Reason:**
+> - **I is True:** $\\lim_{n\\to\\infty} \\frac{(n+k)^m}{n^m} = \\lim_{n\\to\\infty}(1 + k/n)^m = 1 \\implies \\Theta(n^m)$.
+> - **II is True:** $2^{n+1} = 2 \\cdot 2^n \\le 2 \\cdot 2^n \\implies O(2^n)$.
+> - **III is False:** $2^{2n+1} = 2 \\cdot 4^n$, and $\\frac{2 \\cdot 4^n}{2^n} = 2 \\cdot 2^n \\to \\infty$, so $2^{2n+1} \\neq O(2^n)$.
+
+#### PYQ 4 — UGC NET CS (Paper II)
 > If $f(n) = \\Theta(g(n))$ and $g(n) = O(h(n))$, then which of the following is true?
 > - (A) $f(n) = O(h(n))$
 > - (B) $f(n) = \\Theta(h(n))$
 > - (C) $h(n) = O(f(n))$
 > - (D) $h(n) = \\Theta(f(n))$
+
+> [!ANSWER]
+> **Answer:** **(A) $f(n) = O(h(n))$**
 >
-> **Answer:** **(A) $f(n) = O(h(n))$**  
-> **Explanation:** $f(n) = \\Theta(g(n)) \\implies f(n) = O(g(n))$. Combined with $g(n) = O(h(n))$, transitivity gives $f(n) = O(h(n))$. We cannot claim $\\Theta(h(n))$ because $g(n)$ could be strictly smaller than $h(n)$.
+> **Reason:** $f(n) = \\Theta(g(n))$ implies $f(n) = O(g(n))$. Combining $f(n) = O(g(n))$ and $g(n) = O(h(n))$ by **transitivity of Big-$O$** yields $f(n) = O(h(n))$. We cannot deduce $\\Theta(h(n))$ because $g(n)$ could grow strictly slower than $h(n)$ (e.g., $f(n)=g(n)=n$, $h(n)=n^2$).
+
+#### PYQ 5 — GATE CSE 2015 (Set 3)
+> Let $f(n) = n$ and $g(n) = n(1 + \\sin n)$, where $n$ is a positive integer. Which of the following statements is/are correct?
+> - **I.** $f(n) = O(g(n))$
+> - **II.** $f(n) = \\Omega(g(n))$
+> - (A) Only I
+> - (B) Only II
+> - (C) Both I and II
+> - (D) Neither I nor II
+
+> [!ANSWER]
+> **Official GATE Key:** **(D) Neither I nor II**
+>
+> **Reason & Nuance:**
+> - **Statement I is False:** Because $n$ is a positive integer and $\\pi$ is irrational, $1 + \\sin n$ gets **arbitrarily close to $0$** infinitely often. Thus $\\frac{f(n)}{g(n)} = \\frac{1}{1 + \\sin n}$ becomes arbitrarily large (unbounded), so no constant $c > 0$ can satisfy $1 \\le c(1 + \\sin n)$ for all $n \\ge n_0$.
+> - **Note on Statement II:** Official GATE 2015 key marked **Neither I nor II (D)**; however, strictly by definition, $0 \\le \\frac{1}{2} \\cdot n(1 + \\sin n) \\le n$ holds for all $n \\ge 1$ because $1 + \\sin n \\le 2$, so mathematically $f(n) = \\Omega(g(n))$ holds with $c = 1/2$ (a well-known disputed key on GATE Overflow).
 
 ---
 
-## 4. Growth-Rate Ladder & Comparison Tricks
+## 4. Growth-Rate Ladder & 4 Comparison Methods
 
-Memorize this order from **slowest** to **fastest**:
-$$\\frac{1}{n} \\;\\prec\\; 1 \\;\\prec\\; \\log \\log n \\;\\prec\\; \\log n \\;\\prec\\; (\\log n)^k \\;\\prec\\; \\sqrt{n} \\;\\prec\\; n \\;\\prec\\; n\\log n \\;\\prec\\; n^2 \\;\\prec\\; n^{\\log n} \\;\\prec\\; 2^n \\;\\prec\\; n! \\;\\prec\\; n^n$$
+Memorize this standard growth hierarchy from **slowest** to **fastest**:
+$$\\frac{1}{n} \\;\\prec\\; 1 \\;\\prec\\; \\log\\log n \\;\\prec\\; \\log n \\;\\prec\\; (\\log n)^k \\;\\prec\\; n^\\epsilon \\;\\prec\\; \\sqrt{n} \\;\\prec\\; n \\;\\prec\\; n\\log n \\;\\prec\\; n^2 \\;\\prec\\; n^k \\;\\prec\\; n^{\\log n} \\;\\prec\\; 2^n \\;\\prec\\; n! \\;\\prec\\; n^n \\;\\prec\\; 2^{2^n}$$
+*(for any constants $k > 1$ and $0 < \\epsilon < 0.5$)*
 
-### Three Exam Comparison Rules
-1. **Polynomial beats Polylog:** For every $\\epsilon > 0$ and $k > 0$, $(\\log n)^k = o(n^\\epsilon)$. Even $n^{0.01}$ eventually beats $(\\log n)^{100}$.
-2. **Take $\\log$ for variable exponents:** When comparing $n^{\\log n}$, $n^{\\sqrt{n}}$, and $10^n$, apply $\\ln$ (or $\\log_2$) to every function—since $\\log$ is strictly increasing, the order stays identical!
-3. **Stirling's Approximation:** $\\log(n!) = \\Theta(n \\log n)$.
+### Method 1: Limit Ratio Test + L'Hôpital's Rule
+Compute $L = \\lim_{n\\to\\infty} \\frac{f(n)}{g(n)}$:
+- $L = 0 \\implies f(n) = o(g(n))$ ($f$ strictly slower)
+- $0 < L < \\infty \\implies f(n) = \\Theta(g(n))$ (same rate)
+- $L = \\infty \\implies f(n) = \\omega(g(n))$ ($f$ strictly faster)
+
+**Key Theorem:** **Any positive polynomial beats any polylog!**
+For any $\\epsilon > 0, k > 0$: $\\lim_{n\\to\\infty} \\frac{(\\log n)^k}{n^\\epsilon} = 0$ (apply L'Hôpital $k$ times).
+
+### Method 2: Log-Transform Trick (For Variable Exponents)
+If $f(n)$ and $g(n)$ have $n$ in the exponent (like $n^{\\log n}$, $n^{\\sqrt{n}}$, $2^n$), take $\\ln$ (or $\\log_2$) of both! Since $\\log$ is strictly increasing, comparing $\\log f(n)$ and $\\log g(n)$ quickly reveals the winner. *(Be careful: $\\log f = \\Theta(\\log g)$ does NOT mean $f = \\Theta(g)$ — e.g., $\\log(4^n) = 2n$ and $\\log(2^n) = n$ are both $\\Theta(n)$, yet $4^n = \\omega(2^n)$! Only strict separation in $\\log$ or comparing exact ratio $\\log f - \\log g$ works.)*
+
+### Method 3: Stirling's Approximation (Factorials)
+$$n! \\approx \\sqrt{2\\pi n}\\left(\\frac{n}{e}\\right)^n \\implies \\log(n!) = \\Theta(n \\log n)$$
+Therefore: $2^n \\prec n! \\prec n^n$.
+
+### Method 4: Power-of-2 Substitution Sanity Check
+To double-check an ordering quickly during an exam, plug in $n = 2^{16}$ (so $\\log_2 n = 16$ and $\\sqrt{n} = 2^8 = 256$) and compare exponents!
 
 ---
 
 ### Immediate Real PYQs — Comparing Growth Rates
 
-#### GATE CSE 2001
+#### PYQ 6 — GATE CSE 2001
 > Let $f(n) = n^2 \\log n$ and $g(n) = n(\\log n)^{10}$ be two positive functions of $n$. Which of the following statements is correct?
 > - (A) $f(n) = O(g(n))$ and $g(n) \\neq O(f(n))$
 > - (B) $f(n) \\neq O(g(n))$ and $g(n) = O(f(n))$
 > - (C) $f(n) = O(g(n))$ and $g(n) = O(f(n))$
 > - (D) $f(n) \\neq O(g(n))$ and $g(n) \\neq O(f(n))$
->
-> **Answer:** **(B) $f(n) \\neq O(g(n))$ and $g(n) = O(f(n))$**  
-> **Explanation:** Cancel $n \\log n$ from both: $f$ leaves $n$ while $g$ leaves $(\\log n)^9$. Since $n$ grows strictly faster than $(\\log n)^9$, $g(n) = O(f(n))$.
 
-#### GATE CSE 2017 (Set 1)
+> [!ANSWER]
+> **Answer:** **(B) $f(n) \\neq O(g(n))$ and $g(n) = O(f(n))$**
+>
+> **Reason:** Take the ratio $\\frac{f(n)}{g(n)} = \\frac{n^2 \\log n}{n(\\log n)^{10}} = \\frac{n}{(\\log n)^9}$. Since polynomial $n$ grows strictly faster than polylog $(\\log n)^9$, this limit is $\\infty$. Thus $f(n) = \\omega(g(n))$, meaning $g(n) = O(f(n))$ and $f(n) \\neq O(g(n))$.
+
+#### PYQ 7 — GATE CSE 2008
+> Consider the following functions:
+> - $f(n) = 2^n$
+> - $g(n) = n!$
+> - $h(n) = n^{\\log n}$
+>
+> Which of the following statements about the asymptotic behavior of $f(n)$, $g(n)$, and $h(n)$ is true?
+> - (A) $f(n) = O(g(n));\\; g(n) = O(h(n))$
+> - (B) $f(n) = \\Omega(g(n));\\; g(n) = O(h(n))$
+> - (C) $g(n) = O(f(n));\\; h(n) = O(f(n))$
+> - (D) $h(n) = O(f(n));\\; g(n) = \\Omega(f(n))$
+
+> [!ANSWER]
+> **Answer:** **(D) $h(n) = O(f(n));\\; g(n) = \\Omega(f(n))$**
+>
+> **Reason:** Taking $\\log_2$:
+> - $\\log_2 h(n) = (\\log_2 n)^2$
+> - $\\log_2 f(n) = n$
+> - $\\log_2 g(n) = \\log_2(n!) = \\Theta(n \\log n)$
+> Since $(\\log n)^2 \\prec n \\prec n \\log n$, we get $h(n) \\prec f(n) \\prec g(n)$. Hence $h(n) = O(f(n))$ and $g(n) = \\Omega(f(n))$.
+
+#### PYQ 8 — GATE CSE 2017 (Set 1)
 > Consider the following functions from positive integers to real numbers:
 > $$\\log_2 n, \\quad \\frac{100}{n}, \\quad 10, \\quad \\sqrt{n}, \\quad n$$
 > The **CORRECT** arrangement of the above functions in increasing order of asymptotic complexity is:
@@ -151,11 +314,13 @@ $$\\frac{1}{n} \\;\\prec\\; 1 \\;\\prec\\; \\log \\log n \\;\\prec\\; \\log n \\
 > - (B) $100/n, \\, 10, \\, \\log_2 n, \\, \\sqrt{n}, \\, n$
 > - (C) $10, \\, 100/n, \\, \\sqrt{n}, \\, \\log_2 n, \\, n$
 > - (D) $100/n, \\, \\log_2 n, \\, 10, \\, \\sqrt{n}, \\, n$
->
-> **Answer:** **(B) $100/n, \\, 10, \\, \\log_2 n, \\, \\sqrt{n}, \\, n$**  
-> **Explanation:** As $n \\to \\infty$, $100/n \\to 0$ (smaller than constant $10$), followed by $\\log_2 n < n^{0.5} < n^1$.
 
-#### GATE CSE 2021 (Set 1)
+> [!ANSWER]
+> **Answer:** **(B) $100/n, \\, 10, \\, \\log_2 n, \\, \\sqrt{n}, \\, n$**
+>
+> **Reason:** As $n \\to \\infty$, $\\frac{100}{n} \\to 0$ (strictly smaller than constant $10$), followed by $\\log_2 n \\prec n^{0.5} \\prec n^1$.
+
+#### PYQ 9 — GATE CSE 2021 (Set 1)
 > Consider the following three functions:
 > $$f_1 = 10^n, \\quad f_2 = n^{\\log n}, \\quad f_3 = n^{\\sqrt{n}}$$
 > Which one of the following options arranges the functions in the increasing order of asymptotic growth rate?
@@ -163,15 +328,17 @@ $$\\frac{1}{n} \\;\\prec\\; 1 \\;\\prec\\; \\log \\log n \\;\\prec\\; \\log n \\
 > - (B) $f_2, f_1, f_3$
 > - (C) $f_1, f_2, f_3$
 > - (D) $f_2, f_3, f_1$
+
+> [!ANSWER]
+> **Answer:** **(D) $f_2, f_3, f_1$**
 >
-> **Answer:** **(D) $f_2, f_3, f_1$**  
-> **Explanation (Take $\\ln$):**
+> **Reason:** Take $\\ln$ of each function:
 > - $\\ln(f_1) = n \\ln 10 = \\Theta(n)$
 > - $\\ln(f_2) = (\\log n)(\\ln n) = \\Theta(\\log^2 n)$
-> - $\\ln(f_3) = \\sqrt{n} \\ln n = \\Theta(\\sqrt{n}\\log n)$  
-> Since $\\log^2 n < \\sqrt{n}\\log n < n$, the increasing order is $f_2 < f_3 < f_1$.
+> - $\\ln(f_3) = \\sqrt{n} \\ln n = \\Theta(\\sqrt{n} \\log n)$
+> Since $\\log^2 n \\prec \\sqrt{n}\\log n \\prec n$, the increasing order is $f_2 < f_3 < f_1$.
 
-#### UGC NET CS (Nov 2021) / GATE CSE 2011
+#### PYQ 10 — UGC NET CS (Nov 2021) / GATE CSE 2011
 > Which of the given options provides the increasing order of asymptotic complexity of functions $f_1, f_2, f_3$ and $f_4$?
 > - $f_1(n) = 2^n$
 > - $f_2(n) = n^{3/2}$
@@ -181,79 +348,99 @@ $$\\frac{1}{n} \\;\\prec\\; 1 \\;\\prec\\; \\log \\log n \\;\\prec\\; \\log n \\
 > - (B) $f_3, f_2, f_1, f_4$
 > - (C) $f_2, f_3, f_1, f_4$
 > - (D) $f_2, f_3, f_4, f_1$
+
+> [!ANSWER]
+> **Answer:** **(A) $f_3, f_2, f_4, f_1$**
 >
-> **Answer:** **(A) $f_3, f_2, f_4, f_1$**  
-> **Explanation:** $n \\log n < n^{1.5} < n^{\\log n} < 2^n$ (comparing $\\log$ of $n^{1.5}$ vs $n^{\\log n}$ gives $1.5 \\log n < (\\log n)^2$).
+> **Reason:** $n \\log n \\prec n^{1.5}$ (polynomial beats $n\\log n$). Comparing $n^{1.5}$ vs $n^{\\log n}$ via $\\log_2$ gives $1.5 \\log_2 n \\prec (\\log_2 n)^2$, and $(\\log_2 n)^2 \\prec n = \\log_2(2^n)$. Hence $f_3 < f_2 < f_4 < f_1$.
 
 ---
 
-## 5. Crossover Points & Input Scaling Under Time Limits
+## 5. Crossover Points, Scaling & Loop Complexity Patterns
 
-Asymptotic notation tells us what happens as $n \\to \\infty$, but for small $n$ an algorithm with a larger constant factor can be slower. Setting $T_B(n) < T_A(n)$ finds the exact **crossover point**.
+### 5.1 Common Loop Complexity Cheat Table
 
-### Immediate Real PYQs — Crossover & Scaling
+| Loop Pattern | Iterations | Complexity |
+| :--- | :--- | :--- |
+| \`for (i = 1; i <= n; i++)\` | $n$ | $\\Theta(n)$ |
+| \`for (i = 1; i <= n; i *= 2)\` | $\\lfloor \\log_2 n \\rfloor + 1$ | $\\Theta(\\log n)$ |
+| \`for (i = 2; i <= n; i = i * i)\` | $2^{2^k} \\le n \\implies k \\le \\log_2 \\log_2 n$ | $\\Theta(\\log \\log n)$ |
+| \`for (i = 1; i * i <= n; i++)\` | $\\lfloor \\sqrt{n} \\rfloor$ | $\\Theta(\\sqrt{n})$ |
+| \`for (i = 1; i <= n; i++) for (j = 1; j <= i; j++)\` | $\\frac{n(n+1)}{2}$ | $\\Theta(n^2)$ |
+| \`for (i = 1; i <= n; i++) for (j = 1; j <= n; j += i)\` | $\\sum_{i=1}^n \\frac{n}{i} = n H_n$ | $\\Theta(n \\log n)$ |
 
-#### GATE CSE 2010
+> [!TIP]
+> **Loop Condition Check Rule:** For any pre-tested \`while\` or \`for\` loop whose body executes $m$ times, the loop condition expression is evaluated **$m + 1$ times** (the final test returns \`false\`).
+
+### Immediate Real PYQs — Crossover & Time-Limit Scaling
+
+#### PYQ 11 — GATE CSE 2010
 > Two alternative packages $A$ and $B$ are available for processing a database having $10^k$ records. Package $A$ requires $0.0001 n^2$ time units and package $B$ requires $10 n \\log_{10} n$ time units to process $n$ records. What is the smallest value of $k$ for which package $B$ will be preferred over $A$?
 > - (A) $12$
 > - (B) $10$
 > - (C) $6$
 > - (D) $5$
+
+> [!ANSWER]
+> **Answer:** **(C) $6$**
 >
-> **Answer:** **(C) $6$**  
-> **Explanation:** We need $10 n \\log_{10} n < 0.0001 n^2 \\implies 10^5 \\log_{10} n < n$. Putting $n = 10^k$ gives $10^5 \\cdot k < 10^k$.
+> **Reason:** Package $B$ is preferred when $10 n \\log_{10} n < 0.0001 n^2 \\implies 10^5 \\log_{10} n < n$. Substituting $n = 10^k$ gives $10^5 \\cdot k < 10^k$:
 > - $k = 5$: $5 \\times 10^5 < 10^5$ (False)
 > - $k = 6$: $6 \\times 10^5 < 10^6$ (True!) $\\implies k = 6$.
 
-#### UGC NET CS (2020 Official Paper)
+#### PYQ 12 — UGC NET CS (2020 Official Paper)
 > If algorithm $A$ takes $\\log_2(n)$ microseconds and algorithm $B$ takes $\\sqrt{n}$ microseconds to solve a problem, what is the maximum size of $n$ they can handle in $1$ second?
+
+> [!ANSWER]
+> **Answer:** $n \\le 2^{10^6}$ for $A$, and $n \\le 10^{12}$ for $B$.
 >
-> **Answer:** $n \\le 2^{10^6}$ for $A$, and $n \\le 10^{12}$ for $B$.  
-> **Explanation:** $1\\text{ second} = 10^6\\text{ }\\mu\\text{s}$.
-> - For $A$: $\\log_2(n) \\le 10^6 \\implies n \\le 2^{10^6}$.
-> - For $B$: $\\sqrt{n} \\le 10^6 \\implies n \\le (10^6)^2 = 10^{12}$.
+> **Reason:** $1\\text{ second} = 10^6\\text{ microseconds}$.
+> - Algorithm $A$: $\\log_2(n) \\le 10^6 \\implies n \\le 2^{10^6}$.
+> - Algorithm $B$: $\\sqrt{n} \\le 10^6 \\implies n \\le (10^6)^2 = 10^{12}$.
 
 ---
 
-## 6. Algorithm Pseudocode (Counting Operations)
-
-To derive the asymptotic complexity of any iterative algorithm, count how many times the innermost step executes as a function of $n$:
+## 6. Algorithm Pseudocode
 
 \`\`\`text
-ALGORITHM LinearSum(A, n)
-    // Time: Theta(n), Space: Theta(1)
-    total <- 0
-    for i <- 0 to n - 1 do
-        total <- total + A[i]     // executes n times
-    return total
-
-ALGORITHM HalvingSteps(n)
-    // Time: Theta(log2 n), Space: Theta(1)
+ALGORITHM CountDoublyLogarithmic(n)
+    // i takes values 2, 4, 16, 256, ..., 2^(2^k) <= n
+    // Time: Theta(log log n), Auxiliary Space: Theta(1)
     steps <- 0
-    while n > 1 do
-        n <- floor(n / 2)         // n shrinks: n, n/2, n/4, ..., 1
-        steps <- steps + 1        // executes floor(log2 n) times
+    i <- 2
+    while i <= n do
+        steps <- steps + 1
+        i <- i * i
     return steps
 
-ALGORITHM DependentTriangular(n)
-    // Time: Theta(n^2), Space: Theta(1)
-    count <- 0
+ALGORITHM CountSqrt(n)
+    // Time: Theta(sqrt(n)), Auxiliary Space: Theta(1)
+    steps <- 0
+    i <- 1
+    while i * i <= n do
+        steps <- steps + 1
+        i <- i + 1
+    return steps
+
+ALGORITHM CountTriangular(n)
+    // Dependent inner loop: 1 + 2 + ... + n = n(n+1)/2
+    // Time: Theta(n^2), Auxiliary Space: Theta(1)
+    steps <- 0
     for i <- 1 to n do
-        for j <- 1 to i do        // inner loop depends on i!
-            count <- count + 1    // sum_{i=1..n} i = n(n+1)/2
-    return count
+        for j <- 1 to i do
+            steps <- steps + 1
+    return steps
 
 ALGORITHM FindCrossoverK()
-    // Solves GATE CSE 2010: smallest integer k where 10*n*log10(n) < 0.0001*n^2
-    for k <- 1 to 20 do
+    // GATE CSE 2010: smallest k (n = 10^k) where 10*n*log10(n) < 0.0001*n^2
+    for k <- 1 to 15 do
         n <- 10^k
         timeA <- 0.0001 * n * n
-        timeB <- 10 * n * k       // since log10(10^k) = k
+        timeB <- 10 * n * k      // since log10(10^k) = k
         if timeB < timeA then
             return k
+    return -1
 \`\`\`
-
-> **Loop Condition Trap:** In a pre-tested \`while (cond)\` or \`for\` loop that runs its body $m$ times, the condition itself is evaluated **$m + 1$ times** (one final check evaluates to \`false\` to exit).
 
 ---
 
@@ -266,6 +453,16 @@ ALGORITHM FindCrossoverK()
 #include <math.h>
 #include <time.h>
 
+/* Theta(log log n): Squaring loop (2, 4, 16, 256, ...) */
+long long count_log_log_n(long long n) {
+    long long steps = 0;
+    for (long long i = 2; i <= n; i = i * i) {
+        steps++;
+        if (i > 1000000000LL) break; /* prevent 64-bit overflow on i*i */
+    }
+    return steps;
+}
+
 /* Theta(log n): Halving loop */
 long long count_log_n(long long n) {
     long long steps = 0;
@@ -276,16 +473,16 @@ long long count_log_n(long long n) {
     return steps;
 }
 
-/* Theta(n): Single pass */
-long long count_linear(long long n) {
+/* Theta(sqrt(n)): Square-root bound loop */
+long long count_sqrt_n(long long n) {
     long long steps = 0;
-    for (long long i = 0; i < n; i++) {
+    for (long long i = 1; i * i <= n; i++) {
         steps++;
     }
     return steps;
 }
 
-/* Theta(n^2): Dependent triangular nested loop -> n * (n + 1) / 2 */
+/* Theta(n^2): Triangular nested loop -> n * (n + 1) / 2 */
 long long count_quadratic(long long n) {
     long long steps = 0;
     for (long long i = 1; i <= n; i++) {
@@ -296,13 +493,13 @@ long long count_quadratic(long long n) {
     return steps;
 }
 
-/* GATE CSE 2010: Find smallest k (n = 10^k) where B beats A */
+/* GATE CSE 2010: Smallest k (n = 10^k) where Package B beats Package A */
 int find_crossover_k(void) {
     for (int k = 1; k <= 15; k++) {
         double n = pow(10.0, k);
-        double timeA = 0.0001 * n * n;
-        double timeB = 10.0 * n * k; /* log10(10^k) = k */
-        if (timeB < timeA) {
+        double time_a = 0.0001 * n * n;
+        double time_b = 10.0 * n * k; /* log10(10^k) = k */
+        if (time_b < time_a) {
             return k;
         }
     }
@@ -314,14 +511,14 @@ int main(void) {
     clock_t start = clock();
 
     printf("n = %lld\\n", n);
-    printf("O(log n) ops : %lld\\n", count_log_n(n));
-    printf("O(n)     ops : %lld\\n", count_linear(n));
-    printf("O(n^2)   ops : %lld\\n", count_quadratic(n));
-    printf("GATE 2010 smallest k: %d\\n", find_crossover_k());
+    printf("Theta(log log n) ops : %lld\\n", count_log_log_n(n));
+    printf("Theta(log n)     ops : %lld\\n", count_log_n(n));
+    printf("Theta(sqrt n)    ops : %lld\\n", count_sqrt_n(n));
+    printf("Theta(n^2)       ops : %lld\\n", count_quadratic(n));
+    printf("GATE 2010 smallest k : %d\\n", find_crossover_k());
 
     clock_t end = clock();
-    double elapsed = (double)(end - start) / CLOCKS_PER_SEC;
-    printf("Elapsed time: %.6f s\\n", elapsed);
+    printf("Elapsed time: %.6f s\\n", (double)(end - start) / CLOCKS_PER_SEC);
     return 0;
 }
 \`\`\`
@@ -335,6 +532,16 @@ import math
 import time
 
 
+def count_log_log_n(n: int) -> int:
+    """Theta(log log n): squaring index 2, 4, 16, 256, ..."""
+    steps = 0
+    i = 2
+    while i <= n:
+        steps += 1
+        i *= i
+    return steps
+
+
 def count_log_n(n: int) -> int:
     """Theta(log n): halves n until <= 1."""
     steps = 0
@@ -344,16 +551,18 @@ def count_log_n(n: int) -> int:
     return steps
 
 
-def count_linear(n: int) -> int:
-    """Theta(n): single loop over n items."""
+def count_sqrt_n(n: int) -> int:
+    """Theta(sqrt(n)): stops when i*i > n."""
     steps = 0
-    for _ in range(n):
+    i = 1
+    while i * i <= n:
         steps += 1
+        i += 1
     return steps
 
 
 def count_quadratic(n: int) -> int:
-    """Theta(n^2): triangular loop executing n*(n+1)/2 times."""
+    """Theta(n^2): triangular nested loop executes n*(n+1)/2 times."""
     steps = 0
     for i in range(1, n + 1):
         for _ in range(1, i + 1):
@@ -377,24 +586,14 @@ if __name__ == "__main__":
     start = time.perf_counter()
 
     print(f"n = {n}")
-    print(f"O(log n) ops : {count_log_n(n)}")
-    print(f"O(n)     ops : {count_linear(n)}")
-    print(f"O(n^2)   ops : {count_quadratic(n)}")
-    print(f"GATE 2010 smallest k: {find_crossover_k()}")
+    print(f"Theta(log log n) ops : {count_log_log_n(n)}")
+    print(f"Theta(log n)     ops : {count_log_n(n)}")
+    print(f"Theta(sqrt n)    ops : {count_sqrt_n(n)}")
+    print(f"Theta(n^2)       ops : {count_quadratic(n)}")
+    print(f"GATE 2010 smallest k : {find_crossover_k()}")
 
-    elapsed = time.perf_counter() - start
-    print(f"Elapsed time: {elapsed:.6f}s")
+    print(f"Elapsed time: {time.perf_counter() - start:.6f}s")
 \`\`\`
-
----
-
-## 8. Quick Revision Cheat Sheet
-
-1. **Always check if $O$ vs $\\Theta$ is asked:** $O$ is an upper bound ($\\le$); $\\Theta$ is tight ($=$).
-2. **Watch exponent multipliers:** $2^{n+1} = \\Theta(2^n)$, but $2^{2n} = 4^n \\neq O(2^n)$.
-3. **Log trick for towers:** Compare $f_1, f_2, f_3$ with $n$ in exponents by taking $\\ln$ of all functions.
-4. **Polynomial always beats polylog:** $n^\\epsilon = \\omega((\\log n)^k)$ for any $\\epsilon > 0, k > 0$.
-5. **Stirling:** $\\log(n!) = \\Theta(n \\log n)$.
 `,
   subModules: [],
   practiceQuiz: [
@@ -410,7 +609,7 @@ if __name__ == "__main__":
       ],
       correctAnswer: 2,
       explanation:
-        "The average-case running time A(n) can never exceed the worst-case running time W(n) for any input size n, so A(n) ≤ W(n) always holds. By definition of Big-O, A(n) = O(W(n)). It is not necessarily o(W(n)) because A(n) and W(n) can be asymptotically equal (e.g., Merge Sort has Θ(n log n) for both).",
+        "Average-case running time A(n) can never exceed worst-case running time W(n), so A(n) ≤ W(n) for all n, giving A(n) = O(W(n)). It is not always o(W(n)) because both can be Θ(n log n) (e.g., Merge Sort).",
       difficulty: "easy",
       type: "MCQ",
       gateYear: "GATE CSE 2012",
@@ -427,7 +626,7 @@ if __name__ == "__main__":
       ],
       correctAnswer: 0,
       explanation:
-        "In the UGC NET Nov 2020 official answer key, Option (A) is correct, matching worst-case complexity with the upper bound O(g(n)) and best-case complexity with the lower bound Ω(g(n)). (Note: in strict CLRS notation, this two-sided condition defines Θ(g(n)).)",
+        "In the UGC NET Nov 2020 official answer key, Option (A) is correct (worst-case bounded above by O(g(n)) and best-case bounded below by Ω(g(n))). Strictly in CLRS, this condition defines Θ(g(n)).",
       difficulty: "medium",
       type: "MCQ",
       gateYear: "UGC NET Nov 2020",
@@ -440,7 +639,7 @@ if __name__ == "__main__":
       options: ["I and II", "I and III", "II and III", "I, II and III"],
       correctAnswer: 0,
       explanation:
-        "I is True: expanding (n + k)^m gives leading term n^m, and lower-order terms are dropped in Θ-notation.\nII is True: 2^(n+1) = 2 · 2^n, which is a constant multiple of 2^n, so 2^(n+1) = O(2^n).\nIII is False: 2^(2n+1) = 2 · 4^n, and 4^n / 2^n = 2^n → ∞, so it grows strictly faster than 2^n.",
+        "I is True: leading term of (n + k)^m is n^m.\nII is True: 2^(n+1) = 2 · 2^n = O(2^n).\nIII is False: 2^(2n+1) = 2 · 4^n, and 4^n / 2^n = 2^n → ∞.",
       difficulty: "easy",
       type: "MCQ",
       gateYear: "GATE CSE 2003",
@@ -458,10 +657,28 @@ if __name__ == "__main__":
       ],
       correctAnswer: 1,
       explanation:
-        "Compare f(n)/g(n) = (n² log n) / (n (log n)¹⁰) = n / (log n)⁹. Since any positive power of n grows strictly faster than any power of log n, lim_{n→∞} n / (log n)⁹ = ∞. Hence f(n) dominates g(n), meaning g(n) = O(f(n)) and f(n) ≠ O(g(n)).",
+        "f(n)/g(n) = n / (log n)⁹ → ∞ as n → ∞ because any polynomial beats any power of log n. Thus g(n) = O(f(n)) and f(n) ≠ O(g(n)).",
       difficulty: "medium",
       type: "MCQ",
       gateYear: "GATE CSE 2001",
+      topicTag: "Growth Rate",
+    },
+    {
+      id: "asymp-gate-2008",
+      question:
+        "Consider the following functions:\n• f(n) = 2^n\n• g(n) = n!\n• h(n) = n^(log n)\n\nWhich of the following statements about the asymptotic behavior of f(n), g(n), and h(n) is true?",
+      options: [
+        "f(n) = O(g(n)); g(n) = O(h(n))",
+        "f(n) = Ω(g(n)); g(n) = O(h(n))",
+        "g(n) = O(f(n)); h(n) = O(f(n))",
+        "h(n) = O(f(n)); g(n) = Ω(f(n))",
+      ],
+      correctAnswer: 3,
+      explanation:
+        "Taking log₂: log₂(h(n)) = (log₂ n)², log₂(f(n)) = n, and log₂(g(n)) = Θ(n log n) by Stirling's approximation. Hence h(n) ≺ f(n) ≺ g(n), so h(n) = O(f(n)) and g(n) = Ω(f(n)).",
+      difficulty: "medium",
+      type: "MCQ",
+      gateYear: "GATE CSE 2008",
       topicTag: "Growth Rate",
     },
     {
@@ -471,7 +688,7 @@ if __name__ == "__main__":
       options: ["12", "10", "6", "5"],
       correctAnswer: 2,
       explanation:
-        "Package B is preferred when 10 n log₁₀ n < 0.0001 n², which simplifies to 10⁵ log₁₀ n < n. Substituting n = 10^k gives 10⁵ · k < 10^k. For k = 5: 5 × 10⁵ < 10⁵ is False. For k = 6: 6 × 10⁵ < 10⁶ is True. Thus the smallest value is k = 6.",
+        "10 n log₁₀ n < 0.0001 n² simplifies to 10⁵ log₁₀ n < n. With n = 10^k, we need 10⁵ · k < 10^k. For k = 5: 5×10⁵ < 10⁵ (False). For k = 6: 6×10⁵ < 10⁶ (True).",
       difficulty: "medium",
       type: "MCQ",
       gateYear: "GATE CSE 2010",
@@ -489,7 +706,7 @@ if __name__ == "__main__":
       ],
       correctAnswer: 0,
       explanation:
-        "Comparing growth rates as n → ∞:\n1. n log n < n^(3/2) (polynomial n^1.5 beats n log n)\n2. n^(3/2) < n^(log n) (taking log₂ gives 1.5 log₂ n < (log₂ n)²)\n3. n^(log n) < 2^n (taking log₂ gives (log₂ n)² < n)\nTherefore, the increasing order is f₃, f₂, f₄, f₁.",
+        "n log n < n^(3/2) < n^(log n) < 2^n (comparing log₂ of n^(3/2) vs n^(log n) gives 1.5 log₂ n < (log₂ n)² < n). So the order is f₃, f₂, f₄, f₁.",
       difficulty: "medium",
       type: "MCQ",
       gateYear: "GATE 2011 / UGC NET Nov 2021",
@@ -507,7 +724,7 @@ if __name__ == "__main__":
       ],
       correctAnswer: 1,
       explanation:
-        "As n → ∞: 100/n approaches 0 (strictly smaller than any positive constant), 10 is Θ(1), log₂ n grows slower than any positive power of n, √n = n^0.5 grows slower than n¹. Thus the order is 100/n, 10, log₂ n, √n, n.",
+        "As n → ∞: 100/n → 0 (smaller than constant 10), then log₂ n < √n < n.",
       difficulty: "easy",
       type: "MCQ",
       gateYear: "GATE CSE 2017 Set 1",
@@ -520,7 +737,7 @@ if __name__ == "__main__":
       options: ["f₃, f₂, f₁", "f₂, f₁, f₃", "f₁, f₂, f₃", "f₂, f₃, f₁"],
       correctAnswer: 3,
       explanation:
-        "Taking the natural logarithm (ln) of all three functions preserves increasing order for large n:\n• ln(f₁) = n ln 10 = Θ(n)\n• ln(f₂) = (log n)(ln n) = Θ((log n)²)\n• ln(f₃) = √n ln n = Θ(√n log n)\nSince (log n)² < √n log n < n for large n, the increasing order is f₂, f₃, f₁.",
+        "Take ln of each: ln(f₁) = n ln 10 = Θ(n), ln(f₂) = (log n)(ln n) = Θ((log n)²), ln(f₃) = √n ln n = Θ(√n log n). Since (log n)² < √n log n < n, the order is f₂, f₃, f₁.",
       difficulty: "medium",
       type: "MCQ",
       gateYear: "GATE CSE 2021 Set 1",

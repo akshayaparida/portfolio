@@ -969,6 +969,54 @@ html.dark .callout-logic .callout-header-bar {
   color: #7dd3fc;
 }
 
+/* Collapsible Answer & Reasoning Callout */
+.callout-answer {
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-left: 4px solid #10b981;
+  background: rgba(16, 185, 129, 0.05);
+  padding: 0.75rem 1.15rem;
+}
+.callout-answer-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0.15rem 0;
+  cursor: pointer;
+  color: #047857;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+.callout-answer-toggle:hover {
+  opacity: 0.85;
+}
+.callout-answer-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.callout-answer .callout-content-body {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(16, 185, 129, 0.2);
+}
+html.dark .callout-answer {
+  border-color: rgba(52, 211, 153, 0.28);
+  border-left-color: #34d399;
+  background: rgba(16, 185, 129, 0.08);
+}
+html.dark .callout-answer-toggle {
+  color: #6ee7b7;
+}
+html.dark .callout-answer .callout-content-body {
+  border-top-color: rgba(52, 211, 153, 0.2);
+}
+
 .custom-standard-blockquote {
   border-left: 3px solid var(--border);
   padding: 0.65rem 1.1rem;
