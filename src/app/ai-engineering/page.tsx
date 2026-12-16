@@ -282,32 +282,21 @@ export default function AIEngineeringPage() {
 
         /* Real Python Highlight Box */
         .rp-highlight-card {
-          margin-bottom: 2rem;
-          padding: 1.5rem 1.75rem;
-          background: linear-gradient(
-            135deg,
-            rgba(2, 132, 199, 0.08) 0%,
-            rgba(16, 185, 129, 0.06) 100%
-          );
-          border: 1.5px solid rgba(2, 132, 199, 0.3);
-          border-radius: 12px;
+          margin-bottom: 1.5rem;
+          padding: 0.9rem 1.15rem;
+          background: var(--bg-light);
+          border: 1px solid var(--border);
+          border-radius: 8px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 1.5rem;
-          box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);
+          gap: 1.25rem;
+          box-shadow: none;
           position: relative;
-          overflow: hidden;
         }
 
         .rp-highlight-card::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 4px;
-          height: 100%;
-          background: linear-gradient(to bottom, #0284c7, #10b981);
+          display: none;
         }
 
         .rp-highlight-left {
@@ -316,65 +305,38 @@ export default function AIEngineeringPage() {
         }
 
         .rp-badge-wrap {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.45rem;
-          padding: 0.2rem 0.6rem;
-          background: rgba(2, 132, 199, 0.12);
-          border: 1px solid rgba(2, 132, 199, 0.25);
-          border-radius: 20px;
-          margin-bottom: 0.6rem;
+          display: none;
         }
 
         .rp-pulse-dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: #0284c7;
-          box-shadow: 0 0 8px #0284c7;
-          animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-          0% {
-            opacity: 0.4;
-            transform: scale(0.9);
-          }
-          50% {
-            opacity: 1;
-            transform: scale(1.2);
-          }
-          100% {
-            opacity: 0.4;
-            transform: scale(0.9);
-          }
+          display: none;
         }
 
         .rp-badge-text {
           font-size: 0.7rem;
-          font-weight: 700;
-          color: #0284c7;
+          font-weight: 600;
+          color: var(--text-muted);
           text-transform: uppercase;
-          letter-spacing: 0.5px;
+          letter-spacing: 0.04em;
         }
 
         .rp-highlight-title {
-          font-size: 1.15rem;
-          font-weight: 700;
+          font-size: 0.96rem;
+          font-weight: 600;
           color: var(--heading-color);
-          margin: 0 0 0.4rem 0;
+          margin: 0 0 0.2rem 0;
           display: flex;
           align-items: center;
           gap: 0.5rem;
         }
 
         .rp-title-icon {
-          color: #38bdf8;
-          font-size: 1.3rem;
+          color: var(--primary);
+          font-size: 1rem;
         }
 
         .rp-highlight-desc {
-          font-size: 0.88rem;
+          font-size: 0.84rem;
           color: var(--text-secondary);
           line-height: 1.5;
           margin: 0;
@@ -383,24 +345,28 @@ export default function AIEngineeringPage() {
         .rp-highlight-btn {
           display: inline-flex;
           align-items: center;
-          gap: 0.5rem;
-          padding: 0.75rem 1.25rem;
-          background: #0284c7;
-          color: #ffffff !important;
+          gap: 0.45rem;
+          padding: 0.5rem 0.9rem;
+          background: var(--surface);
+          color: var(--heading-color) !important;
+          border: 1px solid var(--border);
           border-radius: 8px;
-          font-size: 0.85rem;
-          font-weight: 600;
+          font-size: 0.82rem;
+          font-weight: 500;
           text-decoration: none;
           white-space: nowrap;
-          box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
-          transition: all 0.2s ease;
+          box-shadow: none;
+          transition:
+            border-color 0.2s ease,
+            color 0.2s ease,
+            background-color 0.2s ease;
           flex-shrink: 0;
         }
 
         .rp-highlight-btn:hover {
-          background: #0369a1;
-          transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
+          background: var(--bg-light);
+          border-color: var(--primary);
+          color: var(--primary) !important;
         }
 
         .submodules {
@@ -413,7 +379,7 @@ export default function AIEngineeringPage() {
           padding: 1.25rem;
           background: var(--bg-light);
           border-radius: 8px;
-          border-left: 3px solid #10b981;
+          border-left: 3px solid #2563eb;
           border-top: 1px solid var(--border);
           border-right: 1px solid var(--border);
           border-bottom: 1px solid var(--border);
@@ -468,7 +434,7 @@ export default function AIEngineeringPage() {
 
         .resource-link:hover {
           background: var(--bg-light);
-          border-color: #10b981;
+          border-color: #2563eb;
           transform: translateY(-1px);
         }
 
@@ -488,7 +454,7 @@ export default function AIEngineeringPage() {
         }
 
         .resource-link:hover .resource-title-wrap {
-          color: #10b981;
+          color: #2563eb;
         }
 
         .python-brand-icon {
@@ -572,12 +538,12 @@ export default function AIEngineeringPage() {
 
         .nav-item:hover {
           background: var(--bg-light);
-          border-color: #10b981;
+          border-color: #2563eb;
         }
 
         .nav-item.active {
-          background: rgba(16, 185, 129, 0.1);
-          border-color: #10b981;
+          background: rgba(37, 99, 235, 0.1);
+          border-color: #2563eb;
         }
 
         .nav-number {
@@ -595,9 +561,9 @@ export default function AIEngineeringPage() {
         }
 
         .nav-item.active .nav-number {
-          background: #10b981;
+          background: #2563eb;
           color: #fff;
-          border-color: #10b981;
+          border-color: #2563eb;
         }
 
         .nav-text {

@@ -299,9 +299,9 @@ export default function InteractiveJourneyMap() {
                   x2="100%"
                   y2="100%"
                 >
-                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.3" />
+                  <stop offset="0%" stopColor="#2563eb" stopOpacity="0.3" />
                   <stop offset="50%" stopColor="#0284c7" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#10b981" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#2563eb" stopOpacity="1" />
                 </linearGradient>
 
                 {/* Marker Arrow for Flight Paths */}
@@ -314,7 +314,7 @@ export default function InteractiveJourneyMap() {
                   markerHeight="5"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#10b981" />
+                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
                 </marker>
               </defs>
 

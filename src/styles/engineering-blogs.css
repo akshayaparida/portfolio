@@ -142,7 +142,7 @@
 
 .eng-search-input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
   background: var(--surface);
 }
 
@@ -392,8 +392,8 @@ html.dark .eng-india-toggle-btn.active {
 
 .eng-badge-ai {
   color: var(--primary);
-  border-color: rgba(16, 185, 129, 0.3);
-  background: rgba(16, 185, 129, 0.06);
+  border-color: rgba(37, 99, 235, 0.3);
+  background: rgba(37, 99, 235, 0.06);
 }
 
 .eng-badge-ethical {

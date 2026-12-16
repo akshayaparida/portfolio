@@ -326,7 +326,7 @@ export default function GateCsPage() {
                 <div
                   className="official-icon-wrap"
                   style={{
-                    background: "linear-gradient(135deg, #059669, #047857)",
+                    background: "linear-gradient(135deg, #1d4ed8, #1e40af)",
                   }}
                 >
                   <i className="fa-solid fa-file-lines"></i>
@@ -543,143 +543,121 @@ export default function GateCsPage() {
 
         .badge {
           font-size: 0.72rem;
-          font-weight: 700;
+          font-weight: 600;
           text-transform: uppercase;
-          letter-spacing: 0.5px;
-          color: #10b981;
-          background: rgba(16, 185, 129, 0.08);
-          border: 1px solid rgba(16, 185, 129, 0.2);
-          padding: 0.25rem 0.65rem;
+          letter-spacing: 0.04em;
+          color: var(--text-secondary);
+          background: transparent;
+          border: 1px solid var(--border);
+          padding: 0.2rem 0.55rem;
           border-radius: 6px;
         }
 
         .badge-accent {
-          color: #10b981;
+          color: var(--text-secondary);
         }
 
         .intro-card {
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          padding: 2rem;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+          background: transparent;
+          border: none;
+          border-bottom: 1px solid var(--border);
+          border-radius: 0;
+          padding: 0 0 1.25rem 0;
+          box-shadow: none;
         }
 
         .intro-content h2 {
           font-size: 1.35rem;
-          font-weight: 800;
+          font-weight: 700;
           color: var(--heading-color);
-          margin: 0 0 0.5rem 0;
-          letter-spacing: -0.01em;
+          margin: 0 0 0.45rem 0;
+          letter-spacing: -0.015em;
         }
 
         .intro-content p {
           color: var(--text-secondary);
           line-height: 1.65;
           margin: 0;
-          font-size: 0.95rem;
+          font-size: 0.92rem;
         }
 
         /* Official Portals Section */
         .official-portals-section {
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          padding: 1.6rem;
+          background: transparent;
+          border: none;
+          border-bottom: 1px solid var(--border);
+          border-radius: 0;
+          padding: 0 0 1.25rem 0;
           display: flex;
           flex-direction: column;
-          gap: 1.25rem;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+          gap: 0.75rem;
+          box-shadow: none;
         }
         .official-header {
           display: flex;
           flex-direction: column;
-          gap: 0.35rem;
+          gap: 0.2rem;
         }
         .official-title-group {
           display: flex;
           align-items: center;
-          gap: 0.75rem;
+          gap: 0.6rem;
           flex-wrap: wrap;
         }
         .official-tag {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.35rem;
-          padding: 0.25rem 0.65rem;
-          background: rgba(37, 99, 235, 0.1);
-          color: #2563eb;
-          border: 1px solid rgba(37, 99, 235, 0.2);
-          border-radius: 999px;
-          font-size: 0.725rem;
-          font-weight: 700;
-          letter-spacing: 0.03em;
-          text-transform: uppercase;
+          display: none;
         }
         .official-header h3 {
-          font-size: 1.15rem;
-          font-weight: 800;
-          color: var(--heading-color);
+          font-size: 0.92rem;
+          font-weight: 600;
+          color: var(--text-secondary);
           margin: 0;
         }
         .official-subtitle {
-          font-size: 0.85rem;
-          color: var(--text-secondary);
+          font-size: 0.8rem;
+          color: var(--text-muted);
           margin: 0;
-          line-height: 1.5;
+          line-height: 1.45;
         }
         .official-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-          gap: 1rem;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          gap: 0.75rem;
         }
         .official-card {
-          background: var(--bg-light);
+          background: var(--surface);
           border: 1px solid var(--border);
-          border-radius: 12px;
-          padding: 1.15rem;
+          border-radius: 8px;
+          padding: 0.75rem 0.95rem;
           text-decoration: none;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          gap: 1rem;
-          transition: all 0.2s ease-in-out;
+          gap: 0.4rem;
+          transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease;
           position: relative;
         }
         .official-card:hover {
-          background: var(--surface);
-          border-color: #2563eb;
-          transform: translateY(-3px);
-          box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+          background: var(--bg-light);
+          border-color: var(--primary);
         }
         .official-badge-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
+          display: none;
         }
         .official-type-pill {
           font-size: 0.7rem;
-          font-weight: 700;
-          padding: 0.2rem 0.55rem;
+          font-weight: 600;
+          padding: 0.15rem 0.45rem;
           border-radius: 6px;
-          letter-spacing: 0.02em;
         }
-        .pill-primary {
-          background: rgba(37, 99, 235, 0.12);
-          color: #2563eb;
-        }
-        .pill-accent {
-          background: rgba(16, 185, 129, 0.12);
-          color: #059669;
-        }
-        .pill-warning {
-          background: rgba(245, 158, 11, 0.12);
-          color: #d97706;
-        }
+        .pill-primary,
+        .pill-accent,
+        .pill-warning,
         .pill-purple {
-          background: rgba(139, 92, 246, 0.12);
-          color: #7c3aed;
+          background: transparent;
+          color: var(--text-muted);
         }
         .official-external-badge {
           color: var(--text-muted);
@@ -687,49 +665,38 @@ export default function GateCsPage() {
           transition: color 0.2s;
         }
         .official-card:hover .official-external-badge {
-          color: #2563eb;
+          color: var(--primary);
         }
         .official-card-body {
           display: flex;
-          gap: 0.85rem;
-          align-items: flex-start;
+          gap: 0.5rem;
+          align-items: center;
         }
         .official-icon-wrap {
-          width: 38px;
-          height: 38px;
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #fff;
-          font-size: 1rem;
-          flex-shrink: 0;
-          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+          display: none;
         }
         .official-card-text {
           flex: 1;
           min-width: 0;
         }
         .official-card-text h4 {
-          font-size: 0.925rem;
-          font-weight: 700;
+          font-size: 0.86rem;
+          font-weight: 600;
           color: var(--heading-color);
-          margin: 0 0 0.25rem 0;
+          margin: 0;
           line-height: 1.35;
         }
         .official-card-text p {
-          font-size: 0.785rem;
-          color: var(--text-secondary);
-          margin: 0;
-          line-height: 1.45;
+          display: none;
         }
         .official-card-footer {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding-top: 0.75rem;
-          border-top: 1px solid var(--border);
-          font-size: 0.75rem;
+          gap: 0.75rem;
+          padding-top: 0;
+          border-top: none;
+          font-size: 0.72rem;
         }
         .official-url-text {
           color: var(--text-muted);
@@ -738,15 +705,21 @@ export default function GateCsPage() {
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          max-width: 140px;
+          flex: 1;
+          min-width: 0;
         }
         .official-action-label {
-          color: #2563eb;
-          font-weight: 700;
+          color: var(--text-secondary);
+          font-weight: 500;
           display: flex;
           align-items: center;
           gap: 0.3rem;
-          transition: gap 0.2s;
+          white-space: nowrap;
+          flex-shrink: 0;
+          transition: color 0.2s;
+        }
+        .official-card:hover .official-action-label {
+          color: var(--primary);
         }
         .official-card:hover .official-action-label {
           gap: 0.5rem;
@@ -786,7 +759,7 @@ export default function GateCsPage() {
           box-sizing: border-box;
         }
         .search-input:focus {
-          border-color: #10b981;
+          border-color: #2563eb;
         }
 
         .subjects-grid {
@@ -811,16 +784,16 @@ export default function GateCsPage() {
         }
 
         .subject-card:target {
-          border-color: #10b981;
+          border-color: #2563eb;
           box-shadow:
-            0 0 0 3px rgba(16, 185, 129, 0.25),
-            0 8px 24px rgba(16, 185, 129, 0.12);
+            0 0 0 3px rgba(37, 99, 235, 0.25),
+            0 8px 24px rgba(37, 99, 235, 0.12);
           animation: highlightTarget 2s ease-out;
         }
 
         @keyframes highlightTarget {
           0% {
-            background-color: rgba(16, 185, 129, 0.15);
+            background-color: rgba(37, 99, 235, 0.15);
             transform: scale(1.02);
           }
           100% {
@@ -831,7 +804,7 @@ export default function GateCsPage() {
 
         .subject-card:hover {
           transform: translateY(-3px);
-          border-color: #10b981;
+          border-color: #2563eb;
           box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
         }
 
@@ -854,9 +827,9 @@ export default function GateCsPage() {
         .weightage-badge {
           font-size: 0.75rem;
           font-weight: 800;
-          color: #10b981;
-          background: rgba(16, 185, 129, 0.08);
-          border: 1px solid rgba(16, 185, 129, 0.2);
+          color: #2563eb;
+          background: rgba(37, 99, 235, 0.08);
+          border: 1px solid rgba(37, 99, 235, 0.2);
           padding: 0.25rem 0.6rem;
           border-radius: 6px;
           white-space: nowrap;
@@ -909,29 +882,37 @@ export default function GateCsPage() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 0.65rem 1rem;
-          color: #ffffff;
+          padding: 0.55rem 0.85rem;
+          background: var(--bg-light);
+          color: var(--heading-color);
+          border: 1px solid var(--border);
           border-radius: 8px;
           text-decoration: none;
-          font-weight: 600;
-          font-size: 0.82rem;
+          font-weight: 500;
+          font-size: 0.81rem;
           transition:
-            filter 0.2s,
-            transform 0.15s;
+            border-color 0.2s ease,
+            background-color 0.2s ease;
         }
 
-        .nptel-btn {
-          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        .nptel-btn i:first-child {
+          color: #2563eb;
         }
 
-        .yt-btn {
-          background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        .yt-btn i:first-child {
+          color: #dc2626;
+        }
+
+        .nptel-btn i:last-child,
+        .yt-btn i:last-child {
+          color: var(--text-muted);
+          font-size: 0.72rem;
         }
 
         .nptel-btn:hover,
         .yt-btn:hover {
-          filter: brightness(1.1);
-          transform: translateY(-1px);
+          background: var(--surface);
+          border-color: var(--primary);
         }
 
         .nptel-btn span,
@@ -941,66 +922,68 @@ export default function GateCsPage() {
         }
 
         .resources-section {
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          padding: 1.75rem;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+          background: transparent;
+          border: none;
+          border-top: 1px solid var(--border);
+          border-radius: 0;
+          padding: 1.5rem 0 0 0;
+          box-shadow: none;
         }
         .resources-title {
-          font-size: 1.35rem;
-          font-weight: 700;
+          font-size: 1.05rem;
+          font-weight: 600;
           color: var(--heading-color);
-          margin: 0 0 0.35rem 0;
+          margin: 0 0 0.25rem 0;
           display: flex;
           align-items: center;
           gap: 0.5rem;
         }
         .resources-title i {
-          color: #10b981;
+          color: var(--text-muted);
         }
         .resources-subtitle {
           color: var(--text-secondary);
-          font-size: 0.9rem;
-          margin: 0 0 1.25rem 0;
+          font-size: 0.84rem;
+          margin: 0 0 1rem 0;
           line-height: 1.5;
         }
         .resources-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-          gap: 1rem;
+          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+          gap: 0.65rem;
         }
         .resource-card {
           display: flex;
           align-items: center;
-          gap: 1rem;
-          padding: 1rem 1.15rem;
-          background: var(--bg-light);
+          gap: 0.8rem;
+          padding: 0.75rem 0.95rem;
+          background: var(--surface);
           border: 1px solid var(--border);
-          border-radius: 10px;
+          border-radius: 8px;
           text-decoration: none;
-          transition: all 0.2s;
+          transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease;
           min-width: 0;
         }
         .resource-card:hover {
-          background: var(--surface);
-          border-color: #6366f1;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+          background: var(--bg-light);
+          border-color: var(--primary);
         }
         .resource-card:hover .resource-arrow {
-          color: #6366f1;
-          transform: translate(2px, -2px);
+          color: var(--primary);
         }
         .resource-icon {
-          width: 40px;
-          height: 40px;
-          border-radius: 10px;
+          width: 30px;
+          height: 30px;
+          border-radius: 6px;
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #fff;
-          font-size: 1rem;
+          background: var(--bg-light) !important;
+          color: var(--text-secondary);
+          border: 1px solid var(--border);
+          font-size: 0.82rem;
           flex-shrink: 0;
         }
         .resource-info {
@@ -1036,28 +1019,28 @@ export default function GateCsPage() {
             padding: 1rem;
           }
           .official-portals-section {
-            padding: 1.25rem 1rem;
-            border-radius: 12px;
+            padding: 0 0 1rem 0;
+            border-radius: 0;
           }
           .official-header h3 {
-            font-size: 1.05rem;
+            font-size: 0.9rem;
           }
           .official-subtitle {
             font-size: 0.785rem;
           }
           .official-grid {
             grid-template-columns: 1fr;
-            gap: 0.75rem;
+            gap: 0.55rem;
           }
           .official-card {
-            padding: 0.95rem;
+            padding: 0.65rem 0.85rem;
           }
           .subjects-grid {
             grid-template-columns: 1fr;
           }
           .resources-section {
-            padding: 1.25rem 1rem;
-            border-radius: 12px;
+            padding: 1.25rem 0 0 0;
+            border-radius: 0;
           }
           .resources-title {
             font-size: 1.15rem;

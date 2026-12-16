@@ -41,7 +41,7 @@ export default function Hero() {
             className="hero-title"
             style={{ marginTop: 0, marginBottom: "0.5rem" }}
           >
-            <span className="wave-hand">👋</span> Hi, I&apos;m Akshaya Parida
+            Hi, I&apos;m Akshaya Parida
           </h1>
 
           <p className="hero-description">

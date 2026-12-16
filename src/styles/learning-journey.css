@@ -134,7 +134,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10b981;
+  background: #2563eb;
 }
 
 .journey-pulse-ring {
@@ -144,7 +144,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.4);
+  background: rgba(37, 99, 235, 0.4);
   animation: journeyRadarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
@@ -214,7 +214,7 @@
 }
 
 .journey-step-btn.current {
-  border-color: #10b981;
+  border-color: #2563eb;
 }
 
 .step-num {
@@ -234,7 +234,7 @@
   font-weight: 700;
   padding: 0.1rem 0.35rem;
   border-radius: 3px;
-  background: #10b981;
+  background: #2563eb;
   color: #fff;
 }
 
@@ -281,8 +281,8 @@
 }
 
 .journey-tour-btn.playing {
-  background: #10b981;
-  border-color: #10b981;
+  background: #2563eb;
+  border-color: #2563eb;
   color: #ffffff;
 }
 
@@ -362,7 +362,7 @@
 }
 
 .journey-route-line.active {
-  stroke: #10b981;
+  stroke: #2563eb;
   stroke-width: 2.8;
   stroke-dasharray: 8,4;
   animation: dashRoute 20s linear infinite;
@@ -383,7 +383,7 @@
 }
 
 .journey-pin-pulse.current {
-  stroke: #10b981;
+  stroke: #2563eb;
 }
 
 @keyframes pinPulse {
@@ -414,7 +414,7 @@
 }
 
 .journey-pin-core.current {
-  fill: #10b981;
+  fill: #2563eb;
 }
 
 .journey-pin-number {
@@ -479,7 +479,7 @@
 }
 
 .journey-legend-dot.current {
-  background: #10b981;
+  background: #2563eb;
 }
 
 .journey-legend-dot.visited {
@@ -522,9 +522,9 @@
 }
 
 .journey-phase-pill.current {
-  color: #10b981;
-  border-color: rgba(16, 185, 129, 0.3);
-  background: rgba(16, 185, 129, 0.06);
+  color: #2563eb;
+  border-color: rgba(37, 99, 235, 0.3);
+  background: rgba(37, 99, 235, 0.06);
 }
 
 .journey-timeline-badge {
@@ -553,7 +553,7 @@
 
 .journey-tagline-box {
   padding: 0.65rem 0.85rem;
-  border-left: 3px solid #10b981;
+  border-left: 3px solid #2563eb;
   background: var(--bg-light);
   border-radius: 0 6px 6px 0;
   font-size: 0.84rem;
@@ -662,8 +662,8 @@
 }
 
 .journey-milestone-box.current-box {
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.03);
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, 0.03);
 }
 
 .journey-box-header {
@@ -757,7 +757,7 @@
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
-  color: #10b981;
+  color: #2563eb;
 }
 
 .journey-explore-title {

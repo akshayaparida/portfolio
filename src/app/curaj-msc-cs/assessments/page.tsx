@@ -878,8 +878,8 @@ function AssessmentsContent() {
 
         .hub-pill.highlight {
           color: var(--primary);
-          background: rgba(16, 185, 129, 0.08);
-          border-color: rgba(16, 185, 129, 0.25);
+          background: rgba(37, 99, 235, 0.08);
+          border-color: rgba(37, 99, 235, 0.25);
         }
 
         .hub-pill.accent {
@@ -989,7 +989,7 @@ function AssessmentsContent() {
 
         .subject-btn.active {
           border-color: var(--primary);
-          background: rgba(16, 185, 129, 0.08);
+          background: rgba(37, 99, 235, 0.08);
           color: var(--heading-color);
           font-weight: 600;
         }
@@ -998,7 +998,7 @@ function AssessmentsContent() {
           font-weight: 700;
           color: var(--primary);
           font-size: 0.8rem;
-          background: rgba(16, 185, 129, 0.12);
+          background: rgba(37, 99, 235, 0.12);
           padding: 0.15rem 0.4rem;
           border-radius: 4px;
         }
@@ -1006,7 +1006,7 @@ function AssessmentsContent() {
         .paper-badge {
           font-size: 0.7rem;
           font-weight: 700;
-          background: #10b981;
+          background: #2563eb;
           color: #ffffff;
           padding: 0.2rem 0.5rem;
           border-radius: 20px;
@@ -1037,12 +1037,12 @@ function AssessmentsContent() {
 
         .assessment-btn.active {
           border-color: var(--primary);
-          background: rgba(16, 185, 129, 0.08);
+          background: rgba(37, 99, 235, 0.08);
           font-weight: 700;
         }
 
         .status-live {
-          color: #10b981;
+          color: #2563eb;
           font-size: 0.76rem;
           font-weight: 700;
           display: inline-flex;
@@ -1112,9 +1112,9 @@ function AssessmentsContent() {
           gap: 0.4rem;
           padding: 0.35rem 0.85rem;
           border-radius: 20px;
-          background: rgba(16, 185, 129, 0.1);
-          color: #10b981;
-          border: 1px solid rgba(16, 185, 129, 0.25);
+          background: rgba(37, 99, 235, 0.1);
+          color: #2563eb;
+          border: 1px solid rgba(37, 99, 235, 0.25);
           font-size: 0.82rem;
           font-weight: 700;
         }
@@ -1332,7 +1332,7 @@ function AssessmentsContent() {
         }
 
         .overlay-badge {
-          background: rgba(16, 185, 129, 0.95);
+          background: rgba(37, 99, 235, 0.95);
           color: #ffffff;
           padding: 0.6rem 1.2rem;
           border-radius: 30px;
@@ -1449,9 +1449,9 @@ function AssessmentsContent() {
         }
 
         .q-marks-badge {
-          background: rgba(16, 185, 129, 0.12);
+          background: rgba(37, 99, 235, 0.12);
           color: var(--primary);
-          border: 1px solid rgba(16, 185, 129, 0.25);
+          border: 1px solid rgba(37, 99, 235, 0.25);
           font-weight: 700;
           font-size: 0.8rem;
           padding: 0.2rem 0.6rem;
@@ -1658,14 +1658,14 @@ function AssessmentsContent() {
         }
 
         .q-video-relevance-box {
-          background: rgba(16, 185, 129, 0.07);
-          border-left: 3px solid #10b981;
+          background: rgba(37, 99, 235, 0.07);
+          border-left: 3px solid #2563eb;
           border-radius: 0 6px 6px 0;
           padding: 0.55rem 0.8rem;
         }
 
         :global(html.dark) .q-video-relevance-box {
-          background: rgba(16, 185, 129, 0.1);
+          background: rgba(37, 99, 235, 0.1);
         }
 
         .q-video-relevance-label {
@@ -1674,7 +1674,7 @@ function AssessmentsContent() {
           gap: 0.35rem;
           font-size: 0.72rem;
           font-weight: 750;
-          color: #10b981;
+          color: #2563eb;
           text-transform: uppercase;
           letter-spacing: 0.04em;
           margin-bottom: 0.2rem;
@@ -1830,7 +1830,7 @@ function AssessmentsContent() {
 
         .output-header {
           background: #111827;
-          color: #10b981;
+          color: #2563eb;
           display: flex;
           align-items: center;
           gap: 0.5rem;
@@ -1858,7 +1858,7 @@ function AssessmentsContent() {
           width: 64px;
           height: 64px;
           border-radius: 50%;
-          background: rgba(16, 185, 129, 0.1);
+          background: rgba(37, 99, 235, 0.1);
           color: var(--primary);
           display: flex;
           align-items: center;

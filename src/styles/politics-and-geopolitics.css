@@ -135,7 +135,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10b981;
+  background: #2563eb;
 }
 
 .pol-radar-ping {
@@ -145,7 +145,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.4);
+  background: rgba(37, 99, 235, 0.4);
   animation: radarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
@@ -287,7 +287,7 @@
 }
 
 .pol-beacon-pulse.myanmar {
-  stroke: #10b981;
+  stroke: #2563eb;
 }
 
 .pol-beacon-pulse.corridor {
@@ -323,7 +323,7 @@
 }
 
 .pol-beacon-ring.myanmar {
-  stroke: #10b981;
+  stroke: #2563eb;
 }
 
 .pol-beacon-ring.corridor {
@@ -348,7 +348,7 @@
 }
 
 .pol-beacon-core.myanmar {
-  fill: #10b981;
+  fill: #2563eb;
 }
 
 .pol-beacon-core.corridor {
@@ -446,7 +446,7 @@
 }
 
 .pol-legend-dot.emerald {
-  background: #10b981;
+  background: #2563eb;
 }
 
 .pol-legend-box {
@@ -525,9 +525,9 @@
 }
 
 .pol-status-badge.strategic-chokepoint {
-  color: #10b981;
-  border-color: rgba(16, 185, 129, 0.3);
-  background: rgba(16, 185, 129, 0.06);
+  color: #2563eb;
+  border-color: rgba(37, 99, 235, 0.3);
+  background: rgba(37, 99, 235, 0.06);
 }
 
 .pol-status-badge.under-construction {
@@ -690,7 +690,7 @@
 
 .pol-search-input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
   background: var(--surface);
 }
 

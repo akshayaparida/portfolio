@@ -121,7 +121,7 @@ export default function PracticeQuiz({ questions }: PracticeQuizProps) {
   };
 
   const timerColor =
-    timeLeft > 30 ? "#10b981" : timeLeft > 10 ? "#f59e0b" : "#ef4444";
+    timeLeft > 30 ? "#2563eb" : timeLeft > 10 ? "#f59e0b" : "#ef4444";
 
   const [filterGateOnly, setFilterGateOnly] = useState(false);
 
@@ -233,9 +233,9 @@ export default function PracticeQuiz({ questions }: PracticeQuizProps) {
             gap: 0.4rem;
             padding: 0.35rem 0.85rem;
             border-radius: 9999px;
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            color: #10b981;
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            color: var(--heading-color);
             font-size: 0.82rem;
             font-weight: 600;
             margin-bottom: 0.85rem;
@@ -328,7 +328,7 @@ export default function PracticeQuiz({ questions }: PracticeQuizProps) {
           }
           .final-score span {
             font-weight: 700;
-            color: #10b981;
+            color: #2563eb;
           }
           .score-bar-container {
             width: 100%;
@@ -343,7 +343,7 @@ export default function PracticeQuiz({ questions }: PracticeQuizProps) {
           }
           .score-bar {
             height: 100%;
-            background: #10b981;
+            background: #2563eb;
             transition: width 1s ease-out;
           }
           .timeout-summary {
@@ -608,15 +608,15 @@ export default function PracticeQuiz({ questions }: PracticeQuizProps) {
         }
 
         .filter-btn.gate-filter {
-          color: #10b981;
-          border-color: rgba(16, 185, 129, 0.3);
-          background: rgba(16, 185, 129, 0.06);
+          color: var(--heading-color);
+          border-color: var(--border);
+          background: var(--bg-light);
         }
 
         .filter-btn.gate-filter.active {
-          background: #10b981;
-          color: #ffffff;
-          border-color: #10b981;
+          background: var(--heading-color);
+          color: var(--surface);
+          border-color: var(--heading-color);
         }
 
         .jump-pills-list {
@@ -642,7 +642,7 @@ export default function PracticeQuiz({ questions }: PracticeQuizProps) {
         }
 
         .jump-pill:hover {
-          border-color: #10b981;
+          border-color: #2563eb;
           transform: translateY(-1px);
         }
 
@@ -699,11 +699,11 @@ export default function PracticeQuiz({ questions }: PracticeQuizProps) {
           gap: 0.3rem;
           padding: 0.15rem 0.55rem;
           border-radius: 6px;
-          background: rgba(16, 185, 129, 0.12);
-          border: 1px solid rgba(16, 185, 129, 0.3);
-          color: #10b981;
+          background: #f1f5f9;
+          border: 1px solid var(--border);
+          color: var(--heading-color);
           font-size: 0.72rem;
-          font-weight: 800;
+          font-weight: 700;
           letter-spacing: 0.02em;
         }
 

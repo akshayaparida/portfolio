@@ -370,86 +370,84 @@ export default function AudioReader({
       {/* Main Docked Audio Reader Card in Module Header */}
       <div
         ref={playerCardRef}
-        className={`audio-reader-card ${isPlaying ? "is-active" : ""}`}
+        className={`audio-reader-card ${isPlaying ? "is-active" : "is-compact"}`}
         aria-label="Audio Reader"
       >
-        {/* Top Bar: Title, Badge, and Soundwave Animation */}
-        <div className="audio-reader-top">
-          <div className="audio-reader-title-row">
-            <div className="audio-icon-pulse">
-              <i className="fa-solid fa-headphones"></i>
-            </div>
-            <div>
-              <div className="audio-title-text">
-                Listen to Notes{" "}
-                <span className="audio-ai-pill">Text-to-Speech</span>
+        {isPlaying && (
+          <>
+            {/* Top Bar: Title, Badge, and Soundwave Animation */}
+            <div className="audio-reader-top">
+              <div className="audio-reader-title-row">
+                <div className="audio-icon-pulse">
+                  <i className="fa-solid fa-headphones"></i>
+                </div>
+                <div>
+                  <div className="audio-title-text">
+                    Listen to Notes{" "}
+                    <span className="audio-ai-pill">Text-to-Speech</span>
+                  </div>
+                  <div className="audio-subtitle-text">
+                    {activeSectionTitle ? (
+                      <>
+                        <i
+                          className="fa-solid fa-bookmark"
+                          style={{ marginRight: 5 }}
+                        />
+                        Reading Section: <strong>{activeSectionTitle}</strong>
+                      </>
+                    ) : (
+                      "Full Module Audio Lecture"
+                    )}
+                  </div>
+                </div>
               </div>
-              <div className="audio-subtitle-text">
-                {activeSectionTitle ? (
-                  <>
-                    <i
-                      className="fa-solid fa-bookmark"
-                      style={{ marginRight: 5, color: "#10b981" }}
-                    />
-                    Reading Section: <strong>{activeSectionTitle}</strong>
-                  </>
+
+              {/* Sound Wave Equalizer Animation (Active when Playing) */}
+              <div
+                className={`sound-wave-bars ${!isPaused ? "animating" : ""}`}
+                aria-hidden="true"
+              >
+                <span className="wave-bar bar-1"></span>
+                <span className="wave-bar bar-2"></span>
+                <span className="wave-bar bar-3"></span>
+                <span className="wave-bar bar-4"></span>
+                <span className="wave-bar bar-5"></span>
+              </div>
+            </div>
+
+            {/* Live Reading Snippet Box */}
+            <div className="audio-snippet-box">
+              <div className="audio-snippet-label">
+                {isPaused ? (
+                  <span className="status-badge paused">
+                    <i className="fa-solid fa-pause"></i> Paused
+                  </span>
                 ) : (
-                  "Full Module Audio Lecture & Mathematical Explanations"
+                  <span className="status-badge speaking">
+                    <i className="fa-solid fa-volume-high"></i> Speaking
+                  </span>
+                )}
+                {chunks.length > 0 && (
+                  <span className="chunk-counter">
+                    Paragraph {currentChunkIndex + 1} of {chunks.length} (
+                    {progressPercent}%)
+                  </span>
                 )}
               </div>
+              <p className="audio-snippet-text">{currentSnippet}</p>
+
+              {/* Progress Line */}
+              {chunks.length > 0 && (
+                <div className="audio-progress-track">
+                  <div
+                    className="audio-progress-fill"
+                    style={{ width: `${progressPercent}%` }}
+                  ></div>
+                </div>
+              )}
             </div>
-          </div>
-
-          {/* Sound Wave Equalizer Animation (Active when Playing) */}
-          <div
-            className={`sound-wave-bars ${isPlaying && !isPaused ? "animating" : ""}`}
-            aria-hidden="true"
-          >
-            <span className="wave-bar bar-1"></span>
-            <span className="wave-bar bar-2"></span>
-            <span className="wave-bar bar-3"></span>
-            <span className="wave-bar bar-4"></span>
-            <span className="wave-bar bar-5"></span>
-          </div>
-        </div>
-
-        {/* Live Reading Snippet Box */}
-        <div className="audio-snippet-box">
-          <div className="audio-snippet-label">
-            {isPlaying ? (
-              isPaused ? (
-                <span className="status-badge paused">
-                  <i className="fa-solid fa-pause"></i> Paused
-                </span>
-              ) : (
-                <span className="status-badge speaking">
-                  <i className="fa-solid fa-volume-high"></i> Speaking
-                </span>
-              )
-            ) : (
-              <span className="status-badge ready">
-                <i className="fa-solid fa-circle-check"></i> Ready
-              </span>
-            )}
-            {chunks.length > 0 && isPlaying && (
-              <span className="chunk-counter">
-                Paragraph {currentChunkIndex + 1} of {chunks.length} (
-                {progressPercent}%)
-              </span>
-            )}
-          </div>
-          <p className="audio-snippet-text">{currentSnippet}</p>
-
-          {/* Progress Line */}
-          {chunks.length > 0 && isPlaying && (
-            <div className="audio-progress-track">
-              <div
-                className="audio-progress-fill"
-                style={{ width: `${progressPercent}%` }}
-              ></div>
-            </div>
-          )}
-        </div>
+          </>
+        )}
 
         {/* Controls Row */}
         <div className="audio-controls-row">
@@ -564,7 +562,7 @@ export default function AudioReader({
                             marginRight: 8,
                             color:
                               selectedVoiceURI === v.voiceURI
-                                ? "#10b981"
+                                ? "#2563eb"
                                 : "#94a3b8",
                           }}
                         />

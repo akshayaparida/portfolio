@@ -624,9 +624,9 @@ export default function ProfessionalCommunicationPage() {
                 }}
                 className="cia-quick-link"
                 style={{
-                  background: "rgba(16, 185, 129, 0.08)",
-                  borderColor: "rgba(16, 185, 129, 0.25)",
-                  color: "#059669",
+                  background: "rgba(37, 99, 235, 0.08)",
+                  borderColor: "rgba(37, 99, 235, 0.25)",
+                  color: "#1d4ed8",
                 }}
                 title="View CURAJ CSC-406 Official Syllabus Sheet"
               >
@@ -746,13 +746,13 @@ export default function ProfessionalCommunicationPage() {
         <section className="predicted-hero-callout">
           <div
             className="callout-glass-card"
-            style={{ borderColor: "rgba(16, 185, 129, 0.4)" }}
+            style={{ borderColor: "rgba(37, 99, 235, 0.4)" }}
           >
             <div className="callout-content-side">
               <div className="callout-meta-row">
                 <span
                   className="callout-badge"
-                  style={{ background: "#059669", color: "#ffffff" }}
+                  style={{ background: "#1d4ed8", color: "#ffffff" }}
                 >
                   <i className="fa-solid fa-file-shield"></i> Official Paper:
                   PCCIA126.jpeg
@@ -825,7 +825,7 @@ export default function ProfessionalCommunicationPage() {
               <span>6-Unit Syllabus</span>
               <span
                 className="tab-count-badge highlight"
-                style={{ background: "#059669" }}
+                style={{ background: "#1d4ed8" }}
               >
                 Doc Scan
               </span>
@@ -1571,9 +1571,9 @@ export default function ProfessionalCommunicationPage() {
                   <span
                     className="paper-header-badge"
                     style={{
-                      background: "rgba(16, 185, 129, 0.08)",
-                      color: "#059669",
-                      borderColor: "rgba(16, 185, 129, 0.25)",
+                      background: "rgba(37, 99, 235, 0.08)",
+                      color: "#1d4ed8",
+                      borderColor: "rgba(37, 99, 235, 0.25)",
                     }}
                   >
                     <i className="fa-solid fa-file-image"></i> Official
@@ -1613,8 +1613,8 @@ export default function ProfessionalCommunicationPage() {
                     download="CURAJ-CSC406-Professional-Communication-Syllabus.jpeg"
                     className="paper-action-btn download"
                     style={{
-                      background: "#059669",
-                      borderColor: "#059669",
+                      background: "#1d4ed8",
+                      borderColor: "#1d4ed8",
                     }}
                   >
                     <i className="fa-solid fa-download"></i>
@@ -1661,8 +1661,8 @@ export default function ProfessionalCommunicationPage() {
                     style={{
                       padding: "0.85rem 1.1rem",
                       fontSize: "0.85rem",
-                      background: "rgba(16, 185, 129, 0.06)",
-                      borderTop: "1px solid rgba(16, 185, 129, 0.2)",
+                      background: "rgba(37, 99, 235, 0.06)",
+                      borderTop: "1px solid rgba(37, 99, 235, 0.2)",
                       color: "var(--text-secondary)",
                       display: "flex",
                       alignItems: "center",
@@ -1674,7 +1674,7 @@ export default function ProfessionalCommunicationPage() {
                     <div>
                       <i
                         className="fa-solid fa-circle-check"
-                        style={{ color: "#059669", marginRight: "0.4rem" }}
+                        style={{ color: "#1d4ed8", marginRight: "0.4rem" }}
                       ></i>
                       <strong>Official CURAJ Curriculum Document:</strong>{" "}
                       Contains complete Course Outline, 5 Course Objectives,
@@ -1686,7 +1686,7 @@ export default function ProfessionalCommunicationPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
-                        color: "#059669",
+                        color: "#1d4ed8",
                         fontWeight: 700,
                         fontSize: "0.82rem",
                         display: "inline-flex",
@@ -2218,9 +2218,9 @@ export default function ProfessionalCommunicationPage() {
         }
 
         .outline-syllabus-link {
-          background: rgba(16, 185, 129, 0.08);
-          border: 1px solid rgba(16, 185, 129, 0.25);
-          color: #059669;
+          background: rgba(37, 99, 235, 0.08);
+          border: 1px solid rgba(37, 99, 235, 0.25);
+          color: #1d4ed8;
           font-size: 0.76rem;
           font-weight: 700;
           padding: 0.25rem 0.6rem;
@@ -2233,14 +2233,14 @@ export default function ProfessionalCommunicationPage() {
         }
 
         .outline-syllabus-link:hover {
-          background: rgba(16, 185, 129, 0.15);
-          border-color: #059669;
+          background: rgba(37, 99, 235, 0.15);
+          border-color: #1d4ed8;
         }
 
         :global(html.dark) .outline-syllabus-link {
-          background: rgba(16, 185, 129, 0.12);
-          border-color: rgba(16, 185, 129, 0.3);
-          color: #34d399;
+          background: rgba(37, 99, 235, 0.12);
+          border-color: rgba(37, 99, 235, 0.3);
+          color: #60a5fa;
         }
 
         :global(html.dark) .outline-header {
@@ -2399,12 +2399,12 @@ export default function ProfessionalCommunicationPage() {
         }
 
         .tab-count-badge.highlight {
-          background: #10b981;
+          background: #2563eb;
           color: #ffffff;
         }
 
         :global(html.dark) .tab-count-badge.highlight {
-          background: #059669;
+          background: #1d4ed8;
           color: #ffffff;
         }
 
@@ -3635,26 +3635,33 @@ export default function ProfessionalCommunicationPage() {
           display: inline-flex;
           align-items: center;
           justify-content: space-between;
-          padding: 0.6rem 1rem;
-          background: #2563eb;
-          color: #ffffff;
+          padding: 0.55rem 0.85rem;
+          background: var(--bg-light);
+          color: var(--heading-color);
+          border: 1px solid var(--border);
           border-radius: 8px;
           text-decoration: none;
-          font-weight: 600;
-          font-size: 0.825rem;
-          transition: all 0.15s ease;
+          font-weight: 500;
+          font-size: 0.81rem;
+          transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease;
         }
 
         .nptel-link-btn:hover {
-          background: #1d4ed8;
+          background: var(--surface);
+          border-color: var(--primary);
         }
 
         :global(html.dark) .nptel-link-btn {
-          background: #2563eb;
+          background: #111317;
+          color: #e2e8f0;
+          border-color: #272c35;
         }
 
         :global(html.dark) .nptel-link-btn:hover {
-          background: #3b82f6;
+          background: #1a1d24;
+          border-color: #60a5fa;
         }
 
         /* Predicted Paper Hero Callout */
@@ -3663,23 +3670,21 @@ export default function ProfessionalCommunicationPage() {
         }
 
         .callout-glass-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-top: 3px solid #2563eb;
-          border-radius: 12px;
-          padding: 1.35rem 1.75rem;
+          background: var(--bg-light);
+          border: 1px solid var(--border) !important;
+          border-radius: 8px;
+          padding: 0.95rem 1.15rem;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 2rem;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+          gap: 1.25rem;
+          box-shadow: none;
         }
 
         :global(html.dark) .callout-glass-card {
           background: #16181d;
-          border-color: #272c35;
-          border-top-color: #3b82f6;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+          border-color: #272c35 !important;
+          box-shadow: none;
         }
 
         .callout-content-side {
@@ -3772,14 +3777,15 @@ export default function ProfessionalCommunicationPage() {
         }
 
         .callout-btn.primary {
-          background: #2563eb;
-          color: #ffffff;
-          border: 1px solid #2563eb;
+          background: var(--surface);
+          color: var(--heading-color);
+          border: 1px solid var(--border);
+          font-weight: 500;
         }
 
         .callout-btn.primary:hover {
-          background: #1d4ed8;
-          border-color: #1d4ed8;
+          border-color: var(--primary);
+          color: var(--primary);
         }
 
         .callout-btn.secondary {

@@ -321,7 +321,7 @@ const Heading5 = ({
 function cleanAlertChildren(node: React.ReactNode): React.ReactNode {
   if (typeof node === "string") {
     return node.replace(
-      /^\s*(\[!?(?:TIP|NOTE|WARNING|CAUTION|IMPORTANT|QUESTION|LOGIC|ANSWER|SOLUTION|EXAM SHORTCUT|EXAM TIP|LAB QUESTION|SYNTAX & LOGIC)\]?:?)\s*/i,
+      /^\s*(\[!?(?:TIP|NOTE|WARNING|CAUTION|IMPORTANT|QUESTION|LOGIC|ANSWER|SOLUTION|BLOG|DEEPDIVE|EXAM SHORTCUT|EXAM TIP|LAB QUESTION|SYNTAX & LOGIC)\]?:?)\s*/i,
       "",
     );
   }
@@ -354,28 +354,36 @@ function cleanAlertChildren(node: React.ReactNode): React.ReactNode {
   return node;
 }
 
-const CollapsibleAnswerCallout = ({
+const CollapsibleCallout = ({
   children,
+  variant,
+  showLabel,
+  hideLabel,
+  showIcon,
+  hideIcon,
 }: {
   children: React.ReactNode;
+  variant: "answer" | "blog";
+  showLabel: string;
+  hideLabel: string;
+  showIcon: string;
+  hideIcon: string;
 }) => {
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <div className="callout-box callout-answer">
+    <div className={`callout-box callout-${variant}`}>
       <button
         type="button"
-        className="callout-answer-toggle"
+        className={`callout-${variant}-toggle`}
         aria-expanded={revealed}
         onClick={() => setRevealed((prev) => !prev)}
       >
-        <span className="callout-answer-toggle-label">
+        <span className={`callout-${variant}-toggle-label`}>
           <i
-            className={`fa-solid ${revealed ? "fa-eye-slash" : "fa-eye"} callout-icon-glyph`}
+            className={`fa-solid ${revealed ? hideIcon : showIcon} callout-icon-glyph`}
           ></i>
-          <span>
-            {revealed ? "Hide Answer & Reasoning" : "Show Answer & Reasoning"}
-          </span>
+          <span>{revealed ? hideLabel : showLabel}</span>
         </span>
         <i
           className={`fa-solid ${revealed ? "fa-chevron-up" : "fa-chevron-down"}`}
@@ -397,9 +405,29 @@ const Blockquote = ({
 
   if (/^(\[!ANSWER\]|\[!SOLUTION\]|ANSWER:|SOLUTION:)/i.test(trimmed)) {
     return (
-      <CollapsibleAnswerCallout>
+      <CollapsibleCallout
+        variant="answer"
+        showLabel="Show Answer & Reasoning"
+        hideLabel="Hide Answer & Reasoning"
+        showIcon="fa-eye"
+        hideIcon="fa-eye-slash"
+      >
         {cleanAlertChildren(children)}
-      </CollapsibleAnswerCallout>
+      </CollapsibleCallout>
+    );
+  }
+
+  if (/^(\[!BLOG\]|\[!DEEPDIVE\]|BLOG:)/i.test(trimmed)) {
+    return (
+      <CollapsibleCallout
+        variant="blog"
+        showLabel="Read Blog Deep-Dive"
+        hideLabel="Hide Blog Deep-Dive"
+        showIcon="fa-book-open"
+        hideIcon="fa-book-open"
+      >
+        {cleanAlertChildren(children)}
+      </CollapsibleCallout>
     );
   }
 
