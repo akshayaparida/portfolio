@@ -4,55 +4,41 @@ export const complexityNpCompleteModule: LearningModule = {
   id: "10-complexity-np-complete",
   title: "11. NP-Completeness & Complexity Classes",
   description:
-    "P, NP, NP-Complete, and NP-Hard classes, polynomial-time reductions, Cook-Levin Theorem, Karp's 21 problems, approximation strategies, and classic polynomial verifiers across C, C++, and Python",
+    "P, NP, Co-NP, NP-Hard & NP-Complete classes, polynomial-time reductions, Cook-Levin theorem, Karp's 21 problems, pseudo-polynomial vs polynomial time, 2-approximation for Vertex Cover, pseudocode, C & Python implementations, and 6 verified GATE CS & UGC NET PYQs",
   status: "completed",
-  tags: ["Algorithm", "GATE CS", "UGC NET", "NPTEL"],
+  tags: [
+    "Algorithms",
+    "NP-Completeness",
+    "Complexity Classes",
+    "Reductions",
+    "GATE CS",
+    "UGC NET",
+    "C",
+    "Python",
+  ],
   detailedContent: `# NP-Completeness, Reductions & Intractability
 
-> **NPTEL / GATE CS / UGC NET Advanced Subject**
-> Key Exam Questions: Venn diagram relationships ($P \\subseteq NP$, $P \\ne NP$ conjecture), Cook-Levin theorem, Polynomial-time reduction direction ($A \\le_p B$), contrapositive deductions, and classic NP-Complete problem equivalences.
+In **PracticePaper.in GATE CS** and **UGC NET Paper II (Theory of Computation & Algorithms)**, complexity theory tests **exact set inclusions** ($P \\subseteq NP$, $\\text{NPC} = NP \\cap \\text{NP-Hard}$), **polynomial-time reduction direction** ($A \\le_p B$), **pseudo-polynomial traps** (0/1 Knapsack & Subset Sum), and **classic P vs NP-Complete boundaries** (2-SAT vs 3-SAT, Eulerian vs Hamiltonian).
 
 ---
 
-## 1. Prerequisites & What You Should Know
+## 1. Decision Problems, DTM vs NTM & Polynomial Time
 
-Before studying complexity theory, ensure you understand:
-- **Decision vs Optimization Problems**:
-  - *Optimization*: "Find the minimum-weight Hamiltonian cycle in $G$."
-  - *Decision*: "Does there exist a Hamiltonian cycle in $G$ with weight $\\le k$?"
-  - NP-Completeness is strictly formulated for **Decision Problems** (Yes/No answers). Any optimization problem can be cast as a decision problem via binary search over bound $k$.
-- **Turing Machines**:
-  - *Deterministic Turing Machine (DTM)*: Follows exactly one unique execution branch for each state and input symbol.
-  - *Nondeterministic Turing Machine (NTM)*: Can evaluate multiple execution branches simultaneously ("magically" guessing the right branch).
-- **Polynomial Time ($O(n^k)$)**: Runtimes like $O(n)$, $O(n^2)$, $O(n^3)$ considered "tractable" or "efficient". Runtimes like $O(2^n)$ or $O(n!)$ considered "intractable".
-
----
-
-## 2. Conceptual Intuition: The Sudoku Analogy & The Millennium Prize
-
-\`\`\`
-The Sudoku / Jigsaw Puzzle Analogy:
-- Finding a Solution from Scratch (SOLVING):
-  Solving an expert 25x25 Sudoku or assembling a 2,000-piece white jigsaw puzzle
-  requires agonizing trial, error, backtracking, and exponential time (NP Search).
-
-- Checking a Proposed Solution (VERIFYING):
-  If someone hands you a completed Sudoku board, checking that every row, column,
-  and box contains digits 1-9 takes only a few seconds of simple scanning!
-  Verification runs in fast POLYNOMIAL TIME (Class P)!
-\`\`\`
-
-### The $P$ vs $NP$ Question ($1,000,000 Clay Millennium Prize)
-- **$P$**: Problems that are easy to **SOLVE** (in polynomial time).
-- **$NP$**: Problems whose solutions are easy to **VERIFY** (in polynomial time).
-- Does $P = NP$? If someone proves $P = NP$, it means *any problem that can be verified easily can also be solved easily*!
-- Most computer scientists believe **$P \\ne NP$**.
+1. **Decision vs. Optimization Problems:**
+   - *Optimization:* "Find the **minimum** vertex cover in graph $G$." (Belongs to NPO / NP-Hard, **not** strictly in NP).
+   - *Decision:* "Does $G$ have a vertex cover of size **$\\le k$**?" (Yes/No output — NP-Completeness is strictly defined for **decision problems**).
+2. **Deterministic (DTM) vs. Nondeterministic (NTM) Turing Machine:**
+   - **DTM:** Unique next transition at each step. Solves **Class P** in $O(n^k)$ time.
+   - **NTM:** Can guess a polynomial-length certificate (witness) and verify it deterministically in $O(n^k)$ time.
+3. **Tractable vs. Intractable:**
+   - **Polynomial ($O(n^k)$):** Considered tractable/efficient ($n, n^2, n^3$).
+   - **Exponential ($O(2^n), O(n!)$):** Considered intractable as $n$ grows.
 
 ---
 
-## 3. The Four Fundamental Complexity Classes
+## 2. The Complexity Universe: P, NP, Co-NP, NP-Hard & NP-Complete
 
-\`\`\`
+\`\`\`text
                   Complexity Universe (Assuming P != NP)
     +-------------------------------------------------------------+
     |                         NP-HARD                             |
@@ -67,102 +53,189 @@ The Sudoku / Jigsaw Puzzle Analogy:
     |          |                                      |           |
     |          |         +---------------+            |           |
     |          |         |       P       |            |           |
-    |          |         | (Sort, Short- |            |           |
-    |          |         |  est Path,    |            |           |
-    |          |         |  2-SAT, Prim) |            |           |
+    |          |         | (Sort, 2-SAT, |            |           |
+    |          |         |  Euler, MST)  |            |           |
     |          |         +---------------+            |           |
     |          +--------------------------------------+           |
     +-------------------------------------------------------------+
 \`\`\`
 
-1. **Class P (Polynomial Time)**:
-   Decision problems solvable by a Deterministic Turing Machine in $O(n^k)$ time.
-2. **Class NP (Nondeterministic Polynomial Time)**:
-   Decision problems verifiable in $O(n^k)$ time by a deterministic algorithm when supplied with a polynomial-sized certificate (witness).
-3. **NP-Hard**:
-   A problem $H$ is NP-Hard if **every problem in $NP$ can be polynomial-time reduced to $H$**:
-   $$\\forall L \\in NP, \\quad L \\le_p H$$
-   *(Note: $H$ does NOT need to be in $NP$. For example, the Halting Problem is NP-Hard, but is undecidable!)*
-4. **NP-Complete (NPC)**:
-   A problem $X$ is NP-Complete if:
-   1. $X \\in NP$ (verifiable in polynomial time), AND
-   2. $X \\in \\text{NP-Hard}$ (at least as hard as everything in NP).
+- **Class $P$:** Decision problems **solvable** in polynomial time by a DTM.
+- **Class $NP$:** Decision problems **verifiable** in polynomial time by a DTM given a polynomial-size certificate. Every problem in $NP$ is **decidable** (brute-force over all certificates takes exponential time, never undecidable).
+- **Class $\\text{Co-NP}$:** Complements of problems in $NP$ ("NO" instances have polynomial-time verifiable certificates, e.g., Tautology / Unsatisfiability).
+- **NP-Hard:** A problem $H$ such that $\\forall L \\in NP, \\; L \\le_p H$. $H$ does **not** have to be in $NP$ (e.g., the **Halting Problem** is NP-Hard and undecidable!).
+- **NP-Complete (NPC):** $X \\in NP \\;\\land\\; X \\in \\text{NP-Hard}$. If **any** NPC problem is solved in polynomial time, then **$P = NP$**.
 
 ---
 
-## 4. Polynomial-Time Reductions ($A \\le_p B$)
+## 3. Polynomial-Time Reductions
 
-If problem $A$ reduces to problem $B$ in polynomial time ($A \\le_p B$), it means:
-**Problem $B$ is AT LEAST AS HARD AS problem $A$**.
+If $A$ reduces to $B$ in polynomial time (**$A \\le_p B$**), there exists a polynomial-time computable function $f$ such that $x \\in A \\iff f(x) \\in B$. Meaning: **$B$ is at least as hard as $A$**.
 
+\`\`\`text
+   Input x for A  ---> [ Poly-Time Transform f(x) ] ---> Input f(x) for B
+                                                               |
+                                                        [ Solver for B ]
+                                                               |
+   Answer for A   <-------------------------------------  Yes / No
 \`\`\`
-   Input for A ----> [ Poly-Time Transformer: f(x) ] ----> Input for B
-                                                                 |
-                                                          [ Solver for B ]
-                                                                 |
-   Answer for A <--------------------------------------- Answer for B
-\`\`\`
 
-### GATE Exam Deductive Rules:
-- **Rule 1 (Easy implies Easy)**: If $A \\le_p B$ and $B \\in P$, then $A \\in P$.
-- **Rule 2 (Hard implies Hard)**: If $A \\le_p B$ and $A$ is NP-Hard, then $B$ is NP-Hard!
-- **GATE TRAP 1**: If $A \\le_p B$ and $A \\in P$, this tells us **NOTHING** about $B$ ($B$ could be easy or impossible).
-- **GATE TRAP 2**: If $A \\le_p B$ and $B$ is NP-Complete, this tells us **NOTHING** about $A$.
+### Exam Deduction Rules (Zero-Mistake Matrix)
+- **Easiness flows backward:** If $A \\le_p B$ and $B \\in P \\implies A \\in P$.
+- **Hardness flows forward:** If $A \\le_p B$ and $A \\in \\text{NP-Hard} \\implies B \\in \\text{NP-Hard}$.
+- **To prove a new problem $Y$ is NP-Complete:**
+  1. Show **$Y \\in NP$** (give a poly-time verifier).
+  2. Pick a **known** NPC problem $X$ and reduce **$X \\le_p Y$** (NOT $Y \\le_p X$!).
+- **Classic Traps:**
+  - $A \\le_p B$ and $A \\in P$ tells us **nothing** about $B$.
+  - $A \\le_p B$ and $B \\in \\text{NPC}$ tells us **nothing** about $A$ (except $A \\in NP$ if $B \\in NP$).
 
 ---
 
-## 5. Cook-Levin Theorem & Karp's 21 NP-Complete Problems
+## 4. Cook–Levin Theorem, Karp's Chain & P vs NPC Boundaries
 
-### The Cook-Levin Theorem (1971)
-Stephen Cook and Leonid Levin proved that **Boolean Satisfiability (SAT)** is NP-Complete from first principles by simulating the transitions of any arbitrary Nondeterministic Turing Machine as a polynomial-sized boolean formula!
+### Cook–Levin Theorem (1971)
+**Boolean Satisfiability (SAT)** was the **first** problem proven NP-Complete from first principles by encoding any NTM computation tableau into a polynomial-size Boolean formula.
 
-### Classic Reduction Chain:
-$$\\text{Circuit-SAT} \\le_p \\text{3-SAT} \\le_p \\text{Clique} \\le_p \\text{Vertex Cover} \\le_p \\text{Hamiltonian Cycle} \\le_p \\text{TSP (Decision)}$$
+### Standard Reduction Chain
+$$\\text{Circuit-SAT} \\le_p \\text{SAT} \\le_p \\text{3-SAT} \\le_p \\text{Clique} \\le_p \\text{Independent Set} \\le_p \\text{Vertex Cover} \\le_p \\text{Hamiltonian Cycle} \\le_p \\text{TSP (Decision)}$$
 
 | Problem | Description | Complexity Status |
-|:---|:---|:---|
-| **2-SAT** | Boolean formula with 2 literals per clause | **In P** ($O(V + E)$ via SCCs) |
-| **3-SAT** | Boolean formula with 3 literals per clause | **NP-Complete** |
-| **Eulerian Tour**| Traverse every edge exactly once | **In P** ($O(V + E)$ degree check) |
-| **Hamiltonian Cycle**| Traverse every vertex exactly once | **NP-Complete** |
-| **Shortest Path**| Path with minimum total weight | **In P** ($O((V+E)\\log V)$ Dijkstra) |
-| **Longest Simple Path**| Simple path with maximum weight | **NP-Complete** |
-| **Halting Problem**| Will a given program terminate? | **Undecidable** (Not in NP!) |
+| :--- | :--- | :--- |
+| **2-SAT (2CNFSAT)** | At most 2 literals per clause | **In P** ($O(V + E)$ via Implication Graph SCCs) |
+| **3-SAT** | 3 literals per clause | **NP-Complete** |
+| **Eulerian Tour** | Traverse every edge once | **In P** ($O(V + E)$ degree check) |
+| **Hamiltonian Cycle** | Visit every vertex once | **NP-Complete** |
+| **Shortest Simple Path** | Min-weight path (no neg cycles) | **In P** (Dijkstra / Bellman–Ford) |
+| **Longest Simple Path** | Max-weight simple path | **NP-Complete** |
+| **Subset Sum / 0-1 Knapsack** | Decision version with target $W$ | **NP-Complete** ($O(nW)$ is pseudo-polynomial!) |
+| **Halting Problem** | Does program $M$ halt on $w$? | **Undecidable** (NP-Hard, NOT in NP) |
 
 ---
 
-## 6. How Software Engineers Cope with NP-Completeness
+### Immediate Real GATE CS & UGC NET PYQs — Complexity Classes
 
-When facing an NP-Complete problem in industry:
-1. **Approximation Algorithms**: Settle for a provably near-optimal solution in polynomial time (e.g. 2-approximation for Vertex Cover).
-2. **Pseudo-Polynomial Algorithms**: Use Dynamic Programming if numerical parameters are small (e.g., 0/1 Knapsack runs in $O(nW)$ time).
-3. **Branch-and-Bound / SAT Solvers**: Exploit specialized pruning heuristics that solve most real-world instances in seconds despite worst-case exponential theory.
-4. **Special Graph Classes**: Many NP-hard problems become solvable in $O(n)$ time on trees, planar graphs, or chordal graphs.
+#### PYQ 1 — GATE CSE 2006
+> Let $S$ be an NP-complete problem and $Q$ and $R$ be two other problems not known to be in NP. $Q$ is polynomial-time reducible to $S$ ($Q \\le_p S$) and $S$ is polynomial-time reducible to $R$ ($S \\le_p R$). Which one of the following statements is true?
+> - (A) $R$ is NP-complete
+> - (B) $R$ is NP-hard
+> - (C) $Q$ is NP-complete
+> - (D) $Q$ is NP-hard
+
+> [!ANSWER]
+> **Answer:** **(B) $R$ is NP-hard**
+>
+> **Reasoning:** Since $S$ is NP-complete (hence NP-hard) and $S \\le_p R$, hardness flows forward: $R$ is **NP-hard**. However, $R$ is *not known to be in NP*, so we cannot conclude $R$ is NP-complete. Meanwhile, $Q \\le_p S$ tells us $Q$ is no harder than $S$, which implies neither NP-completeness nor NP-hardness for $Q$.
+
+#### PYQ 2 — GATE CSE 2009
+> Let $X$ be a problem that belongs to the class NP. Then which one of the following is TRUE?
+> - (A) There is no polynomial time algorithm for $X$.
+> - (B) If $X$ can be solved deterministically in polynomial time, then $P = NP$.
+> - (C) If $X$ is NP-hard, then it is NP-complete.
+> - (D) $X$ may be undecidable.
+
+> [!ANSWER]
+> **Answer:** **(C) If $X$ is NP-hard, then it is NP-complete.**
+>
+> **Reasoning:** By definition, $\\text{NP-Complete} = \\text{NP} \\cap \\text{NP-Hard}$. Since $X \\in \\text{NP}$ is given, adding $X \\in \\text{NP-Hard}$ makes $X$ NP-complete. (A) fails because $P \\subseteq NP$; (B) fails unless $X$ is NP-hard; (D) fails because every problem in $NP$ is decidable.
+
+#### PYQ 3 — GATE CSE 2014 (Set 3)
+> Consider the decision problem \`2CNFSAT\` defined as $\\{\\Phi \\mid \\Phi \\text{ is a satisfiable propositional formula in CNF with at most two literals per clause}\\}$. The decision problem \`2CNFSAT\` is:
+> - (A) NP-Complete
+> - (B) solvable in polynomial time by reduction to directed graph reachability
+> - (C) solvable in constant time since any input instance is satisfiable
+> - (D) NP-hard, but not NP-complete
+
+> [!ANSWER]
+> **Answer:** **(B) solvable in polynomial time by reduction to directed graph reachability**
+>
+> **Reasoning:** Each clause $(a \\lor b)$ is equivalent to two implications $(\\neg a \\to b)$ and $(\\neg b \\to a)$. Building this implication graph and checking Strongly Connected Components (Tarjan/Kosaraju) solves 2-SAT in linear $O(V + E)$ time.
+
+#### PYQ 4 — GATE CSE 2015 (Set 2)
+> Consider two decision problems $Q_1, Q_2$ such that $Q_1$ reduces in polynomial time to 3-SAT and 3-SAT reduces in polynomial time to $Q_2$. Then which one of the following is consistent with the above statement?
+> - (A) $Q_1$ is in NP, $Q_2$ is NP-hard
+> - (B) $Q_2$ is in NP, $Q_1$ is NP-hard
+> - (C) Both $Q_1$ and $Q_2$ are in NP
+> - (D) Both $Q_1$ and $Q_2$ are NP-hard
+
+> [!ANSWER]
+> **Answer:** **(A) $Q_1$ is in NP, $Q_2$ is NP-hard**
+>
+> **Reasoning:** $Q_1 \\le_p \\text{3-SAT}$ and $\\text{3-SAT} \\in \\text{NP}$ means $Q_1$ can be reduced to an NP problem in polynomial time, so $Q_1 \\in \\text{NP}$. $\\text{3-SAT} \\le_p Q_2$ pushes hardness forward, so $Q_2$ is **NP-hard** (not necessarily in NP).
+
+#### PYQ 5 — UGC NET CS (October 2022, Paper II)
+> Consider the following statements regarding approximation algorithms:
+> - **Statement I:** Vertex-cover is a polynomial-time 2-approximation algorithm.
+> - **Statement II:** TSP-tour is a polynomial-time 3-approximation algorithm for the travelling salesman problem with the triangle inequality.
+> - (A) Statement I is true and Statement II is false
+> - (B) Statement I and Statement II are true
+> - (C) Statement I is false and Statement II is true
+> - (D) Statement I and Statement II are false
+
+> [!ANSWER]
+> **Answer:** **(B) Statement I and Statement II are true**
+>
+> **Reasoning:** Picking both endpoints of arbitrary maximal-matching edges yields a **2-approximation** for Minimum Vertex Cover in $O(V + E)$ time. For Metric TSP (with triangle inequality), the MST-doubling algorithm already guarantees a **2-approximation** (and Christofides gives $1.5$-approximation), which trivially satisfies being within a factor of $3$ of optimal in polynomial time.
+
+#### PYQ 6 — UGC NET CS (June 2023 / Jan 2025)
+> Consider the following statements:
+> - **A.** If some NP-complete problem can be solved in polynomial time, then $P = NP$.
+> - **B.** All NP-complete problems are NP-hard problems.
+> - **C.** If an NP-hard problem can be solved in polynomial time, then all NP-complete problems can be solved in polynomial time.
+> - **D.** The Hamiltonian Circuit problem is not NP-complete.
+> - (A) A, B and C only
+> - (B) B, C and D only
+> - (C) C, D and A only
+> - (D) D, A and B only
+
+> [!ANSWER]
+> **Answer:** **(A) A, B and C only**
+>
+> **Reasoning:** A, B, and C are direct consequences of the definitions of NP-Complete and NP-Hard. Statement D is false because Hamiltonian Circuit is one of Karp's classic 21 NP-Complete problems.
+
+> [!BLOG]
+> **Blog Deep-Dive — Why $O(nW)$ Subset Sum / 0-1 Knapsack Does NOT Mean $P = NP$**
+>
+> In binary, representing target sum $W$ takes $b = \\lceil \\log_2 W \\rceil$ bits, so $W = 2^b$. An algorithm running in $O(nW) = O(n \\cdot 2^b)$ is **exponential in the input bit-length $b$**! This is called **pseudo-polynomial time** (weakly NP-complete), whereas true polynomial time must be $O((n + \\log W)^k)$.
 
 ---
 
-## 7. Polynomial-Time Verification in C, C++, and Python
+## 5. Algorithm Pseudocode (Verifiers & 2-Approximation)
 
-While *solving* an NP-Complete problem takes exponential time, *verifying* a proposed certificate takes only polynomial time.
+\`\`\`text
+ALGORITHM Verify_Vertex_Cover(E, candidate, k):
+    IF |candidate| > k: RETURN FALSE
+    coverSet <- hash_set(candidate)
+    FOR each edge (u, v) in E:
+        IF u NOT IN coverSet AND v NOT IN coverSet:
+            RETURN FALSE
+    RETURN TRUE    // Runs in O(|V| + |E|) polynomial time!
 
-### C Implementation (Subset Sum Certificate Verifier: O(n) Verification)
+ALGORITHM Approx_Vertex_Cover_2(V, E):
+    C <- empty set
+    E_prime <- E
+    WHILE E_prime is not empty:
+        Pick an arbitrary edge (u, v) from E_prime
+        C <- C union {u, v}
+        Remove from E_prime every edge incident to u or v
+    RETURN C       // Guaranteed |C| <= 2 * |OPT|
+\`\`\`
+
+---
+
+## 6. Code Implementations (C and Python Only)
+
+### C Implementation (Subset Sum Certificate Verifier in Polynomial Time)
 
 \`\`\`c
 #include <stdio.h>
 #include <stdbool.h>
 
-/**
- * C Syntax Logic Note:
- * 1. Polynomial Verifier: Takes candidate subset array and target sum.
- * 2. Checks validity in O(candSize * setSize) polynomial time:
- *    every candidate exists in original set AND sum(candidate) == target.
- */
-
-bool verifySubsetSum(const int originalSet[], int setSize, const int candidate[], int candSize, int target) {
+bool verifySubsetSum(const int originalSet[], int setSize,
+                     const int candidate[], int candSize, int target) {
     long long sum = 0;
 
     for (int i = 0; i < candSize; i++) {
-        // 1. Verify candidate element exists in original set
         bool exists = false;
         for (int j = 0; j < setSize; j++) {
             if (originalSet[j] == candidate[i]) {
@@ -171,96 +244,168 @@ bool verifySubsetSum(const int originalSet[], int setSize, const int candidate[]
             }
         }
         if (!exists) return false;
-
         sum += candidate[i];
     }
-
-    // 2. Verify sum equals target
     return sum == target;
 }
-\`\`\`
 
----
-
-### C++ Implementation (Vertex Cover Verifier in O(V + E) Time)
-
-\`\`\`cpp
-#include <iostream>
-#include <vector>
-#include <unordered_set>
-
-/**
- * C++ Syntax Logic Note:
- * 1. std::unordered_set: O(1) average hash lookup for proposed vertex cover.
- * 2. Verifier: Loops through every edge (u, v); if neither u nor v is in the set,
- *    the certificate is INVALID.
- * 3. Total verification time: O(k + E) which is strictly polynomial!
- */
-
-bool verifyVertexCover(const std::vector<std::pair<int, int>>& edges,
-                       const std::vector<int>& candidateCover,
-                       int k) {
-    // Check if candidate cover size does not exceed k
-    if (static_cast<int>(candidateCover.size()) > k) return false;
-
-    std::unordered_set<int> cover(candidateCover.begin(), candidateCover.end());
-
-    // Every edge must have at least one endpoint in the cover
-    for (const auto& edge : edges) {
-        if (cover.find(edge.first) == cover.end() &&
-            cover.find(edge.second) == cover.end()) {
-            return false; // Edge is uncovered!
-        }
-    }
-    return true; // Valid Vertex Cover!
+int main(void) {
+    int set[] = {3, 34, 4, 12, 5, 2};
+    int cert[] = {4, 5};
+    printf("Certificate valid for target 9: %s\\n",
+           verifySubsetSum(set, 6, cert, 2, 9) ? "YES" : "NO");
+    return 0;
 }
 \`\`\`
 
----
-
-### Python Implementation (3-SAT Clause Verifier in O(m))
+### Python Implementation (3-SAT Verifier + 2-Approx Vertex Cover)
 
 \`\`\`python
-"""
-Python Syntax Logic Note:
-1. 3-SAT Verifier: Given boolean assignment certificate {var: True/False},
-   verifies that every 3-literal clause evaluates to True in O(clauses) linear time.
-2. abs(lit): Variable identifier; lit > 0 checks positive literal, lit < 0 checks negated literal.
-"""
+from typing import Dict, List, Set, Tuple
 
-from typing import List, Dict
 
 def verify_3sat(clauses: List[List[int]], assignment: Dict[int, bool]) -> bool:
-    """
-    Verifies if boolean assignment satisfies 3-CNF formula.
-    Positive literal i means variable i; Negative -i means NOT variable i.
-    """
     for clause in clauses:
-        clause_satisfied = False
-        for lit in clause:
-            var = abs(lit)
-            val = assignment.get(var, False)
-            # If literal is negative, negate value
-            literal_val = val if lit > 0 else not val
-
-            if literal_val:
-                clause_satisfied = True
-                break
-
-        if not clause_satisfied:
-            return False # Unsatisfied clause
-
+        if not any(
+            (assignment.get(abs(lit), False) if lit > 0 else not assignment.get(abs(lit), False))
+            for lit in clause
+        ):
+            return False
     return True
+
+
+def approx_vertex_cover(edges: List[Tuple[int, int]]) -> Set[int]:
+    cover: Set[int] = set()
+    remaining = list(edges)
+    while remaining:
+        u, v = remaining[0]
+        cover.update((u, v))
+        remaining = [(a, b) for (a, b) in remaining if a not in (u, v) and b not in (u, v)]
+    return cover
+
+
+if __name__ == "__main__":
+    clauses = [[1, -2, 3], [-1, 2, 3]]
+    print("3-SAT verified:", verify_3sat(clauses, {1: True, 2: False, 3: True}))
+    print("2-Approx Vertex Cover:", approx_vertex_cover([(0, 1), (1, 2), (2, 3), (3, 0)]))
 \`\`\`
 
 ---
 
-## 8. GATE & UGC NET Key Exam Insights
+## 7. Recommended Blogs & Deeper Reading
 
-> [!NOTE]
-> **GATE Classic: Undecidable vs NP-Complete**
-> - The **Halting Problem** is **NOT** NP-Complete! It is **Undecidable** (Unsolvable even with infinite time).
-> - NP-Complete problems are strictly **Decidable** (they can be solved by brute force in exponential time $O(2^n)$).
-> - If $P = NP$, all NP-Complete problems can be solved in polynomial time, but Undecidable problems remain unsolvable!
+- **[PracticePaper.in — GATE CSE Algorithms Hub](https://practicepaper.in/gate-cse/algorithm)** — Complete GATE CS algorithm roadmap and complexity notes.
+- **[GATE Overflow — P, NP, NP-Complete, NP-Hard Archive](https://gatecse.in/p-np-np-complete-np-hard/)** — Curated community discussions on GATE reduction traps.
 `,
+  subModules: [],
+  practiceQuiz: [
+    {
+      id: "npc-gate2006-reduction",
+      question:
+        "Let S be an NP-complete problem and Q and R be two other problems not known to be in NP. Q is polynomial-time reducible to S (Q <=p S) and S is polynomial-time reducible to R (S <=p R). Which one of the following statements is true?",
+      options: [
+        "R is NP-complete",
+        "R is NP-hard",
+        "Q is NP-complete",
+        "Q is NP-hard",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "Since S is NP-complete (hence NP-hard) and S <=p R, R is NP-hard. Because R is not known to be in NP, we cannot conclude R is NP-complete.",
+      difficulty: "medium",
+      type: "MCQ",
+      gateYear: "GATE 2006",
+      topicTag: "NP-Completeness",
+    },
+    {
+      id: "npc-gate2009-np-hard",
+      question:
+        "Let X be a problem that belongs to the class NP. Then which one of the following is TRUE?",
+      options: [
+        "There is no polynomial time algorithm for X.",
+        "If X can be solved deterministically in polynomial time, then P = NP.",
+        "If X is NP-hard, then it is NP-complete.",
+        "X may be undecidable.",
+      ],
+      correctAnswer: 2,
+      explanation:
+        "By definition, a problem is NP-complete iff it is in NP and is NP-hard. Since X is in NP, if X is also NP-hard, it is NP-complete.",
+      difficulty: "easy",
+      type: "MCQ",
+      gateYear: "GATE 2009",
+      topicTag: "Complexity Classes",
+    },
+    {
+      id: "npc-gate2014-2cnfsat",
+      question:
+        "The decision problem 2CNFSAT (satisfiable CNF formula with at most two literals per clause) is:",
+      options: [
+        "NP-Complete",
+        "solvable in polynomial time by reduction to directed graph reachability",
+        "solvable in constant time since any input instance is satisfiable",
+        "NP-hard, but not NP-complete",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "2-SAT reduces to finding Strongly Connected Components (reachability) in an implication graph in O(V + E) polynomial time.",
+      difficulty: "medium",
+      type: "MCQ",
+      gateYear: "GATE 2014",
+      topicTag: "2-SAT",
+    },
+    {
+      id: "npc-gate2015-q1q2",
+      question:
+        "Consider two decision problems Q1, Q2 such that Q1 reduces in polynomial time to 3-SAT and 3-SAT reduces in polynomial time to Q2. Which one is consistent with the above statement?",
+      options: [
+        "Q1 is in NP, Q2 is NP-hard",
+        "Q2 is in NP, Q1 is NP-hard",
+        "Both Q1 and Q2 are in NP",
+        "Both Q1 and Q2 are NP-hard",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "Q1 <=p 3-SAT implies Q1 is in NP (since 3-SAT is in NP). 3-SAT <=p Q2 implies Q2 is NP-hard.",
+      difficulty: "medium",
+      type: "MCQ",
+      gateYear: "GATE 2015",
+      topicTag: "Reductions",
+    },
+    {
+      id: "npc-ugcnet2022-approx",
+      question:
+        "Statement I: Vertex-cover is a polynomial-time 2-approximation algorithm.\nStatement II: TSP-tour is a polynomial-time 3-approximation algorithm for the travelling salesman problem with the triangle inequality.\nWhich is correct?",
+      options: [
+        "Statement I is true and Statement II is false",
+        "Statement I and Statement II are true",
+        "Statement I is false and Statement II is true",
+        "Statement I and Statement II are false",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "Greedy maximal-matching Vertex Cover gives a 2-approximation, and Metric TSP has a polynomial-time 2-approximation (hence <= 3-approximation) via MST doubling.",
+      difficulty: "medium",
+      type: "MCQ",
+      gateYear: "UGC NET Oct 2022",
+      topicTag: "Approximation",
+    },
+    {
+      id: "npc-ugcnet2023-statements",
+      question:
+        "Which statements are true?\nA. If some NP-complete problem can be solved in polynomial time, then P = NP.\nB. All NP-complete problems are NP-hard problems.\nC. If an NP-hard problem can be solved in polynomial time, then all NP-complete problems can be solved in polynomial time.\nD. The Hamiltonian Circuit problem is not NP-complete.",
+      options: [
+        "A, B and C only",
+        "B, C and D only",
+        "C, D and A only",
+        "D, A and B only",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "A, B, and C are true by definition; D is false because Hamiltonian Circuit is a classic NP-complete problem.",
+      difficulty: "easy",
+      type: "MCQ",
+      gateYear: "UGC NET 2023",
+      topicTag: "NP-Completeness",
+    },
+  ],
 };
