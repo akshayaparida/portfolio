@@ -2,295 +2,492 @@ import { LearningModule } from "@/types/learning";
 
 export const greedyAlgorithmsModule: LearningModule = {
   id: "05-greedy-algorithms",
-  title: "5. Greedy Algorithms",
+  title: "6. Greedy Algorithms",
   description:
-    "Greedy choice property, optimal substructure, exchange argument proofs, Fractional Knapsack, Activity Selection, Huffman Coding, and Job Sequencing with Deadlines across C, C++, and Python",
+    "Greedy-choice property, optimal substructure, Exchange Argument proofs, Fractional Knapsack vs 0/1 Knapsack, Activity Selection, Job Sequencing with Deadlines, Huffman Coding & Optimal Merge Pattern (comparisons vs record movements), pseudocode, C & Python implementations, and real GATE CS & UGC NET PYQs",
   status: "completed",
-  tags: ["Algorithm", "GATE CS", "UGC NET", "NPTEL"],
+  tags: [
+    "Algorithms",
+    "Greedy",
+    "Huffman Coding",
+    "Optimal Merge",
+    "GATE CS",
+    "UGC NET",
+    "C",
+    "Python",
+  ],
   detailedContent: `# Greedy Algorithmic Paradigm
 
-> **NPTEL / GATE CS / UGC NET Core Subject**
-> Key Exam Questions: Fractional Knapsack value/weight ratio sorting, Activity Selection finish-time sorting (and counterexamples for start-time/duration), Huffman tree prefix code length derivation, and the Exchange Argument proof technique.
+A **Greedy Algorithm** builds a solution piece-by-piece by always choosing the **locally best option right now** without looking ahead or backtracking. When Greedy applies, it runs fast (typically $O(n \\log n)$) — **but** when the Greedy-Choice property fails, it can miss the true global optimum completely.
 
 ---
 
-## 1. Prerequisites & What You Should Know
+## 1. Intuition: Cashier Coin Change & When Greedy Fails
 
-Before studying greedy algorithms, ensure you understand:
-- **Optimization Problems**: Problems where we seek to maximize (profit, activities, bandwidth) or minimize (cost, latency, weight).
-- **Sorting as a Preprocessing Step**: Almost all greedy algorithms begin with sorting by a specific metric ($O(n \\log n)$).
-- **Priority Queues / Heaps**: Used to dynamically extract the locally optimal choice in $O(\\log n)$ time.
-- **Local vs Global Optima**: Understanding why picking the best immediate step does not always guarantee the best overall final outcome.
+\`\`\`text
+US Coins {25, 10, 5, 1}: Make 43c with fewest coins.
+Greedy takes: 25 + 10 + 5 + 1 + 1 + 1 = 6 coins. (Optimal!)
 
----
-
-## 2. Conceptual Intuition: The Cashier & When Greedy Fails
-
-\`\`\`
-The Cashier Analogy (US Currency: 25c, 10c, 5c, 1c):
-Goal: Give 43c using the fewest coins possible.
-1. Take largest coin <= 43c:  Take 25c (Remainder: 18c)
-2. Take largest coin <= 18c:  Take 10c (Remainder: 8c)
-3. Take largest coin <= 8c:   Take 5c  (Remainder: 3c)
-4. Take largest coin <= 3c:   Take 1c, 1c, 1c
-Total Coins = 1 + 1 + 1 + 3 = 6 coins. (Globally Optimal!)
-
-WHEN GREEDY FAILS (Custom Currency: 25c, 20c, 10c, 5c, 1c):
-Goal: Give 40c change.
-Greedy Choice: Takes 25c -> Remainder 15c -> Takes 10c -> Remainder 5c -> Takes 5c.
-Total: 25 + 10 + 5 = 3 coins.
-
-Optimal Non-Greedy Choice:
-Takes 20c + 20c = 2 COINS!
-Greedy made a short-sighted choice (25c) that locked it out of the global optimum (two 20c coins).
+Custom Coins {25, 20, 10, 5, 1}: Make 40c with fewest coins.
+Greedy takes: 25 + 10 + 5 = 3 coins.
+True Optimal: 20 + 20      = 2 coins!   <-- GREEDY FAILED!
 \`\`\`
 
 > [!IMPORTANT]
-> Because greedy algorithms are "myopic" (short-sighted), **every greedy algorithm requires a formal mathematical proof of correctness** (usually via an Exchange Argument) before you can trust it!
+> Because greedy decisions are irreversible, an optimization problem admits a Greedy solution **only if** it satisfies two conditions:
+> 1. **Greedy-Choice Property:** Making the locally best choice leaves a subproblem whose optimal solution combines cleanly with that choice (proven via **Exchange Argument**).
+> 2. **Optimal Substructure:** An optimal solution contains optimal solutions to its remaining subproblems.
+
+### Paradigm Comparison: Greedy vs. Dynamic Programming vs. D&C
+
+| Dimension | **Greedy** | **Dynamic Programming** | **Divide & Conquer** |
+| :--- | :--- | :--- | :--- |
+| **Decision Order** | Chooses locally best **before** recursing | Solves subproblems first, then picks best | Solves independent branches & merges |
+| **Reconsideration?** | **Never backtracks** (1 choice path) | Evaluates all overlapping choices | No overlap between branches |
+| **Auxiliary Table** | $O(1)$ extra DP state (uses sort/heap) | $O(n)$–$O(n^2)$ DP table | $O(\\log n)$ call stack |
+| **Canonical Problems** | Fractional Knapsack, Activity Selection, Huffman, Optimal Merge, Kruskal, Prim, Dijkstra | 0/1 Knapsack, Coin Change (general), Bellman-Ford, LCS, MCM | Merge Sort, Quick Sort, Strassen, Karatsuba |
 
 ---
 
-## 3. The Two Pillars of Greedy Algorithms
+### Immediate Real PYQ — Recognizing Greedy Algorithms
 
-An optimization problem can be solved correctly by a Greedy algorithm if and only if it exhibits:
+#### PYQ 1 — UGC NET CS (June 2025, Paper II)
+> Which of the following algorithms use the **Greedy strategy**?
+> - **A.** Dijkstra's algorithm
+> - **B.** Kruskal's algorithm
+> - **C.** Huffman coding
+> - **D.** Bellman-Ford algorithm
+> - (A) A, B and D only
+> - (B) A, B and C only
+> - (C) C and D only
+> - (D) A and D only
 
-1. **Greedy-Choice Property**:
-   A globally optimal solution can be assembled by making a series of locally optimal (greedy) choices without ever reconsidering or backtracking on prior decisions.
-2. **Optimal Substructure**:
-   An optimal solution to the original problem contains within it optimal solutions to its subproblems. If you strip away the first greedy choice, the remaining choices must form an optimal solution to the remaining subproblem.
-
-### Greedy vs Dynamic Programming (DP) vs Divide and Conquer
-
-| Paradigm | Choice Strategy | Subproblem Overlap | Backtracking / Memory |
-|:---|:---|:---|:---|
-| **Greedy** | Makes best immediate choice **before** solving subproblems | None; only 1 active branch | **No backtracking**; $O(1)$ state memory |
-| **Dynamic Programming** | Explores choices, evaluates subproblem values **after** solving | Extensive overlapping subproblems | Caches all subproblems in table ($O(n)$ or $O(n^2)$) |
-| **Divide & Conquer** | Breaks into independent subproblems | Subproblems are disjoint | Combines independent recursion branches |
-
----
-
-## 4. The Exchange Argument: How to Prove Greedy Correctness
-
-In GATE / academic exams, you must be able to prove why a greedy strategy is optimal:
-1. Let $G = \\{g_1, g_2, \\dots, g_k\\}$ be the greedy solution.
-2. Assume an arbitrary optimal solution $OPT = \\{o_1, o_2, \\dots, o_m\\}$ exists.
-3. If $G = OPT$, the proof is complete.
-4. If $G \\ne OPT$, find the first position $i$ where $g_i \\ne o_i$.
-5. **The Exchange Step**: Show that swapping $o_i$ with $g_i$ in $OPT$ produces a new solution $OPT'$ that is:
-   - Valid (satisfies all constraints).
-   - At least as good as $OPT$ (cost $\\le$ or value $\\ge$).
-6. By induction, we can transform $OPT$ into $G$ without degrading quality. Therefore, $G$ is optimal!
+> [!ANSWER]
+> **Answer:** **(B) A, B and C only**
+>
+> **Reasoning:**
+> - **Dijkstra's** (minimum tentative distance vertex), **Kruskal's** (minimum weight non-cyclic edge), and **Huffman Coding** (two lowest-frequency subtrees) are classic Greedy algorithms.
+> - **Bellman-Ford** relaxes all edges repeatedly over $V - 1$ phases using **Dynamic Programming** ($d_k[v] = \\min(d_{k-1}[v], d_{k-1}[u] + w(u, v))$).
 
 ---
 
-## 5. Classical Greedy Problems Deconstructed
+## 2. Exchange Argument & Classic Greedy Problems
 
-### 5.1 Fractional Knapsack ($O(n \\log n)$) vs 0/1 Knapsack (DP)
-- **Problem**: Given capacity $W$, and $n$ items with value $v_i$ and weight $w_i$.
-- **Greedy Strategy**: Sort items by **density / ratio** $r_i = \\frac{v_i}{w_i}$ in descending order. Take as much of the highest-density item as fits; take a fraction if it overflows.
-- **Why 0/1 Knapsack Fails Greedily**: When items cannot be broken into fractions, taking a high-ratio item might leave empty space that cannot be filled, whereas two lower-ratio items might fill the knapsack completely with higher total value.
+### How to Prove a Greedy Algorithm Works (Exchange Argument)
+1. Let $G = \\{g_1, g_2, \\dots, g_k\\}$ be the greedy output, and let $OPT$ be any optimal solution.
+2. Find the first index $i$ where $G$ and $OPT$ differ.
+3. **Swap** $OPT$'s choice at $i$ for $g_i$ to construct $OPT'$, and prove $OPT'$ remains feasible and $\\text{score}(OPT')$ is at least as good as $OPT$. Repeating transforms $OPT$ into $G$.
 
-### 5.2 Activity Selection / Interval Scheduling
-- **Goal**: Select maximum number of mutually compatible non-overlapping activities.
-- **Greedy Metric**: Always pick the activity that **finishes earliest** ($f_i$)!
-- **Why NOT Shortest Duration?** Counterexample: Activity A ($[1, 9]$), B ($[8, 11]$), C ($[10, 20]$). Shortest duration B ($length=3$) blocks both A and C, yielding only 1 activity instead of 2 ($\\{A, C\\}$).
-- **Why NOT Earliest Start Time?** An activity starting at time 1 could run until time 1000, blocking 50 other activities.
+### Summary of Core Greedy Algorithms
 
-### 5.3 Huffman Coding (Lossless Data Compression)
-Lossless prefix-free coding algorithm:
-- Characters with high frequencies receive short binary bitstrings; rare characters receive long bitstrings.
-- **Prefix Property**: No character's bitcode is a prefix of another's (e.g. if 'A' is \`0\`, no other code starts with \`0\`).
-- Constructed using a **Min-Heap**: repeatedly extract the two lowest-frequency trees, combine them with a dummy parent, and insert back into the heap.
+| Problem | Greedy Criterion | Optimal Complexity | Traps & Notes |
+| :--- | :--- | :--- | :--- |
+| **Fractional Knapsack** | Highest **value/weight ratio** $v_i / w_i$ descending | $O(n \\log n)$ | Fails on **0/1 Knapsack** (where items cannot split!) |
+| **Activity Selection** | **Earliest finish time** $f_i$ ascending | $O(n \\log n)$ ($O(n)$ if pre-sorted) | Earliest *start* time and shortest *duration* both FAIL! |
+| **Job Sequencing w/ Deadlines** | Highest **profit** $p_i$ descending; place in **latest free slot $\\le d_i$** | Naive $O(n^2)$; DSU $O(n \\alpha(n))$ | Placing early instead of as-late-as-possible blocks tighter jobs |
+| **Huffman Coding** | Repeatedly merge **2 smallest frequencies** (Min-Heap) | $O(n \\log n)$ ($O(n)$ if pre-sorted) | Prefix-free variable code; total cost = sum of internal nodes |
+| **Optimal Merge Pattern** | Repeatedly merge **2 shortest files/lists** (Min-Heap) | $O(n \\log n)$ | **Comparisons:** $\\sum(a+b-1)$ vs. **Moves:** $\\sum(a+b)$! |
 
+### Counterexample Check: Activity Selection
+Why does sorting by **earliest finish time** beat shortest duration or earliest start?
+- Consider $A = [1, 9]$, $B = [8, 11]$, $C = [10, 20]$:
+  - *Shortest duration* picks $B$ (length $3$), which overlaps both $A$ and $C \\implies$ only **1** activity!
+  - *Earliest finish time* picks $A$ ($f_A = 9$) then $C$ ($s_C = 10 \\ge 9$) $\\implies$ **2** activities (optimal)!
+
+---
+
+## 3. Huffman Coding & Optimal Merge Pattern (High-Yield GATE Math)
+
+Both **Huffman Coding** and **Optimal Merge Pattern** build the exact same optimal binary merge tree using a Min-Heap:
+- Repeatedly pop the two smallest weights $x, y$ and push $x + y$ back into the heap.
+- **Total Weighted External Path Cost** (bits needed for Huffman / total record moves for merging $n$ files of sizes $w_i$):
+  $$\\text{Cost} = \\sum_{i=1}^{n} w_i \\cdot d_i = \\sum_{\\text{all } n-1 \\text{ internal nodes}} (x + y)$$
+
+> [!TIP]
+> **GATE Exam Speed Formula:** You do **NOT** even need to draw bitstrings ($0/1$) when only the **expected length** or **total movements** is asked—just sum the **$n - 1$ internal node sums** created during merges!
+>
+> **AND Watch the Subtle Difference Between:**
+> - **Record Movements** to merge lists of sizes $m, n$: **$m + n$**
+> - **Worst-Case Key Comparisons** to merge 2 sorted lists of sizes $m, n$: **$m + n - 1$**! (Subtract $1$ on each of the $k - 1$ merges!)
+
+---
+
+### Immediate Real PYQs — Huffman Coding & Optimal Merge
+
+#### PYQ 2 — UGC NET CS (July 2016, Paper III)
+> Consider a source with symbols $A, B, C, D$ with probabilities $\\frac{1}{2}, \\frac{1}{4}, \\frac{1}{8}, \\frac{1}{8}$ respectively. What is the **average number of bits per symbol** for the Huffman code generated?
+> - (A) $2$ bits per symbol
+> - (B) $1.75$ bits per symbol
+> - (C) $1.50$ bits per symbol
+> - (D) $1.25$ bits per symbol
+
+> [!ANSWER]
+> **Answer:** **(B) $1.75$ bits per symbol**
+>
+> **Reasoning:**
+> - Merge smallest two: $C(1/8) + D(1/8) = 1/4$.
+> - Merge $1/4 + B(1/4) = 1/2$.
+> - Merge $1/2 + A(1/2) = 1$.
+> - Sum of internal nodes $= 0.25 + 0.50 + 1.00 = \\mathbf{1.75}$ bits/symbol (equivalently lengths $A:1, B:2, C:3, D:3 \\implies 1(0.5)+2(0.25)+3(0.125)+3(0.125) = 1.75$).
+
+#### PYQ 3 — GATE CSE 2017 (Set 2, NAT)
+> A message is made up entirely of characters from $X = \\{P, Q, R, S, T\\}$ with probabilities $P = 0.22,\\; Q = 0.34,\\; R = 0.17,\\; S = 0.19,\\; T = 0.08$. If a message of $100$ characters over $X$ is encoded using Huffman coding, what is the **expected length** of the encoded message in bits?
+
+> [!ANSWER]
+> **Answer:** **225** bits
+>
+> **Reasoning:** Scale probabilities to counts out of $100$: $\\{8, 17, 19, 22, 34\\}$:
+> 1. Merge $8 + 17 = \\mathbf{25}$ $\\to$ heap $\\{19, 22, 25, 34\\}$
+> 2. Merge $19 + 22 = \\mathbf{41}$ $\\to$ heap $\\{25, 34, 41\\}$
+> 3. Merge $25 + 34 = \\mathbf{59}$ $\\to$ heap $\\{41, 59\\}$
+> 4. Merge $41 + 59 = \\mathbf{100}$
+> - Sum of all $4$ internal nodes $= 25 + 41 + 59 + 100 = \\mathbf{225}$ bits!
+
+#### PYQ 4 — GATE CSE 1999 (Optimal Merge — Record Movements)
+> The minimum number of **record movements** required to merge five files $A$ ($10$ records), $B$ ($20$ records), $C$ ($15$ records), $D$ ($5$ records), and $E$ ($25$ records) is:
+> - (A) $165$
+> - (B) $90$
+> - (C) $75$
+> - (D) $65$
+
+> [!ANSWER]
+> **Answer:** **(A) $165$**
+>
+> **Reasoning:** Min-heap initial sizes: $\\{5, 10, 15, 20, 25\\}$:
+> 1. $5 + 10 = \\mathbf{15}$ (heap: $\\{15, 15, 20, 25\\}$)
+> 2. $15 + 15 = \\mathbf{30}$ (heap: $\\{20, 25, 30\\}$)
+> 3. $20 + 25 = \\mathbf{45}$ (heap: $\\{30, 45\\}$)
+> 4. $30 + 45 = \\mathbf{75}$
+> - Total record movements $= 15 + 30 + 45 + 75 = \\mathbf{165}$.
+
+#### PYQ 5 — GATE CSE 2014 (Set 2, NAT — Optimal Merge Comparisons)
+> Suppose $P, Q, R, S, T$ are sorted sequences having lengths $20, 24, 30, 35, 50$ respectively. They are to be merged into a single sequence by merging two sequences at a time. The number of **comparisons** needed in the worst case by the optimal algorithm is \\_\\_\\_\\_\\_\\_.
+
+> [!ANSWER]
+> **Answer:** **358**
+>
+> **Reasoning:** Merging two sorted sequences of lengths $m$ and $n$ requires $m + n - 1$ comparisons in the worst case (min-heap merges shortest pairs first):
+> 1. Merge $20$ & $24 \\to 44$ ($44 - 1 = \\mathbf{43}$ comparisons). Remaining: $\\{30, 35, 44, 50\\}$
+> 2. Merge $30$ & $35 \\to 65$ ($65 - 1 = \\mathbf{64}$ comparisons). Remaining: $\\{44, 50, 65\\}$
+> 3. Merge $44$ & $50 \\to 94$ ($94 - 1 = \\mathbf{93}$ comparisons). Remaining: $\\{65, 94\\}$
+> 4. Merge $65$ & $94 \\to 159$ ($159 - 1 = \\mathbf{158}$ comparisons).
+> - Total worst-case comparisons $= 43 + 64 + 93 + 158 = \\mathbf{358}$!
+
+> [!BLOG]
+> **Blog Deep-Dive — Record Movements (GATE 1999) vs. Comparisons (GATE 2014): Don't Lose Easy Marks to Off-by-4!**
+>
+> Notice how **GATE 1999** asked for **record movements** ($165$), while **GATE 2014** asked for **worst-case comparisons** ($358$) on the exact same Optimal Merge tree!
+> - Every single 2-way merge of sizes $a$ and $b$ moves all **$a + b$** elements into the output buffer, **but** once one list runs empty, the last remaining element is copied without any key comparison—meaning worst-case comparisons are **$a + b - 1$**!
+> - Across $k$ initial lists, there are always **$k - 1$** binary merges. So:
+>   $$\\text{Worst Comparisons} = \\text{Total Moves} - (k - 1)$$
+>   Check GATE 2014: Total Moves $= 44 + 65 + 94 + 159 = 362$. Subtract $5 - 1 = 4 \\implies 362 - 4 = \\mathbf{358}$! Checking which metric the question asks saves a huge silly mistake!
+
+---
+
+## 4. Algorithm Pseudocode
+
+\`\`\`text
+ALGORITHM FractionalKnapsack(items, W, n)
+    // Sort items descending by value[i] / weight[i] -> O(n log n)
+    sort items by (value / weight) descending
+    totalVal <- 0
+    for i <- 0 to n - 1 do
+        if weight[i] <= W then
+            W <- W - weight[i]
+            totalVal <- totalVal + value[i]
+        else
+            totalVal <- totalVal + value[i] * (W / weight[i])
+            break
+    return totalVal
+
+ALGORITHM ActivitySelection(activities, n)
+    // Sort activities ascending by finish time -> O(n log n)
+    sort activities by finish ascending
+    count <- 1; lastFinish <- activities[0].finish
+    for i <- 1 to n - 1 do
+        if activities[i].start >= lastFinish then
+            count <- count + 1
+            lastFinish <- activities[i].finish
+    return count
+
+ALGORITHM OptimalMergeCost(sizes, n)
+    // Build Min-Heap H from sizes -> O(n log n)
+    H <- MinHeap(sizes)
+    totalMoves <- 0
+    while size(H) > 1 do
+        a <- extractMin(H)
+        b <- extractMin(H)
+        merged <- a + b
+        totalMoves <- totalMoves + merged
+        insert(H, merged)
+    return totalMoves   // Worst-case comparisons = totalMoves - (n - 1)
 \`\`\`
-Example Frequencies: A: 45, B: 13, C: 12, D: 16, E: 9, F: 5
-Resulting Huffman Tree:
-                  [100]
-                 /     \\
-             0 /         \\ 1
-             A (45)      [55]
-                        /    \\
-                    0 /        \\ 1
-                   [25]        [30]
-                  /    \\      /    \\
-                0/     1\\   0/     1\\
-              C(12)   B(13) D(16)   [14]
-                                   /    \\
-                                 0/     1\\
-                                F(5)    E(9)
-
-Code for A = "0" (1 bit!)
-Code for F = "1100" (4 bits)
-\`\`\`
 
 ---
 
-## 6. Real-World Applications
+## 5. Code Implementations (C and Python Only)
 
-1. **Network Routing (Dijkstra's Algorithm)**: Greedily selects the unvisited router node with the smallest known tentative distance to guarantee shortest path routing in Internet OSPF protocols.
-2. **Telecommunications (Minimum Spanning Trees - Kruskal & Prim)**: Connecting $n$ cities with fiber-optic cables using the minimum total trenching distance.
-3. **Data Compression (GZIP, JPEG, MP3)**: All employ Huffman coding during their entropy-encoding final phase.
-4. **Operating System Scheduling (Shortest Job First - SJF)**: Greedily scheduling the CPU job with the shortest execution time provably minimizes average waiting time across all processes.
-
----
-
-## 7. Implementation in C, C++, and Python with Syntax Logic
-
-### C Implementation (Fractional Knapsack with Ratio Sorting via qsort)
+### C Implementation (Fractional Knapsack, Activity Selection & Job Sequencing)
 
 \`\`\`c
 #include <stdio.h>
 #include <stdlib.h>
-
-/**
- * C Syntax Logic Note:
- * 1. qsort() comparator: In C, qsort takes an int (*)(const void*, const void*).
- *    To sort descending by ratio, we compare (double) ratioB - ratioA.
- * 2. Fractional taking: (double)remain / items[i].weight calculates fractional value.
- * 3. Struct alignment: Packing value and weight into an Item structure maintains
- *    cache locality when iterating through sorted items.
- */
 
 typedef struct {
     int value;
     int weight;
 } Item;
 
-int compareItems(const void* a, const void* b) {
-    Item* itemA = (Item*)a;
-    Item* itemB = (Item*)b;
-    double r1 = (double)itemA->value / itemA->weight;
-    double r2 = (double)itemB->value / itemB->weight;
-
-    if (r2 > r1) return 1;
-    if (r2 < r1) return -1;
-    return 0;
-}
-
-double fractionalKnapsack(int capacity, Item items[], int n) {
-    // Sort items by value/weight ratio descending
-    qsort(items, n, sizeof(Item), compareItems);
-
-    double totalValue = 0.0;
-    int curWeight = 0;
-
-    for (int i = 0; i < n; i++) {
-        if (curWeight + items[i].weight <= capacity) {
-            // Take whole item
-            curWeight += items[i].weight;
-            totalValue += items[i].value;
-        } else {
-            // Take fraction of remaining capacity
-            int remain = capacity - curWeight;
-            totalValue += items[i].value * ((double)remain / items[i].weight);
-            break; // Knapsack full!
-        }
-    }
-    return totalValue;
-}
-\`\`\`
-
----
-
-### C++ Implementation (Activity Selection with std::sort & Lambdas)
-
-\`\`\`cpp
-#include <iostream>
-#include <vector>
-#include <algorithm>
-
-/**
- * C++ Syntax Logic Note:
- * 1. Lambda Expressions: [](const Activity& a, const Activity& b) { return a.finish < b.finish; }
- *    provides an inline, zero-cost comparator for std::sort.
- * 2. Pass by reference: std::vector<Activity>& acts modifies in place without copy overhead.
- */
-
-struct Activity {
+typedef struct {
     int start;
     int finish;
-};
+} Activity;
 
-int maxActivities(std::vector<Activity>& acts) {
-    if (acts.empty()) return 0;
+typedef struct {
+    char id;
+    int deadline;
+    int profit;
+} Job;
 
-    // Greedy Choice: Sort by finish time ascending
-    std::sort(acts.begin(), acts.end(), [](const Activity& a, const Activity& b) {
-        return a.finish < b.finish;
-    });
+static int cmp_item_ratio_desc(const void *a, const void *b) {
+    const Item *x = (const Item *)a;
+    const Item *y = (const Item *)b;
+    double r1 = (double)x->value / x->weight;
+    double r2 = (double)y->value / y->weight;
+    return (r2 > r1) - (r2 < r1);
+}
 
-    int count = 1;
-    int lastFinish = acts[0].finish;
+/* Fractional Knapsack: O(n log n) */
+double fractional_knapsack(int cap, Item items[], int n) {
+    qsort(items, n, sizeof(Item), cmp_item_ratio_desc);
+    double total = 0.0;
+    for (int i = 0; i < n && cap > 0; i++) {
+        if (items[i].weight <= cap) {
+            cap -= items[i].weight;
+            total += items[i].value;
+        } else {
+            total += items[i].value * ((double)cap / items[i].weight);
+            cap = 0;
+        }
+    }
+    return total;
+}
 
-    for (size_t i = 1; i < acts.size(); ++i) {
-        // If start time is greater than or equal to last activity's finish
-        if (acts[i].start >= lastFinish) {
+static int cmp_activity_finish_asc(const void *a, const void *b) {
+    const Activity *x = (const Activity *)a;
+    const Activity *y = (const Activity *)b;
+    return (x->finish > y->finish) - (x->finish < y->finish);
+}
+
+/* Activity Selection: O(n log n) */
+int max_activities(Activity acts[], int n) {
+    if (n <= 0) return 0;
+    qsort(acts, n, sizeof(Activity), cmp_activity_finish_asc);
+    int count = 1, last_finish = acts[0].finish;
+    for (int i = 1; i < n; i++) {
+        if (acts[i].start >= last_finish) {
             count++;
-            lastFinish = acts[i].finish;
+            last_finish = acts[i].finish;
         }
     }
     return count;
 }
+
+static int cmp_job_profit_desc(const void *a, const void *b) {
+    const Job *x = (const Job *)a;
+    const Job *y = (const Job *)b;
+    return (y->profit > x->profit) - (y->profit < x->profit);
+}
+
+/* Job Sequencing with Deadlines: O(n^2) standard slot scan */
+int job_sequencing(Job jobs[], int n, int *max_profit) {
+    qsort(jobs, n, sizeof(Job), cmp_job_profit_desc);
+    int max_d = 0;
+    for (int i = 0; i < n; i++) {
+        if (jobs[i].deadline > max_d) max_d = jobs[i].deadline;
+    }
+
+    int *slot = (int *)calloc((size_t)(max_d + 1), sizeof(int));
+    int count = 0;
+    *max_profit = 0;
+
+    for (int i = 0; i < n; i++) {
+        for (int t = jobs[i].deadline; t >= 1; t--) {
+            if (!slot[t]) {
+                slot[t] = 1;
+                *max_profit += jobs[i].profit;
+                count++;
+                break;
+            }
+        }
+    }
+    free(slot);
+    return count;
+}
+
+int main(void) {
+    Item items[] = {{60, 10}, {100, 20}, {120, 30}};
+    printf("Fractional Knapsack (W=50) = %.2f\\n", fractional_knapsack(50, items, 3));
+
+    Activity acts[] = {{1, 9}, {8, 11}, {10, 20}};
+    printf("Max non-overlapping activities = %d\\n", max_activities(acts, 3));
+
+    Job jobs[] = {{'a', 2, 100}, {'b', 1, 19}, {'c', 2, 27}, {'d', 1, 25}, {'e', 3, 15}};
+    int profit = 0;
+    int done = job_sequencing(jobs, 5, &profit);
+    printf("Jobs scheduled = %d, Max Profit = %d\\n", done, profit);
+    return 0;
+}
 \`\`\`
 
 ---
 
-### Python Implementation (Huffman Coding using heapq)
+### Python Implementation (Huffman Coding, Optimal Merge & Activity Selection)
 
 \`\`\`python
-"""
-Python Syntax Logic Note:
-1. heapq with custom class: Defining __lt__ allows heapq to compare nodes
-   based solely on frequency.
-2. Prefix code tree generation: Recursive depth-first traversal appends
-   '0' for left edge, '1' for right edge.
-"""
-
 import heapq
-from typing import Dict
 
-class HuffmanNode:
-    def __init__(self, char: str, freq: int):
-        self.char = char
-        self.freq = freq
-        self.left = None
-        self.right = None
 
-    def __lt__(self, other):
-        return self.freq < other.freq
-
-def build_huffman_codes(frequencies: Dict[str, int]) -> Dict[str, str]:
+def optimal_merge(lengths: list[int]) -> tuple[int, int]:
     """
-    Builds optimal variable-length prefix codes.
-    Time Complexity: O(n log n).
+    Optimal Merge Pattern using a Min-Heap: O(n log n).
+    Returns (min_record_movements, worst_case_comparisons).
     """
-    heap = [HuffmanNode(char, freq) for char, freq in frequencies.items()]
+    if len(lengths) <= 1:
+        return 0, 0
+    heap = lengths[:]
     heapq.heapify(heap)
+    total_moves = 0
 
-    # Combine two lowest frequency trees iteratively
     while len(heap) > 1:
-        left = heapq.heappop(heap)
-        right = heapq.heappop(heap)
+        a = heapq.heappop(heap)
+        b = heapq.heappop(heap)
+        merged = a + b
+        total_moves += merged
+        heapq.heappush(heap, merged)
 
-        parent = HuffmanNode(None, left.freq + right.freq)
-        parent.left = left
-        parent.right = right
-        heapq.heappush(heap, parent)
+    worst_comparisons = total_moves - (len(lengths) - 1)
+    return total_moves, worst_comparisons
 
-    root = heap[0]
-    codes = {}
 
-    def generate_codes(node, current_code):
-        if not node:
-            return
-        if node.char is not None:
-            codes[node.char] = current_code
-            return
-        generate_codes(node.left, current_code + "0")
-        generate_codes(node.right, current_code + "1")
+def huffman_expected_cost(weights: list[int]) -> int:
+    """Weighted external path cost equals sum of internal merge weights."""
+    moves, _ = optimal_merge(weights)
+    return moves
 
-    generate_codes(root, "")
-    return codes
+
+def activity_selection(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Sort by finish time ascending and pick compatible intervals: O(n log n)."""
+    sorted_acts = sorted(intervals, key=lambda x: x[1])
+    chosen: list[tuple[int, int]] = []
+    last_finish = float("-inf")
+    for start, finish in sorted_acts:
+        if start >= last_finish:
+            chosen.append((start, finish))
+            last_finish = finish
+    return chosen
+
+
+if __name__ == "__main__":
+    print("GATE 2017 Huffman 100-char bits:", huffman_expected_cost([22, 34, 17, 19, 8]))
+    moves_99, _ = optimal_merge([10, 20, 15, 5, 25])
+    _, comps_14 = optimal_merge([20, 24, 30, 35, 50])
+    print(f"GATE 1999 moves = {moves_99}, GATE 2014 comparisons = {comps_14}")
+    print("Activities chosen:", activity_selection([(1, 9), (8, 11), (10, 20)]))
 \`\`\`
+
+---
+
+## 6. Recommended Blogs & Deeper Reading
+
+- **[PracticePaper.in — GATE CSE Greedy Technique PYQs](https://practicepaper.in/gate-cse/greedy)** — Topic-wise solved GATE CS greedy problems (Huffman, Optimal Merge, MST, Dijkstra, Knapsack).
+- **[PracticePaper.in — GATE CSE Algorithms Hub](https://practicepaper.in/gate-cse/algorithm)** — Complete GATE CS algorithm roadmap and notes.
+- **[Scaler Topics — Bubble Sort in C (Algorithm Trace Guide)](https://www.scaler.com/topics/c-bubble-sort/)** — Step-by-step C memory trace reference.
+- **[GATE Overflow — Previous Years Archive](https://gateoverflow.in/previous-years)** — Community exchange-argument proofs and Huffman / Optimal Merge derivations.
 `,
+  subModules: [],
+  resources: [
+    {
+      title: "PracticePaper.in: GATE CSE Greedy Technique PYQs",
+      url: "https://practicepaper.in/gate-cse/greedy",
+      type: "article",
+    },
+    {
+      title: "GATE Overflow: Previous Year Algorithms Archive",
+      url: "https://gateoverflow.in/previous-years",
+      type: "article",
+    },
+  ],
+  practiceQuiz: [
+    {
+      id: "greedy-ugcnet-june2025",
+      question:
+        "Which of the following algorithms use the Greedy strategy?\nA. Dijkstra's algorithm   B. Kruskal's algorithm   C. Huffman coding   D. Bellman-Ford algorithm",
+      options: [
+        "A, B and D only",
+        "A, B and C only",
+        "C and D only",
+        "A and D only",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "Dijkstra's, Kruskal's, and Huffman coding all use greedy choices. Bellman-Ford uses Dynamic Programming to handle negative-weight edges across V - 1 relaxation phases.",
+      difficulty: "easy",
+      type: "MCQ",
+      gateYear: "UGC NET June 2025",
+      topicTag: "Greedy Paradigm",
+    },
+    {
+      id: "greedy-ugcnet-2016-huffman",
+      question:
+        "A source has symbols A, B, C, D with probabilities 1/2, 1/4, 1/8, 1/8 respectively. What is the average number of bits per symbol for the Huffman code?",
+      options: ["2.00 bits", "1.75 bits", "1.50 bits", "1.25 bits"],
+      correctAnswer: 1,
+      explanation:
+        "Lengths are 1, 2, 3, 3 respectively: 1(0.5) + 2(0.25) + 3(0.125) + 3(0.125) = 1.75 bits per symbol.",
+      difficulty: "easy",
+      type: "MCQ",
+      gateYear: "UGC NET July 2016",
+      topicTag: "Huffman Coding",
+    },
+    {
+      id: "greedy-gate-2017-huffman",
+      question:
+        "Characters P, Q, R, S, T have probabilities 0.22, 0.34, 0.17, 0.19, 0.08. For a 100-character message encoded via Huffman coding, the expected length in bits is:",
+      options: ["215", "225", "235", "250"],
+      correctAnswer: 1,
+      explanation:
+        "Scaled weights {8, 17, 19, 22, 34} merge via internal sums 25 + 41 + 59 + 100 = 225 bits.",
+      difficulty: "medium",
+      type: "MCQ",
+      gateYear: "GATE CSE 2017 Set 2 NAT",
+      topicTag: "Huffman Coding",
+    },
+    {
+      id: "greedy-gate-1999-merge-moves",
+      question:
+        "What is the minimum number of record movements required to merge five files of sizes 10, 20, 15, 5, and 25 records?",
+      options: ["165", "90", "75", "65"],
+      correctAnswer: 0,
+      explanation:
+        "Always merge the two smallest sizes: (5+10)=15, (15+15)=30, (20+25)=45, (30+45)=75. Sum = 15 + 30 + 45 + 75 = 165 record movements.",
+      difficulty: "easy",
+      type: "MCQ",
+      gateYear: "GATE CSE 1999",
+      topicTag: "Optimal Merge Pattern",
+    },
+    {
+      id: "greedy-gate-2014-merge-comps",
+      question:
+        "Sorted sequences P, Q, R, S, T have lengths 20, 24, 30, 35, 50. Merging two sequences at a time, the minimum worst-case number of comparisons is:",
+      options: ["354", "358", "362", "370"],
+      correctAnswer: 1,
+      explanation:
+        "Internal merge sums = (20+24)=44, (30+35)=65, (44+50)=94, (65+94)=159 -> total moves = 362. Worst-case comparisons subtract 1 per merge across 4 merges: 362 - 4 = 358.",
+      difficulty: "medium",
+      type: "MCQ",
+      gateYear: "GATE CSE 2014 Set 2 NAT",
+      topicTag: "Optimal Merge Pattern",
+    },
+  ],
 };

@@ -2,7 +2,7 @@ import { LearningModule } from "@/types/learning";
 
 export const complexityNpCompleteModule: LearningModule = {
   id: "10-complexity-np-complete",
-  title: "10. NP-Completeness & Complexity Classes",
+  title: "11. NP-Completeness & Complexity Classes",
   description:
     "P, NP, NP-Complete, and NP-Hard classes, polynomial-time reductions, Cook-Levin Theorem, Karp's 21 problems, approximation strategies, and classic polynomial verifiers across C, C++, and Python",
   status: "completed",

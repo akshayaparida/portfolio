@@ -1,6 +1,7 @@
 import { LearningModule } from "@/types/learning";
 import { algorithmIntroductionModule } from "./00-algorithm-introduction";
 import { asymptoticAnalysisModule } from "./01-asymptotic-analysis";
+import { recurrenceRelationsModule } from "./02-recurrence-relations";
 import { searchingAlgorithmsModule } from "./02-searching";
 import { sortingAlgorithmsModule } from "./03-sorting";
 import { divideAndConquerModule } from "./04-divide-and-conquer";
@@ -14,12 +15,13 @@ import { complexityNpCompleteModule } from "./10-complexity-np-complete";
 export const algorithmsModules: LearningModule[] = [
   algorithmIntroductionModule,
   asymptoticAnalysisModule,
-  searchingAlgorithmsModule,
-  sortingAlgorithmsModule,
+  recurrenceRelationsModule,
   divideAndConquerModule,
+  sortingAlgorithmsModule,
+  searchingAlgorithmsModule,
   greedyAlgorithmsModule,
-  dynamicProgrammingModule,
   graphAlgorithmsModule,
+  dynamicProgrammingModule,
   backtrackingModule,
   stringAlgorithmsModule,
   complexityNpCompleteModule,

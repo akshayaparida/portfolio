@@ -2,144 +2,176 @@ import { LearningModule } from "@/types/learning";
 
 export const backtrackingModule: LearningModule = {
   id: "08-backtracking-branch-bound",
-  title: "8. Backtracking & Branch-and-Bound",
+  title: "9. Backtracking & Branch-and-Bound",
   description:
-    "State-space trees, bounding functions, pruning invalid branches, N-Queens Problem, Rat in a Maze, Sudoku Solver, and Branch-and-Bound for 0/1 Knapsack across C, C++, and Python",
+    "State-space trees, live vs E-node vs dead nodes, bounding functions & pruning, N-Queens (4-Queens & 8-Queens counts), Hamiltonian Cycle, Graph Coloring, Subset Sum, FIFO/LIFO/LC Branch-and-Bound for TSP & 0/1 Knapsack, pseudocode, C & Python implementations, and real GATE CS & UGC NET PYQs",
   status: "completed",
-  tags: ["Algorithm", "GATE CS", "UGC NET", "NPTEL"],
-  detailedContent: `# Backtracking & Branch-and-Bound Search Paradigms
+  tags: [
+    "Algorithms",
+    "Backtracking",
+    "Branch and Bound",
+    "N-Queens",
+    "GATE CS",
+    "UGC NET",
+    "C",
+    "Python",
+  ],
+  detailedContent: `# Backtracking & Branch-and-Bound
 
-> **NPTEL / GATE CS / UGC NET Core Subject**
-> Key Exam Questions: State-space tree construction, N-Queens placement validity checks, Backtracking vs Branch-and-Bound (DFS vs BFS/Best-First with Priority Queue), and bounding function pruning efficiency.
-
----
-
-## 1. Prerequisites & What You Should Know
-
-Before studying backtracking and branch-and-bound, ensure you understand:
-- **Depth-First Search (DFS) & Call Stacks**: How recursive functions remember past states and return to calling frames.
-- **State-Space Trees**: Visualizing problem solutions as paths from the root to leaves in an $m$-ary decision tree.
-- **Bounding Functions**: Mathematical predicates $B(x)$ that evaluate whether a partial solution can possibly lead to a globally valid or optimal solution.
-- **Constraint Satisfaction Problems (CSP)**: Problems defined by variables, domains, and constraints (e.g. Sudoku, Graph Coloring).
+Both **Backtracking** and **Branch-and-Bound** explore exponential **state-space trees** for hard combinatorial problems (CSP feasibility and NP-hard optimization), using **bounding functions** to prune dead subtrees early without generating all $2^n$ or $n!$ candidates.
 
 ---
 
-## 2. Conceptual Intuition: The Labyrinth & The Undo Principle
+## 1. State-Space Tree Terminology (UGC NET Core)
 
-\`\`\`
-The Maze Analogy:
-Imagine navigating an ancient underground maze with a chalk stick:
-1. At each crossroad, mark your current spot and pick corridor #1 (CHOOSE).
-2. Walk forward into corridor #1 (EXPLORE).
-3. If you reach a brick wall (DEAD END):
-   - You don't panic and teleport back to the dungeon entrance!
-   - You simply take one step back to the chalk mark (UN-CHOOSE / BACKTRACK).
-   - Then pick corridor #2 and continue.
-4. If corridor #2 leads to sunlight, you have found the solution!
+\`\`\`text
+                        [ Root: Start State ]
+                       /          |          \\
+                     (c1)        (c2)        (c3)
+                   [Live]      [E-Node]     [Dead]  <- pruned by bounding!
+                  /      \\
+               ...        ...
 \`\`\`
 
-### The Three Steps of Every Backtracking Algorithm
+- **Live Node:** Generated node whose children have not yet all been explored.
+- **E-Node (Expansion Node):** The single live node currently generating children.
+- **Dead Node:** Node that either failed its bounding condition (infeasible/non-optimal) or finished expanding all children.
+- **Two Bounding Categories:**
+  - *Implicit Constraints:* Rules determining which tuples satisfy the problem condition (e.g., queens cannot attack diagonally; subset sum cannot exceed target $M$).
+  - *Explicit Constraints:* Domain bounds on each decision variable (e.g., $x_i \\in \\{0, 1\\}$ or $x_i \\in \\{1 \\dots n\\}$).
+
+---
+
+## 2. Backtracking vs. Branch-and-Bound
+
+| Feature | **Backtracking** | **Branch-and-Bound (B&B)** |
+| :--- | :--- | :--- |
+| **Traversal Strategy** | **Depth-First Search (DFS)** | **BFS (FIFO)**, **DFS (LIFO)**, or **LC Search (Least-Cost Priority Queue)** |
+| **Primary Target** | Decision / Feasibility / Counting all solutions | **Optimization** (minimum cost or maximum profit) |
+| **Pruning Mechanism** | **Constraint check** (violated rule $\\implies$ prune) | **Lower/Upper bound vs. best incumbent solution** |
+| **Classic Problems** | $N$-Queens, Graph Coloring, Hamiltonian Cycle, Sum of Subsets, Sudoku | Travelling Salesperson (TSP reduction matrix), 0/1 Knapsack maximization |
+| **Active Memory** | $O(\\text{depth})$ on recursion call stack | $O(\\text{frontier size})$ in queue / priority heap |
+
+---
+
+## 3. Classic Backtracking & Branch-and-Bound Problems
+
+### 3.1 N-Queens Safety Rule & Solution Counts
+Place $N$ queens on an $N \\times N$ chessboard (one per row \`board[row] = col\`). Two queens at $(r_1, c_1)$ and $(r_2, c_2)$ attack each other iff:
+1. **Same Column:** $c_1 = c_2$
+2. **Same Diagonal:** $|r_1 - r_2| = |c_1 - c_2|$ (slope $= \\pm 1$)
+
+- **4-Queens:** Exact valid placements $= \\mathbf{2}$ (first queen cannot sit in corner \`(0, 0)\` — it forces column \`1\` or \`2\` on row 0).
+- **8-Queens:** Brute force examines $\\binom{64}{8} \\approx 4.4 \\times 10^9$ boards; backtracking prunes down to **92 distinct solutions** ($12$ fundamental up to rotation/reflection).
+
+### 3.2 LC Branch-and-Bound (TSP & 0/1 Knapsack)
+- **LC Search (Least-Cost):** Uses a Min-Heap ordered by **cost estimate $\\hat{c}(x) = g(x) + h(x)$** so the most promising live node becomes the next E-node immediately.
+- **0/1 Knapsack B&B Upper Bound:** At any partial node, compute its fractional-relaxation profit upper bound $U$. If $U \\le \\text{bestProfit}$, kill the entire subtree without branching further!
+
+---
+
+### Immediate Real PYQs — Paradigms & Matching
+
+#### PYQ 1 — GATE CSE 2015
+> Match the following algorithms to their corresponding design paradigms:
+> - **P.** Prim's algorithm
+> - **Q.** Floyd–Warshall algorithm
+> - **R.** Merge Sort
+> - **S.** Hamiltonian circuit
+> - **Design Paradigms:** (i) Backtracking, (ii) Greedy method, (iii) Dynamic programming, (iv) Divide and conquer
+> - (A) P-iii, Q-ii, R-iv, S-i
+> - (B) P-i, Q-ii, R-iv, S-iii
+> - (C) P-ii, Q-iii, R-iv, S-i
+> - (D) P-ii, Q-i, R-iii, S-iv
+
+> [!ANSWER]
+> **Answer:** **(C) P-ii, Q-iii, R-iv, S-i**
+>
+> **Reasoning:** Prim's MST = Greedy (**ii**); Floyd–Warshall = DP (**iii**); Merge Sort = Divide & Conquer (**iv**); Hamiltonian Circuit search = Backtracking (**i**).
+
+#### PYQ 2 — UGC NET CS (2023, Paper II)
+> Match **List-I** with **List-II**:
+> - **A.** 8-Queens problem
+> - **B.** Closest pair of points
+> - **C.** String Edit problem
+> - **D.** Knapsack problem (Fractional)
+> - **List-II:** I. Divide and conquer   II. Dynamic Programming   III. Greedy Method   IV. Backtracking
+> - (A) A-I, B-II, C-III, D-IV
+> - (B) A-I, B-IV, C-II, D-III
+> - (C) A-IV, B-I, C-II, D-III
+> - (D) A-II, B-III, C-IV, D-I
+
+> [!ANSWER]
+> **Answer:** **(C) A-IV, B-I, C-II, D-III**
+>
+> **Reasoning:** 8-Queens = Backtracking (**IV**), Closest Pair = Divide & Conquer (**I**), Edit Distance = Dynamic Programming (**II**), Fractional Knapsack = Greedy (**III**).
+
+#### PYQ 3 — UGC NET CS (Jan 2026 Shift 1, Paper II)
+> Match **List-I** (Algorithm design techniques) with **List-II**:
+> - **A.** Dynamic programming
+> - **B.** Greedy
+> - **C.** Backtracking
+> - **D.** Branch and bound
+> - **List-II:** I. Floyd–Warshall shortest path   II. Huffman coding   III. Hamiltonian cycle problem   IV. Travelling salesman (TSP) using lower bound
+> - (A) A-II, B-III, C-IV, D-I
+> - (B) A-IV, B-III, C-II, D-I
+> - (C) A-I, B-II, C-III, D-IV
+> - (D) A-III, B-IV, C-I, D-II
+
+> [!ANSWER]
+> **Answer:** **(C) A-I, B-II, C-III, D-IV**
+>
+> **Reasoning:** Floyd–Warshall = DP (**I**); Huffman Coding = Greedy (**II**); Hamiltonian Cycle (decision/path search) = Backtracking (**III**); TSP minimization via reduced-matrix lower-bound pruning = Branch and Bound (**IV**).
+
+> [!BLOG]
+> **Blog Deep-Dive — When Does a Problem Use Backtracking vs. Branch-and-Bound vs. DP?**
+>
+> Exams love asking you to separate these three state-space techniques cleanly:
+> - **Decision / Find-All-Valid-Configs $\\implies$ Backtracking:** Does a graph have a Hamiltonian Cycle? Find all $N$-Queens placements? Color a map with $m$ colors? There is no numeric objective bound tighter than true/false constraint checks.
+> - **Exponential NP-Hard Optimization w/ Bounds $\\implies$ Branch-and-Bound:** Minimize TSP tour cost using a reduced cost matrix lower bound, or maximize 0/1 Knapsack using a fractional relaxation upper bound.
+> - **Polynomially Overlapping Table $\\implies$ Dynamic Programming:** When subproblem keys collapse to polynomial size ($nW$ in 0/1 Knapsack when $W$ is small, $V^3$ in Floyd–Warshall, $n^3$ in MCM). Notice how TSP can be solved *either* by Held-Karp DP ($O(n^2 2^n)$) or by **LC Branch-and-Bound** with reduced matrix bounds!
+
+---
+
+## 4. Algorithm Pseudocode
+
+\`\`\`text
+ALGORITHM SolveNQueens(board, row, N)
+    // Backtracking DFS: O(N!) upper bound (heavy diagonal/column pruning)
+    if row == N then
+        recordSolution(board)
+        return
+    for col <- 0 to N - 1 do
+        if isSafe(board, row, col) then
+            board[row] <- col          // CHOOSE
+            SolveNQueens(board, row + 1, N) // EXPLORE
+            // UN-CHOOSE happens automatically when loop overwrites board[row]
+
+ALGORITHM SubsetSumBacktrack(nums, n, idx, currSum, target)
+    // Implicit bounding: prune if currSum > target or currSum + remaining < target
+    if currSum == target then
+        return true
+    if idx == n or currSum > target then
+        return false
+    if SubsetSumBacktrack(nums, n, idx + 1, currSum + nums[idx], target) then
+        return true
+    return SubsetSumBacktrack(nums, n, idx + 1, currSum, target)
 \`\`\`
-void backtrack(State state) {
-    if (isSolution(state)) {
-        recordSolution(state);
-        return;
-    }
-
-    for (Choice choice : getPossibleChoices(state)) {
-        if (isValid(state, choice)) {
-            applyChoice(state, choice);     // 1. CHOOSE
-            backtrack(state);              // 2. EXPLORE (Recurse)
-            revertChoice(state, choice);    // 3. UN-CHOOSE (Backtrack!)
-        }
-    }
-}
-\`\`\`
 
 ---
 
-## 3. State-Space Trees & Pruning Mechanics
+## 5. Code Implementations (C and Python Only)
 
-Brute force generates **all possible configurations** (e.g. for 8-Queens, placing 8 queens on 64 squares yields $\\binom{64}{8} \\approx 4.4 \\times 10^9$ possibilities).
-Backtracking constructs a **State-Space Tree** dynamically, using **pruning** to slice away vast dead subtrees before visiting them!
-
-\`\`\`
-                      [ Root: Row 0 ]
-                     /       |       \\
-           Col 0    /     Col 1       \\ Col 2
-                 [Q _ _]   [_ Q _]   [_ _ Q]
-                 /     \\      |
-        Col 0   /   Col 1     | Col 0
-             [Dead]  [Dead]  [Q _ _]
-            (Same)  (Diag)   [_ _ Q]
-                                |
-                             Row 2 ...
-\`\`\`
-
-- **Live Node**: A node that has been generated and whose children have not yet all been generated.
-- **E-Node (Expansion Node)**: The current live node whose children are being generated.
-- **Dead Node**: A node that cannot be expanded further because the bounding function declared it invalid or all its children have been explored.
-
----
-
-## 4. Backtracking vs Branch-and-Bound (GATE CS Comparison)
-
-| Metric | Backtracking | Branch-and-Bound |
-|:---|:---|:---|
-| **Traversal Order** | **Depth-First Search (DFS)** | **Breadth-First (BFS) / Best-First Search** |
-| **Data Structure** | Implicit Recursion Call Stack | **Priority Queue (Min/Max Heap)** |
-| **Problem Type** | Decision / CSP (N-Queens, Sudoku, Maze, Subset Sum) | Optimization (0/1 Knapsack, TSP, Job Shop Scheduling) |
-| **Pruning Mechanism**| **Bounding Function / Constraint Check** | **Estimated Upper/Lower Bounds vs Best Known Cost** |
-| **Memory Cost** | $O(\\text{depth})$ linear with tree height | $O(\\text{active frontier})$ exponential in worst case |
-
----
-
-## 5. Classical Problems Deconstructed
-
-### 5.1 The N-Queens Problem
-Place $N$ non-attacking queens on an $N \\times N$ chessboard such that no two queens share the same row, column, or diagonal.
-- Place queen row-by-row (Row $i$ gets queen at column $c$).
-- Safety Check for queen at $(r, c)$ against existing queen at $(i, col[i])$:
-  1. Same Column: $c == col[i]$
-  2. Same Diagonal: $|r - i| == |c - col[i]|$ (difference of rows equals difference of columns $\\implies$ slope = $\\pm 1$)
-- Pruning shrinks search space from $N^N$ to $N!$ and down to only valid board configurations!
-
-### 5.2 Sudoku Solving
-- Cell choices are digits \`'1'\` through \`'9'\`.
-- Bounding function checks 3 independent constraints: Row uniqueness, Column uniqueness, and $3 \\times 3$ Box uniqueness.
-- When an empty cell has no legal digit from $1$ to $9$, it immediately triggers backtracking.
-
----
-
-## 6. Real-World Applications
-
-1. **Boolean Satisfiability (SAT / SMT Solvers - Z3, MiniSat)**: Solves massive NP-hard formulas in circuit verification, CPU design validation, and software security analysis using CDCL (Conflict-Driven Clause Learning) backtracking.
-2. **Operations Research & Airline Scheduling**: Branch-and-bound mixed-integer linear programming (MILP) schedules pilots, planes, and gates minimizing delays.
-3. **Robotics Motion Planning**: Rat-in-a-maze pathfinding extended to continuous state-space collision avoidance in 3D environments.
-4. **Game AI Engines (Chess, Go)**: Minimax search trees with alpha-beta pruning use branch-bounding to discard branches that provably cannot affect the optimal move.
-
----
-
-## 7. Implementation in C, C++, and Python with Syntax Logic
-
-### C Implementation (N-Queens Solver with Row-by-Row Backtracking)
+### C Implementation (N-Queens Solution Counter & Subset Sum with Pruning)
 
 \`\`\`c
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 
-/**
- * C Syntax Logic Note:
- * 1. 1D Array Board representation: board[row] = col stores the column of queen at each row.
- *    Saves 2D array space and simplifies diagonal safety checks!
- * 2. abs(board[i] - col) == abs(i - row): Diagonal check using slope = ±1.
- * 3. Base case: When row reaches N, all N queens are placed legally.
- */
-
-bool isSafe(int board[], int row, int col) {
+/* Check column & diagonal conflict for queen at (row, col) */
+bool is_safe(const int board[], int row, int col) {
     for (int i = 0; i < row; i++) {
-        // Check same column OR same diagonal
         if (board[i] == col || abs(board[i] - col) == abs(i - row)) {
             return false;
         }
@@ -147,117 +179,179 @@ bool isSafe(int board[], int row, int col) {
     return true;
 }
 
-bool solveNQueens(int board[], int row, int N) {
-    // Base Case: All N queens are successfully placed!
-    if (row == N) {
-        return true;
-    }
-
-    // Try placing queen in each column of current row
-    for (int col = 0; col < N; col++) {
-        if (isSafe(board, row, col)) {
-            board[row] = col; // 1. CHOOSE
-
-            // 2. EXPLORE: Recur to place queen in next row
-            if (solveNQueens(board, row + 1, N)) {
-                return true;
-            }
-
-            // 3. UN-CHOOSE: Backtrack (overwritten on next iteration)
+int count_n_queens(int board[], int row, int n) {
+    if (row == n) return 1;
+    int solutions = 0;
+    for (int col = 0; col < n; col++) {
+        if (is_safe(board, row, col)) {
+            board[row] = col;                      /* CHOOSE */
+            solutions += count_n_queens(board, row + 1, n); /* EXPLORE */
         }
     }
-    return false; // Trigger backtracking in previous row
+    return solutions;
+}
+
+/* Subset Sum Backtracking with Upper/Suffix Sum Pruning */
+bool subset_sum_bt(const int w[], int n, int idx, int curr, int rem, int target) {
+    if (curr == target) return true;
+    if (idx == n || curr > target || curr + rem < target) return false; /* BOUND! */
+    if (subset_sum_bt(w, n, idx + 1, curr + w[idx], rem - w[idx], target)) return true;
+    return subset_sum_bt(w, n, idx + 1, curr, rem - w[idx], target);
+}
+
+int main(void) {
+    int board[12];
+    printf("4-Queens solutions = %d\\n", count_n_queens(board, 0, 4));
+    printf("8-Queens solutions = %d\\n", count_n_queens(board, 0, 8));
+
+    int weights[] = {5, 10, 12, 13, 15, 18};
+    int total = 73;
+    printf("Subset sum 30 exists? %s\\n",
+           subset_sum_bt(weights, 6, 0, 0, total, 30) ? "Yes" : "No");
+    return 0;
 }
 \`\`\`
 
 ---
 
-### C++ Implementation (Sudoku Solver with Constraint Validation)
-
-\`\`\`cpp
-#include <iostream>
-#include <vector>
-
-/**
- * C++ Syntax Logic Note:
- * 1. 3x3 Subgrid Indexing: 3 * (row / 3) + i / 3 and 3 * (col / 3) + i % 3 pinpoints the 9 cells of the 3x3 box.
- * 2. Recursive return bool: Returns true immediately upon reaching board completion,
- *    unwinding the entire call stack cleanly.
- * 3. Backtracking: board[r][c] = '.' restores empty state on dead ends.
- */
-
-bool isValid(const std::vector<std::vector<char>>& board, int row, int col, char c) {
-    for (int i = 0; i < 9; ++i) {
-        if (board[row][i] == c) return false; // Row check
-        if (board[i][col] == c) return false; // Column check
-        // 3x3 box check
-        if (board[3 * (row / 3) + i / 3][3 * (col / 3) + i % 3] == c) return false;
-    }
-    return true;
-}
-
-bool solveSudoku(std::vector<std::vector<char>>& board) {
-    for (int r = 0; r < 9; ++r) {
-        for (int c = 0; c < 9; ++c) {
-            if (board[r][c] == '.') {
-                for (char ch = '1'; ch <= '9'; ++ch) {
-                    if (isValid(board, r, c, ch)) {
-                        board[r][c] = ch; // 1. CHOOSE
-
-                        if (solveSudoku(board)) return true; // 2. EXPLORE
-
-                        board[r][c] = '.'; // 3. UN-CHOOSE (Backtrack!)
-                    }
-                }
-                return false; // No digit worked, trigger backtrack
-            }
-        }
-    }
-    return true; // All cells filled successfully
-}
-\`\`\`
-
----
-
-### Python Implementation (Rat in a Maze Path Generator)
+### Python Implementation (N-Queens Counter, Rat in a Maze & LC Branch-and-Bound 0/1 Knapsack)
 
 \`\`\`python
-"""
-Python Syntax Logic Note:
-1. In-place marking: path[r][c] = 1 marks cell as part of solution path.
-2. Backtracking: Resetting path[r][c] = 0 upon recursion return restores state
-   so alternative exploration paths remain valid!
-"""
+import heapq
 
-from typing import List
 
-def solve_maze(maze: List[List[int]]) -> bool:
-    N = len(maze)
-    path = [[0] * N for _ in range(N)]
+def count_n_queens(n: int) -> int:
+    """Counts all valid N-Queens configurations using O(1) diagonal/column sets."""
+    cols: set[int] = set()
+    pos_diag: set[int] = set()  # r + c
+    neg_diag: set[int] = set()  # r - c
+    total = 0
 
-    def backtrack(r: int, c: int) -> bool:
-        # Reached destination (bottom-right)
-        if r == N - 1 and c == N - 1 and maze[r][c] == 1:
-            path[r][c] = 1
-            return True
+    def backtrack(r: int) -> None:
+        nonlocal total
+        if r == n:
+            total += 1
+            return
+        for c in range(n):
+            if c in cols or (r + c) in pos_diag or (r - c) in neg_diag:
+                continue
+            cols.add(c); pos_diag.add(r + c); neg_diag.add(r - c)
+            backtrack(r + 1)
+            cols.remove(c); pos_diag.remove(r + c); neg_diag.remove(r - c)
 
-        # Check bounds and valid path
-        if 0 <= r < N and 0 <= c < N and maze[r][c] == 1:
-            path[r][c] = 1 # 1. CHOOSE
+    backtrack(0)
+    return total
 
-            # 2. EXPLORE (Move Down then Right)
-            if backtrack(r + 1, c):
-                return True
-            if backtrack(r, c + 1):
-                return True
 
-            # 3. UN-CHOOSE (Backtrack)
-            path[r][c] = 0
-            return False
+def branch_and_bound_knapsack(W: int, wt: list[int], val: list[int]) -> int:
+    """LC Branch-and-Bound for 0/1 Knapsack using fractional upper bounds."""
+    items = sorted(zip(wt, val), key=lambda x: x[1] / x[0], reverse=True)
+    n = len(items)
 
-        return False
+    def upper_bound(idx: int, curr_w: int, curr_v: int) -> float:
+        if curr_w > W:
+            return 0.0
+        bound = float(curr_v)
+        tot_w = curr_w
+        while idx < n and tot_w + items[idx][0] <= W:
+            tot_w += items[idx][0]
+            bound += items[idx][1]
+            idx += 1
+        if idx < n:
+            bound += (W - tot_w) * (items[idx][1] / items[idx][0])
+        return bound
 
-    return backtrack(0, 0)
+    best_profit = 0
+    # Max-Heap via negative upper bound: (-bound, idx, curr_w, curr_v)
+    pq = [(-upper_bound(0, 0, 0), 0, 0, 0)]
+
+    while pq:
+        neg_ub, idx, cw, cv = heapq.heappop(pq)
+        if -neg_ub <= best_profit or idx >= n:
+            continue
+        w_i, v_i = items[idx]
+        # Branch 1: Include item idx
+        if cw + w_i <= W:
+            if cv + v_i > best_profit:
+                best_profit = cv + v_i
+            ub_in = upper_bound(idx + 1, cw + w_i, cv + v_i)
+            if ub_in > best_profit:
+                heapq.heappush(pq, (-ub_in, idx + 1, cw + w_i, cv + v_i))
+        # Branch 2: Exclude item idx
+        ub_ex = upper_bound(idx + 1, cw, cv)
+        if ub_ex > best_profit:
+            heapq.heappush(pq, (-ub_ex, idx + 1, cw, cv))
+
+    return best_profit
+
+
+if __name__ == "__main__":
+    print(f"4-Queens={count_n_queens(4)}, 8-Queens={count_n_queens(8)}")
+    print("B&B 0/1 Knapsack:", branch_and_bound_knapsack(50, [10, 20, 30], [60, 100, 120]))
 \`\`\`
+
+---
+
+## 6. Recommended Blogs & Deeper Reading
+
+- **[PracticePaper.in — GATE CSE Algorithms Hub](https://practicepaper.in/gate-cse/algorithm)** — Topic-wise GATE CS questions and algorithm paradigm notes.
+- **[GATE Overflow — Previous Years Archive](https://gateoverflow.in/previous-years)** — Community explanations for paradigm-matching and constraint search questions.
 `,
+  subModules: [],
+  practiceQuiz: [
+    {
+      id: "bt-gate-2015-match",
+      question:
+        "Match the algorithms to their design paradigms:\nP. Prim's   Q. Floyd-Warshall   R. Merge Sort   S. Hamiltonian circuit\nParadigms: (i) Backtracking  (ii) Greedy  (iii) Dynamic programming  (iv) Divide & conquer",
+      options: [
+        "P-iii, Q-ii, R-iv, S-i",
+        "P-i, Q-ii, R-iv, S-iii",
+        "P-ii, Q-iii, R-iv, S-i",
+        "P-ii, Q-i, R-iii, S-iv",
+      ],
+      correctAnswer: 2,
+      explanation:
+        "Prim's = Greedy (ii), Floyd-Warshall = DP (iii), Merge Sort = Divide & Conquer (iv), and Hamiltonian circuit = Backtracking (i).",
+      difficulty: "easy",
+      type: "MCQ",
+      gateYear: "GATE CSE 2015",
+      topicTag: "Algorithm Paradigms",
+    },
+    {
+      id: "bt-ugcnet-2023-match",
+      question:
+        "Match List-I with List-II:\nA. 8-Queens problem  B. Closest pair of points  C. String Edit problem  D. Fractional Knapsack\nList-II: I. Divide & conquer  II. DP  III. Greedy  IV. Backtracking",
+      options: [
+        "A-I, B-II, C-III, D-IV",
+        "A-I, B-IV, C-II, D-III",
+        "A-IV, B-I, C-II, D-III",
+        "A-II, B-III, C-IV, D-I",
+      ],
+      correctAnswer: 2,
+      explanation:
+        "8-Queens uses Backtracking (IV), Closest pair uses Divide & Conquer (I), Edit distance uses DP (II), and Fractional Knapsack uses Greedy (III).",
+      difficulty: "easy",
+      type: "MCQ",
+      gateYear: "UGC NET 2023",
+      topicTag: "Backtracking vs D&C/DP/Greedy",
+    },
+    {
+      id: "bt-ugcnet-jan2026-match",
+      question:
+        "Match algorithm design techniques with problems:\nA. Dynamic programming  B. Greedy  C. Backtracking  D. Branch and bound\nList-II: I. Floyd-Warshall  II. Huffman coding  III. Hamiltonian cycle  IV. TSP using lower bound",
+      options: [
+        "A-II, B-III, C-IV, D-I",
+        "A-IV, B-III, C-II, D-I",
+        "A-I, B-II, C-III, D-IV",
+        "A-III, B-IV, C-I, D-II",
+      ],
+      correctAnswer: 2,
+      explanation:
+        "Floyd-Warshall = DP (I), Huffman coding = Greedy (II), Hamiltonian cycle = Backtracking (III), and TSP via lower-bound pruning = Branch and bound (IV).",
+      difficulty: "easy",
+      type: "MCQ",
+      gateYear: "UGC NET Jan 2026",
+      topicTag: "Branch & Bound / Backtracking",
+    },
+  ],
 };
