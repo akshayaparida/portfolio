@@ -269,6 +269,48 @@ export default function CurajMscCsPage() {
                   </Link>
                 </div>
 
+                {/* PYQ Archive PDFs */}
+                {c.pyqPdfs && c.pyqPdfs.length > 0 && (
+                  <div className="curaj-card-pyq-box">
+                    <div className="curaj-pyq-label-row">
+                      <span className="curaj-asm-label">
+                        <i className="fa-solid fa-file-pdf"></i> Past-Year
+                        Question Papers:
+                      </span>
+                      <span className="curaj-asm-badge available">
+                        {c.pyqPdfs.length} PDF
+                        {c.pyqPdfs.length > 1 ? "s" : ""}
+                      </span>
+                    </div>
+                    <div className="curaj-pyq-links">
+                      {c.pyqPdfs.map((pdf) => (
+                        <div key={pdf.url} className="curaj-pyq-row">
+                          <a
+                            href={pdf.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="curaj-pyq-open"
+                          >
+                            <span className="curaj-pyq-title">{pdf.label}</span>
+                            {pdf.tag && (
+                              <span className="curaj-pyq-tag">{pdf.tag}</span>
+                            )}
+                          </a>
+                          <a
+                            href={pdf.url}
+                            download
+                            className="curaj-pyq-dl"
+                            title={`Download ${pdf.label}`}
+                            aria-label={`Download ${pdf.label}`}
+                          >
+                            <i className="fa-solid fa-download"></i>
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* NPTEL & External Resource Link Buttons */}
                 <div className="curaj-card-action">
                   <a

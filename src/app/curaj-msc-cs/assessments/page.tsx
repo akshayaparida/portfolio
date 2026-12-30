@@ -208,6 +208,53 @@ function AssessmentsContent() {
           )}
         </section>
 
+        {/* OFFICIAL PYQ ARCHIVE PDFS FOR SELECTED COURSE */}
+        {activeCourse?.pyqPdfs && activeCourse.pyqPdfs.length > 0 && (
+          <section className="pyq-archive-card">
+            <div className="pyq-archive-header">
+              <div>
+                <h2 className="pyq-archive-title">
+                  <i className="fa-solid fa-file-pdf"></i> {activeCourse.code} —
+                  Official PYQ Archive PDFs
+                </h2>
+                <p className="pyq-archive-sub">
+                  Open or download past-year CURAJ examination papers and
+                  verified question banks for {activeCourse.title}.
+                </p>
+              </div>
+            </div>
+            <div className="pyq-archive-grid">
+              {activeCourse.pyqPdfs.map((pdf) => (
+                <div key={pdf.url} className="pyq-archive-item">
+                  <div className="pyq-archive-meta">
+                    <span className="pyq-archive-name">{pdf.label}</span>
+                    {pdf.tag && (
+                      <span className="pyq-archive-tag">{pdf.tag}</span>
+                    )}
+                  </div>
+                  <div className="pyq-archive-actions">
+                    <a
+                      href={pdf.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-action btn-preview"
+                    >
+                      <i className="fa-solid fa-up-right-from-square"></i> Open
+                    </a>
+                    <a
+                      href={pdf.url}
+                      download
+                      className="btn-action btn-download"
+                    >
+                      <i className="fa-solid fa-download"></i> Download
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* ACTIVE ASSESSMENT CONTAINER */}
         {activeAssessment ? (
           activeAssessment.status === "available" ? (
@@ -2058,6 +2105,75 @@ function AssessmentsContent() {
           max-height: 80vh;
           object-fit: contain;
           border-radius: 6px;
+        }
+
+        .pyq-archive-card {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          padding: 1.25rem 1.4rem;
+          margin-bottom: 1.5rem;
+        }
+
+        .pyq-archive-title {
+          font-size: 1.05rem;
+          font-weight: 700;
+          color: var(--heading-color);
+          margin: 0 0 0.25rem 0;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .pyq-archive-sub {
+          font-size: 0.84rem;
+          color: var(--text-secondary);
+          margin: 0 0 0.9rem 0;
+        }
+
+        .pyq-archive-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 0.75rem;
+        }
+
+        .pyq-archive-item {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 0.7rem;
+          padding: 0.85rem 1rem;
+          border-radius: 10px;
+          border: 1px solid var(--border);
+          background: var(--bg-light);
+        }
+
+        .pyq-archive-meta {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+        }
+
+        .pyq-archive-name {
+          font-size: 0.86rem;
+          font-weight: 600;
+          color: var(--heading-color);
+        }
+
+        .pyq-archive-tag {
+          font-size: 0.7rem;
+          font-weight: 700;
+          padding: 0.15rem 0.5rem;
+          border-radius: 4px;
+          background: rgba(37, 99, 235, 0.12);
+          color: #2563eb;
+          white-space: nowrap;
+        }
+
+        .pyq-archive-actions {
+          display: flex;
+          gap: 0.5rem;
         }
 
         @media (max-width: 768px) {

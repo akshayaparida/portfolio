@@ -28,6 +28,18 @@ export const curajCourses: Course[] = [
         url: "https://www.scaler.com/topics/artificial-intelligence-tutorial/introduction-to-artificial-intelligence/",
       },
     ],
+    pyqPdfs: [
+      {
+        label: "Official AI PYQ Papers (ESE + CIAs + Lab)",
+        url: "/curaj-msc-cs/pyqs/CSC401_CSC407_Artificial_Intelligence.pdf",
+        tag: "8 Pages",
+      },
+      {
+        label: "Unit-Wise AI PYQ Bank (Verified Answers)",
+        url: "/curaj-msc-cs/pyqs/CURAJ_AI_Unit_Wise_PYQs_2027.pdf",
+        tag: "Units 1–6",
+      },
+    ],
     notesUrl: "/curaj-msc-cs/ai/unit-1-uninformed-search",
     notesTitle: "Unit 1: Uninformed Search Notes & Quiz",
     availableNotesUnits: [1],
@@ -51,6 +63,18 @@ export const curajCourses: Course[] = [
     ],
     nptelTitle: "NPTEL: Design and Analysis of Algorithms (CMI)",
     nptelUrl: "https://nptel.ac.in/courses/106106131",
+    pyqPdfs: [
+      {
+        label: "Official Algorithms PYQ Papers (ESE + CIAs)",
+        url: "/curaj-msc-cs/pyqs/CSC404_Advanced_Algorithms.pdf",
+        tag: "8 Pages",
+      },
+      {
+        label: "Algorithms Typed PYQ Question Bank",
+        url: "/curaj-msc-cs/pyqs/CSC404_Algorithms_Typed_Question_Bank.pdf",
+        tag: "Typed Bank",
+      },
+    ],
     notesUrl:
       "/curaj-msc-cs/advanced-algorithms/unit-1-analysis-divide-conquer",
     notesTitle:
@@ -76,6 +100,18 @@ export const curajCourses: Course[] = [
     ],
     nptelTitle: "NPTEL: Programming & Data Structures using Python (CMI)",
     nptelUrl: "https://nptel.ac.in/courses/106106145",
+    pyqPdfs: [
+      {
+        label: "Official Python PYQ Papers (ESE + Mid-Term)",
+        url: "/curaj-msc-cs/pyqs/CSC405_Programming_in_Python.pdf",
+        tag: "3 Pages",
+      },
+      {
+        label: "Unit-Wise Python PYQ Bank (Verified Code)",
+        url: "/curaj-msc-cs/pyqs/CURAJ_Python_Unit_Wise_PYQs_2027.pdf",
+        tag: "Units 1–6",
+      },
+    ],
     notesUrl: "/curaj-msc-cs/python/unit-1-decision-making-selection",
     notesTitle: "Complete Lab Study Modules (Units 1–6: 133 Q&A)",
     availableNotesUnits: [1, 2, 4, 5, 6],
@@ -99,6 +135,13 @@ export const curajCourses: Course[] = [
     ],
     nptelTitle: "NPTEL: Soft Skills and Personality Development (IIT Kanpur)",
     nptelUrl: "https://nptel.ac.in/courses/109104031",
+    pyqPdfs: [
+      {
+        label: "Professional Communication PYQ Papers (ESE + CIA)",
+        url: "/curaj-msc-cs/pyqs/CSC406_Professional_Communication.pdf",
+        tag: "Official PDF",
+      },
+    ],
     notesUrl: "/professional-communication/cia1-2026-paper",
     notesTitle: "CIA-1 Sept 2026 Official Paper (PCCIA126) & Solutions",
     availableNotesUnits: [1],
