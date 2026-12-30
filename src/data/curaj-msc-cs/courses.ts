@@ -32,12 +32,12 @@ export const curajCourses: Course[] = [
       {
         label: "Official AI PYQ Papers (ESE + CIAs + Lab)",
         url: "/curaj-msc-cs/pyqs/CSC401_CSC407_Artificial_Intelligence.pdf",
-        tag: "8 Pages",
+        tag: "8 Pages • 788 KB",
       },
       {
         label: "Unit-Wise AI PYQ Bank (Verified Answers)",
         url: "/curaj-msc-cs/pyqs/CURAJ_AI_Unit_Wise_PYQs_2027.pdf",
-        tag: "Units 1–6",
+        tag: "Units 1–6 • 365 KB",
       },
     ],
     notesUrl: "/curaj-msc-cs/ai/unit-1-uninformed-search",
@@ -67,12 +67,12 @@ export const curajCourses: Course[] = [
       {
         label: "Official Algorithms PYQ Papers (ESE + CIAs)",
         url: "/curaj-msc-cs/pyqs/CSC404_Advanced_Algorithms.pdf",
-        tag: "8 Pages",
+        tag: "8 Pages • 863 KB",
       },
       {
         label: "Algorithms Typed PYQ Question Bank",
         url: "/curaj-msc-cs/pyqs/CSC404_Algorithms_Typed_Question_Bank.pdf",
-        tag: "Typed Bank",
+        tag: "Typed Bank • 350 KB",
       },
     ],
     notesUrl:
@@ -104,12 +104,12 @@ export const curajCourses: Course[] = [
       {
         label: "Official Python PYQ Papers (ESE + Mid-Term)",
         url: "/curaj-msc-cs/pyqs/CSC405_Programming_in_Python.pdf",
-        tag: "3 Pages",
+        tag: "3 Pages • 306 KB",
       },
       {
         label: "Unit-Wise Python PYQ Bank (Verified Code)",
         url: "/curaj-msc-cs/pyqs/CURAJ_Python_Unit_Wise_PYQs_2027.pdf",
-        tag: "Units 1–6",
+        tag: "Units 1–6 • 262 KB",
       },
     ],
     notesUrl: "/curaj-msc-cs/python/unit-1-decision-making-selection",
@@ -139,7 +139,7 @@ export const curajCourses: Course[] = [
       {
         label: "Professional Communication PYQ Papers (ESE + CIA)",
         url: "/curaj-msc-cs/pyqs/CSC406_Professional_Communication.pdf",
-        tag: "Official PDF",
+        tag: "2 Pages • 174 KB",
       },
     ],
     notesUrl: "/professional-communication/cia1-2026-paper",
