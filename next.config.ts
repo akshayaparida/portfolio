@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/:path*.ico",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
     ];
   },
   async redirects() {

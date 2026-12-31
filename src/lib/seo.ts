@@ -30,6 +30,19 @@ export const SUBJECT_LANDING_ROUTES: Record<string, string> = {
 export const DUPLICATE_CANONICAL_ROUTES: Record<string, string> = {
   "reasoning/number-systems": "/digital-fundamentals/number-systems",
   "reasoning/logic-gates-boolean": "/digital-fundamentals/logic-gates-boolean",
+  "dsa/00-algorithmic-complexity": "/algorithms/01-asymptotic-analysis",
+  "dsa/00b-ds-introduction": "/data-structures/00-definition-ds",
+  "dsa/01-arrays-strings": "/data-structures/01-memory-arrays",
+  "dsa/02-linked-lists": "/data-structures/02-linked-lists",
+  "dsa/03-stacks-queues": "/data-structures/03-stacks",
+  "dsa/04-hashing": "/data-structures/08-hashing",
+  "dsa/05-trees": "/data-structures/05-trees-binary-trees",
+  "dsa/06-heaps": "/data-structures/07-heaps-priority-queues",
+  "dsa/07-graphs": "/data-structures/09-graphs-representation",
+  "dsa/08-searching-sorting": "/algorithms/03-sorting",
+  "dsa/09-advanced-algorithms": "/algorithms/06-dynamic-programming",
+  "dsa/10-trie-advanced-ds": "/data-structures/10-advanced-ds",
+  "dsa/11-pyq-revision": "/gate-cs",
 };
 
 export function getSubjectLandingPath(subjectSlug: string): string {

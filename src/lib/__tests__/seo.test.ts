@@ -66,6 +66,20 @@ describe("SEO & Google Search Console hygiene", () => {
     expect(meta.alternates?.canonical).toBe(
       "/digital-fundamentals/number-systems",
     );
+
+    const dsaLinkedListsMeta = createModuleMetadata({
+      module: {
+        ...sampleCompletedModule,
+        id: "02-linked-lists",
+        title: "2. Linked Lists",
+      },
+      subjectName: "Data Structures & Algorithms",
+      subjectSlug: "dsa",
+    });
+
+    expect(dsaLinkedListsMeta.alternates?.canonical).toBe(
+      "/data-structures/02-linked-lists",
+    );
   });
 
   it("marks not-started placeholder modules as noindex while allowing link following", () => {
