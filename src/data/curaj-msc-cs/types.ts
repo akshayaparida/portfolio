@@ -58,12 +58,6 @@ export interface Assessment {
   questions: AssessmentQuestion[];
 }
 
-export interface PyqPdfLink {
-  label: string;
-  url: string;
-  tag?: string;
-}
-
 export interface Course {
   code: string;
   slug: string;
@@ -76,7 +70,7 @@ export interface Course {
   nptelTitle: string;
   nptelUrl: string;
   extraResources?: { label: string; url: string }[];
-  pyqPdfs?: PyqPdfLink[];
+  hasPyqBank?: boolean;
   notesUrl?: string;
   notesTitle?: string;
   availableNotesUnits?: number[];

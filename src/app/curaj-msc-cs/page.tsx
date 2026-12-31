@@ -4,16 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import BlogPageHeader from "@/components/BlogPageHeader";
 import PageFooter from "@/components/PageFooter";
-import PdfPreviewModal from "@/components/PdfPreviewModal";
 import { curajCourses } from "@/data/curaj-msc-cs/courses";
 import { curajAssessments } from "@/data/curaj-msc-cs/assessments";
-import type { PyqPdfLink } from "@/data/curaj-msc-cs/types";
 import "@/styles/curaj-curriculum.css";
 
 export default function CurajMscCsPage() {
   const [selectedSem, setSelectedSem] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [previewPdf, setPreviewPdf] = useState<PyqPdfLink | null>(null);
 
   const filteredCourses = curajCourses.filter((course) => {
     const matchesSem = selectedSem === "All" || course.semester === selectedSem;
@@ -104,6 +101,13 @@ export default function CurajMscCsPage() {
               className="curaj-tab-btn curaj-assessments-quick-tab"
             >
               <i className="fa-solid fa-file-lines"></i> CIA Exam Papers
+            </Link>
+            <Link
+              href="/curaj-msc-cs/pyqs"
+              className="curaj-tab-btn curaj-assessments-quick-tab"
+            >
+              <i className="fa-solid fa-layer-group"></i> All PYQs (ESE &amp;
+              Unit-Wise)
             </Link>
           </div>
 
@@ -272,54 +276,29 @@ export default function CurajMscCsPage() {
                   </Link>
                 </div>
 
-                {/* PYQ Archive PDFs */}
-                {c.pyqPdfs && c.pyqPdfs.length > 0 && (
-                  <div className="curaj-card-pyq-box">
-                    <div className="curaj-pyq-label-row">
+                {/* Instant PYQ Question Bank Link */}
+                {c.hasPyqBank && (
+                  <div className="curaj-card-assessment-box">
+                    <div className="curaj-assessment-label-row">
                       <span className="curaj-asm-label">
-                        <i className="fa-solid fa-file-pdf"></i> Past-Year
-                        Question Papers:
+                        <i className="fa-solid fa-layer-group"></i> Past-Year
+                        Question Bank:
                       </span>
                       <span className="curaj-asm-badge available">
-                        {c.pyqPdfs.length} PDF
-                        {c.pyqPdfs.length > 1 ? "s" : ""}
+                        <i className="fa-solid fa-bolt"></i> Instant HTML +
+                        Answers
                       </span>
                     </div>
-                    <div className="curaj-pyq-links">
-                      {c.pyqPdfs.map((pdf) => (
-                        <div key={pdf.url} className="curaj-pyq-row">
-                          <button
-                            type="button"
-                            onClick={() => setPreviewPdf(pdf)}
-                            className="curaj-pyq-open"
-                          >
-                            <span className="curaj-pyq-title">{pdf.label}</span>
-                            {pdf.tag && (
-                              <span className="curaj-pyq-tag">{pdf.tag}</span>
-                            )}
-                          </button>
-                          <a
-                            href={pdf.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="curaj-pyq-dl"
-                            title={`Open ${pdf.label} in new tab`}
-                            aria-label={`Open ${pdf.label} in new tab`}
-                          >
-                            <i className="fa-solid fa-up-right-from-square"></i>
-                          </a>
-                          <a
-                            href={pdf.url}
-                            download
-                            className="curaj-pyq-dl"
-                            title={`Download ${pdf.label}`}
-                            aria-label={`Download ${pdf.label}`}
-                          >
-                            <i className="fa-solid fa-download"></i>
-                          </a>
-                        </div>
-                      ))}
-                    </div>
+                    <Link
+                      href={`/curaj-msc-cs/pyqs?course=${c.code}`}
+                      className="curaj-asm-link-btn highlight"
+                    >
+                      <span className="btn-left">
+                        <i className="fa-solid fa-book-open"></i>
+                        <span>Open Unit-Wise &amp; End-Sem PYQs</span>
+                      </span>
+                      <i className="fa-solid fa-arrow-right"></i>
+                    </Link>
                   </div>
                 )}
 
@@ -357,8 +336,6 @@ export default function CurajMscCsPage() {
 
       {/* Consistent Footer */}
       <PageFooter moduleName="CURAJ MSc CS" issueLabel="curaj-msc-cs" />
-
-      <PdfPreviewModal pdf={previewPdf} onClose={() => setPreviewPdf(null)} />
     </div>
   );
 }

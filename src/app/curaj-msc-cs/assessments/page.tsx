@@ -6,17 +6,12 @@ import Image from "next/image";
 import Link from "next/link";
 import BlogPageHeader from "@/components/BlogPageHeader";
 import PageFooter from "@/components/PageFooter";
-import PdfPreviewModal from "@/components/PdfPreviewModal";
 import { curajCourses } from "@/data/curaj-msc-cs/courses";
 import {
   curajAssessments,
   getAssessmentsForCourse,
 } from "@/data/curaj-msc-cs/assessments";
-import {
-  Assessment,
-  AssessmentQuestion,
-  PyqPdfLink,
-} from "@/data/curaj-msc-cs/types";
+import { Assessment, AssessmentQuestion } from "@/data/curaj-msc-cs/types";
 
 function AssessmentsContent() {
   const searchParams = useSearchParams();
@@ -34,7 +29,6 @@ function AssessmentsContent() {
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
-  const [previewPdf, setPreviewPdf] = useState<PyqPdfLink | null>(null);
 
   // Available courses for selected semester
   const semesterCourses = useMemo(() => {
@@ -214,57 +208,28 @@ function AssessmentsContent() {
           )}
         </section>
 
-        {/* OFFICIAL PYQ ARCHIVE PDFS FOR SELECTED COURSE */}
-        {activeCourse?.pyqPdfs && activeCourse.pyqPdfs.length > 0 && (
+        {/* LINK TO COMPLETE UNIT-WISE & ESE PYQ PAGE */}
+        {activeCourse?.hasPyqBank && (
           <section className="pyq-archive-card">
             <div className="pyq-archive-header">
               <div>
                 <h2 className="pyq-archive-title">
-                  <i className="fa-solid fa-file-pdf"></i> {activeCourse.code} —
-                  Official PYQ Archive PDFs
+                  <i className="fa-solid fa-layer-group"></i>{" "}
+                  {activeCourse.code} — End-Sem &amp; Unit-Wise PYQ Bank
                 </h2>
                 <p className="pyq-archive-sub">
-                  Open or download past-year CURAJ examination papers and
-                  verified question banks for {activeCourse.title}.
+                  View all extracted CURAJ End-Semester, Mid-Term, and Lab PYQs
+                  with diagrams, code snippets, and verified solutions on a fast
+                  dedicated page.
                 </p>
               </div>
-            </div>
-            <div className="pyq-archive-grid">
-              {activeCourse.pyqPdfs.map((pdf) => (
-                <div key={pdf.url} className="pyq-archive-item">
-                  <div className="pyq-archive-meta">
-                    <span className="pyq-archive-name">{pdf.label}</span>
-                    {pdf.tag && (
-                      <span className="pyq-archive-tag">{pdf.tag}</span>
-                    )}
-                  </div>
-                  <div className="pyq-archive-actions">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewPdf(pdf)}
-                      className="btn-action btn-preview"
-                    >
-                      <i className="fa-solid fa-eye"></i> Preview
-                    </button>
-                    <a
-                      href={pdf.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-action btn-outline"
-                    >
-                      <i className="fa-solid fa-up-right-from-square"></i> New
-                      Tab
-                    </a>
-                    <a
-                      href={pdf.url}
-                      download
-                      className="btn-action btn-download"
-                    >
-                      <i className="fa-solid fa-download"></i> Download
-                    </a>
-                  </div>
-                </div>
-              ))}
+              <Link
+                href={`/curaj-msc-cs/pyqs?course=${activeCourse.code}`}
+                className="btn-action btn-preview"
+              >
+                <i className="fa-solid fa-arrow-right"></i> Open{" "}
+                {activeCourse.code} PYQ Bank
+              </Link>
             </div>
           </section>
         )}
@@ -779,7 +744,6 @@ function AssessmentsContent() {
       </main>
 
       {/* FULLSCREEN LIGHTBOX MODAL */}
-      <PdfPreviewModal pdf={previewPdf} onClose={() => setPreviewPdf(null)} />
       {isLightboxOpen && activeAssessment?.paperImages?.[0] && (
         <div
           className="lightbox-backdrop"
@@ -2126,12 +2090,20 @@ function AssessmentsContent() {
           background: var(--surface);
           border: 1px solid var(--border);
           border-radius: 14px;
-          padding: 1.25rem 1.4rem;
+          padding: 1.15rem 1.4rem;
           margin-bottom: 1.5rem;
         }
 
+        .pyq-archive-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          flex-wrap: wrap;
+        }
+
         .pyq-archive-title {
-          font-size: 1.05rem;
+          font-size: 1.02rem;
           font-weight: 700;
           color: var(--heading-color);
           margin: 0 0 0.25rem 0;
@@ -2143,52 +2115,7 @@ function AssessmentsContent() {
         .pyq-archive-sub {
           font-size: 0.84rem;
           color: var(--text-secondary);
-          margin: 0 0 0.9rem 0;
-        }
-
-        .pyq-archive-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-          gap: 0.75rem;
-        }
-
-        .pyq-archive-item {
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          gap: 0.7rem;
-          padding: 0.85rem 1rem;
-          border-radius: 10px;
-          border: 1px solid var(--border);
-          background: var(--bg-light);
-        }
-
-        .pyq-archive-meta {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-        }
-
-        .pyq-archive-name {
-          font-size: 0.86rem;
-          font-weight: 600;
-          color: var(--heading-color);
-        }
-
-        .pyq-archive-tag {
-          font-size: 0.7rem;
-          font-weight: 700;
-          padding: 0.15rem 0.5rem;
-          border-radius: 4px;
-          background: rgba(37, 99, 235, 0.12);
-          color: #2563eb;
-          white-space: nowrap;
-        }
-
-        .pyq-archive-actions {
-          display: flex;
-          gap: 0.5rem;
+          margin: 0;
         }
 
         @media (max-width: 768px) {
