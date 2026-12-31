@@ -6,12 +6,17 @@ import Image from "next/image";
 import Link from "next/link";
 import BlogPageHeader from "@/components/BlogPageHeader";
 import PageFooter from "@/components/PageFooter";
+import PdfPreviewModal from "@/components/PdfPreviewModal";
 import { curajCourses } from "@/data/curaj-msc-cs/courses";
 import {
   curajAssessments,
   getAssessmentsForCourse,
 } from "@/data/curaj-msc-cs/assessments";
-import { Assessment, AssessmentQuestion } from "@/data/curaj-msc-cs/types";
+import {
+  Assessment,
+  AssessmentQuestion,
+  PyqPdfLink,
+} from "@/data/curaj-msc-cs/types";
 
 function AssessmentsContent() {
   const searchParams = useSearchParams();
@@ -29,6 +34,7 @@ function AssessmentsContent() {
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [previewPdf, setPreviewPdf] = useState<PyqPdfLink | null>(null);
 
   // Available courses for selected semester
   const semesterCourses = useMemo(() => {
@@ -233,13 +239,21 @@ function AssessmentsContent() {
                     )}
                   </div>
                   <div className="pyq-archive-actions">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPdf(pdf)}
+                      className="btn-action btn-preview"
+                    >
+                      <i className="fa-solid fa-eye"></i> Preview
+                    </button>
                     <a
                       href={pdf.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-action btn-preview"
+                      className="btn-action btn-outline"
                     >
-                      <i className="fa-solid fa-up-right-from-square"></i> Open
+                      <i className="fa-solid fa-up-right-from-square"></i> New
+                      Tab
                     </a>
                     <a
                       href={pdf.url}
@@ -765,6 +779,7 @@ function AssessmentsContent() {
       </main>
 
       {/* FULLSCREEN LIGHTBOX MODAL */}
+      <PdfPreviewModal pdf={previewPdf} onClose={() => setPreviewPdf(null)} />
       {isLightboxOpen && activeAssessment?.paperImages?.[0] && (
         <div
           className="lightbox-backdrop"

@@ -5,10 +5,26 @@ const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
   disable: process.env.NODE_ENV !== "production",
+  globPublicPatterns: ["**/*.{png,jpg,jpeg,svg,webp,ico,json,woff2,css,js}"],
+  exclude: [/\.pdf$/i],
 });
 
 const nextConfig: NextConfig = {
   turbopack: {},
+  async headers() {
+    return [
+      {
+        source: "/:path*.pdf",
+        headers: [
+          { key: "Content-Disposition", value: "inline" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       {

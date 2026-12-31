@@ -4,13 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import BlogPageHeader from "@/components/BlogPageHeader";
 import PageFooter from "@/components/PageFooter";
+import PdfPreviewModal from "@/components/PdfPreviewModal";
 import { curajCourses } from "@/data/curaj-msc-cs/courses";
 import { curajAssessments } from "@/data/curaj-msc-cs/assessments";
+import type { PyqPdfLink } from "@/data/curaj-msc-cs/types";
 import "@/styles/curaj-curriculum.css";
 
 export default function CurajMscCsPage() {
   const [selectedSem, setSelectedSem] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [previewPdf, setPreviewPdf] = useState<PyqPdfLink | null>(null);
 
   const filteredCourses = curajCourses.filter((course) => {
     const matchesSem = selectedSem === "All" || course.semester === selectedSem;
@@ -285,16 +288,25 @@ export default function CurajMscCsPage() {
                     <div className="curaj-pyq-links">
                       {c.pyqPdfs.map((pdf) => (
                         <div key={pdf.url} className="curaj-pyq-row">
-                          <a
-                            href={pdf.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <button
+                            type="button"
+                            onClick={() => setPreviewPdf(pdf)}
                             className="curaj-pyq-open"
                           >
                             <span className="curaj-pyq-title">{pdf.label}</span>
                             {pdf.tag && (
                               <span className="curaj-pyq-tag">{pdf.tag}</span>
                             )}
+                          </button>
+                          <a
+                            href={pdf.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="curaj-pyq-dl"
+                            title={`Open ${pdf.label} in new tab`}
+                            aria-label={`Open ${pdf.label} in new tab`}
+                          >
+                            <i className="fa-solid fa-up-right-from-square"></i>
                           </a>
                           <a
                             href={pdf.url}
@@ -345,6 +357,8 @@ export default function CurajMscCsPage() {
 
       {/* Consistent Footer */}
       <PageFooter moduleName="CURAJ MSc CS" issueLabel="curaj-msc-cs" />
+
+      <PdfPreviewModal pdf={previewPdf} onClose={() => setPreviewPdf(null)} />
     </div>
   );
 }

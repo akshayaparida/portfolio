@@ -631,8 +631,11 @@
   background: var(--surface);
   color: var(--heading-color) !important;
   text-decoration: none;
+  font-family: inherit;
   font-size: 0.78rem;
   font-weight: 600;
+  text-align: left;
+  cursor: pointer;
   transition:
     border-color 0.2s,
     color 0.2s;
